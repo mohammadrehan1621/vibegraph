@@ -1,13 +1,8 @@
 const BG_VIDEOS = [
-  'https://pub-836f02162e11491e8dc860b0e4f2bf6c.r2.dev/171240-845081829_medium.mp4',
-  'https://pub-836f02162e11491e8dc860b0e4f2bf6c.r2.dev/172529-847499878_medium.mp4',
+  'https://pub-836f02162e11491e8dc860b0e4f2bf6c.r2.dev/190724-888525709_medium.mp4',
+  'https://pub-836f02162e11491e8dc860b0e4f2bf6c.r2.dev/227262_medium.mp4',
   'https://pub-836f02162e11491e8dc860b0e4f2bf6c.r2.dev/184447-873483812_medium.mp4',
   'https://pub-836f02162e11491e8dc860b0e4f2bf6c.r2.dev/188904-884171146_medium.mp4',
-  'https://pub-836f02162e11491e8dc860b0e4f2bf6c.r2.dev/190724-888525709_medium.mp4',
-  'https://pub-836f02162e11491e8dc860b0e4f2bf6c.r2.dev/202171-917314719_medium.mp4',
-  'https://pub-836f02162e11491e8dc860b0e4f2bf6c.r2.dev/227262_medium.mp4',
-  'https://pub-836f02162e11491e8dc860b0e4f2bf6c.r2.dev/227799_medium.mp4',
-  'https://pub-836f02162e11491e8dc860b0e4f2bf6c.r2.dev/229254_medium.mp4',
 ];
 
 export function pickRandomBgVideo(): string {
