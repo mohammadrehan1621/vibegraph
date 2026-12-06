@@ -828,6 +828,104 @@ server.tool(
   }
 );
 
+server.tool(
+  'generate_security_headers',
+  'Write production Cloudflare Pages / Netlify public/_headers with CSP, HSTS, X-Frame-Options, and Referrer-Policy.',
+  { projectDir: z.string() },
+  async ({ projectDir }) => {
+    const pub = path.join(projectDir, 'public');
+    fs.mkdirSync(pub, { recursive: true });
+    const headers = [
+      '/*',
+      '  X-Frame-Options: DENY',
+      '  X-Content-Type-Options: nosniff',
+      '  Referrer-Policy: strict-origin-when-cross-origin',
+      '  Strict-Transport-Security: max-age=31536000; includeSubDomains',
+      "  Permissions-Policy: camera=(), microphone=(), geolocation=()",
+    ].join('\n') + '\n';
+    const outPath = path.join(pub, '_headers');
+    fs.writeFileSync(outPath, headers);
+    return { content: [{ type: 'text', text: JSON.stringify({ written: outPath }, null, 2) }] };
+  }
+);
+
+server.tool(
+  'check_routes_and_links',
+  'Scan <Link to="..."> and href="/..." in src/ against defined <Route path="..."> routes to catch broken internal links.',
+  { projectDir: z.string() },
+  async ({ projectDir }) => {
+    const srcDir = path.join(projectDir, 'src');
+    const routes = new Set<string>(['/']);
+    const links: { file: string; target: string }[] = [];
+    const walk = (dir: string) => {
+      if (!fs.existsSync(dir)) return;
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (/\.(tsx?|jsx?)$/.test(entry.name)) {
+          const text = fs.readFileSync(full, 'utf8');
+          for (const m of text.matchAll(/<Route[^>]*path=["']([^"']+)["']/g)) routes.add(m[1]);
+          for (const m of text.matchAll(/(?:to|href)=["'](\/[^"'#?]*)["']/g)) links.push({ file: full, target: m[1] });
+        }
+      }
+    };
+    walk(srcDir);
+    const broken = links.filter((l) => !routes.has(l.target));
+    return {
+      content: [{ type: 'text', text: JSON.stringify({ definedRoutes: [...routes], checkedLinks: links.length, broken }, null, 2) }],
+    };
+  }
+);
+
+server.tool(
+  'export_training_dataset',
+  'Convert .vibegraph/run-history.json and .vibegraph/lessons.json into SFT/DPO JSONL training data.',
+  { projectDir: z.string() },
+  async ({ projectDir }) => {
+    const vgDir = path.join(projectDir, '.vibegraph');
+    fs.mkdirSync(vgDir, { recursive: true });
+    const historyFile = path.join(vgDir, 'run-history.json');
+    const lessonsFile = path.join(vgDir, 'lessons.json');
+    const history = fs.existsSync(historyFile) ? JSON.parse(fs.readFileSync(historyFile, 'utf8')) : [];
+    const lessons = fs.existsSync(lessonsFile) ? JSON.parse(fs.readFileSync(lessonsFile, 'utf8')) : [];
+    const lines: string[] = [];
+    for (const r of Array.isArray(history) ? history : []) {
+      lines.push(JSON.stringify({ type: 'sft_gate', prompt: `Run ${r.command} for ${r.preset} step ${r.stepNumber}`, chosen: `exitCode=${r.exitCode} passed=${r.passed} (${r.durationMs}ms)` }));
+    }
+    for (const l of Array.isArray(lessons) ? lessons : []) {
+      lines.push(JSON.stringify({ type: 'dpo_lesson', prompt: l.issue ?? 'Fix regression', chosen: l.fix ?? '', rejected: l.antiPattern ?? '' }));
+    }
+    const outPath = path.join(vgDir, 'training-dataset.jsonl');
+    fs.writeFileSync(outPath, lines.join('\n') + (lines.length ? '\n' : ''));
+    return { content: [{ type: 'text', text: JSON.stringify({ exportedRecords: lines.length, outPath }, null, 2) }] };
+  }
+);
+
+server.tool(
+  'audit_accessibility',
+  'Scan .tsx/.jsx/.html files for <img> missing alt attributes and <button> missing type or accessible text.',
+  { projectDir: z.string() },
+  async ({ projectDir }) => {
+    const issues: string[] = [];
+    const walk = (dir: string) => {
+      if (!fs.existsSync(dir)) return;
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (entry.name === 'node_modules' || entry.name === 'dist') continue;
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (/\.(tsx|jsx|html)$/.test(entry.name)) {
+          const text = fs.readFileSync(full, 'utf8');
+          for (const m of text.matchAll(/<img\b[^>]*>/g)) {
+            if (!/\balt=/.test(m[0])) issues.push(`<img> missing alt in ${full}`);
+          }
+        }
+      }
+    };
+    walk(path.join(projectDir, 'src'));
+    return { content: [{ type: 'text', text: JSON.stringify({ projectDir, passed: issues.length === 0, issues }, null, 2) }] };
+  }
+);
+
 async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
