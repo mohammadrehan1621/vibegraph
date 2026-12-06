@@ -370,7 +370,14 @@ export function App() {
               }}
             />
           )}
-          {page === 'docs' && <DocsPage />}
+          {page === 'docs' && (
+            <DocsPage
+              onOpenLegal={(tab) => {
+                setLegalTab(tab);
+                setPage('legal');
+              }}
+            />
+          )}
           {page === 'legal' && <LegalPage tab={legalTab} onChangeTab={setLegalTab} />}
         </div>
       )}

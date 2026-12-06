@@ -17,7 +17,11 @@ const IDE_PATHS: Record<'Antigravity' | 'Cursor' | 'Claude Code', string> = {
   'Claude Code': '~/.claude/claude_desktop_config.json',
 };
 
-export function DocsPage() {
+interface DocsPageProps {
+  onOpenLegal: (tab: 'license' | 'privacy' | 'terms') => void;
+}
+
+export function DocsPage({ onOpenLegal }: DocsPageProps) {
   const [copied, setCopied] = useState(false);
   const [ide, setIde] = useState<'Antigravity' | 'Cursor' | 'Claude Code'>('Antigravity');
   const bgVideo = useMemo(() => pickRandomBgVideo(), []);
@@ -88,9 +92,22 @@ export function DocsPage() {
           </pre>
           <p className="mt-3 text-[11px] leading-relaxed text-zinc-400">
             By copying or running <code className="text-zinc-200">vibegraph-mcp</code>, you agree to the{' '}
-            <strong className="text-zinc-200">AGPLv3 / Commercial License</strong> and{' '}
-            <strong className="text-zinc-200">Terms &amp; Conditions</strong> (local stdio execution; you
-            remain responsible for reviewing all AI-generated outputs).
+            <button
+              type="button"
+              onClick={() => onOpenLegal('license')}
+              className="font-semibold text-amber-400 underline underline-offset-2 hover:text-amber-300"
+            >
+              AGPLv3 / Commercial License
+            </button>{' '}
+            and{' '}
+            <button
+              type="button"
+              onClick={() => onOpenLegal('terms')}
+              className="font-semibold text-amber-400 underline underline-offset-2 hover:text-amber-300"
+            >
+              Terms &amp; Conditions
+            </button>{' '}
+            (local stdio execution; you remain responsible for reviewing all AI-generated outputs).
           </p>
         </section>
 

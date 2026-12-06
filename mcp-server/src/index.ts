@@ -2,6 +2,8 @@
 import { exec } from 'node:child_process';
 import { access, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import { promisify } from 'node:util';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
@@ -772,6 +774,56 @@ server.tool(
 
     return {
       content: [{ type: 'text', text: JSON.stringify({ projectDir, allPassed, results }, null, 2) }],
+    };
+  }
+);
+
+server.tool(
+  'audit_security_project',
+  'Scan source files for exposed secrets, unsafe sinks (eval/dangerouslySetInnerHTML), and missing public/_headers.',
+  { projectDir: z.string() },
+  async ({ projectDir }) => {
+    const findings: string[] = [];
+    const exts = ['.ts', '.tsx', '.js', '.jsx', '.py', '.rs'];
+    const walk = (dir: string) => {
+      if (!fs.existsSync(dir)) return;
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (entry.name === 'node_modules' || entry.name === '.git' || entry.name === 'dist') continue;
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (exts.some((e) => entry.name.endsWith(e))) {
+          const text = fs.readFileSync(full, 'utf8');
+          if (/SK_LIVE_|RAZORPAY_SECRET|AWS_SECRET|PRIVATE_KEY/.test(text)) findings.push(`Secret pattern in ${full}`);
+          if (/dangerouslySetInnerHTML|\beval\(/.test(text)) findings.push(`Unsafe sink in ${full}`);
+        }
+      }
+    };
+    walk(projectDir);
+    const headersPath = path.join(projectDir, 'public', '_headers');
+    const hasHeaders = fs.existsSync(headersPath);
+    if (!hasHeaders) findings.push('Missing public/_headers (CSP / HSTS / X-Frame-Options)');
+    return {
+      content: [{ type: 'text', text: JSON.stringify({ projectDir, passed: findings.length === 0, findings }, null, 2) }],
+    };
+  }
+);
+
+server.tool(
+  'generate_seo_geo',
+  'Generate production public/robots.txt, public/sitemap.xml, and public/llms.txt.',
+  { projectDir: z.string(), siteUrl: z.string(), brandName: z.string() },
+  async ({ projectDir, siteUrl, brandName }) => {
+    const base = siteUrl.replace(/\/+$/, '');
+    const pub = path.join(projectDir, 'public');
+    fs.mkdirSync(pub, { recursive: true });
+    fs.writeFileSync(path.join(pub, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${base}/sitemap.xml\n`);
+    fs.writeFileSync(
+      path.join(pub, 'sitemap.xml'),
+      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${base}/</loc><priority>1.0</priority></url>\n</urlset>\n`
+    );
+    fs.writeFileSync(path.join(pub, 'llms.txt'), `# ${brandName}\n\n> Official site for ${brandName}.\n\n- Home: ${base}/\n`);
+    return {
+      content: [{ type: 'text', text: JSON.stringify({ generated: ['robots.txt', 'sitemap.xml', 'llms.txt'], publicDir: pub }, null, 2) }],
     };
   }
 );
