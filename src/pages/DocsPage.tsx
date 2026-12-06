@@ -86,6 +86,12 @@ export function DocsPage() {
           <pre className="mt-3 overflow-x-auto rounded-lg border border-white/10 bg-[#0a0a0f]/25 p-4 font-mono text-xs text-zinc-300">
             {MCP_JSON}
           </pre>
+          <p className="mt-3 text-[11px] leading-relaxed text-zinc-400">
+            By copying or running <code className="text-zinc-200">vibegraph-mcp</code>, you agree to the{' '}
+            <strong className="text-zinc-200">AGPLv3 / Commercial License</strong> and{' '}
+            <strong className="text-zinc-200">Terms &amp; Conditions</strong> (local stdio execution; you
+            remain responsible for reviewing all AI-generated outputs).
+          </p>
         </section>
 
         {/* Available Tools */}
