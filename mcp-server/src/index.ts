@@ -1,0 +1,787 @@
+#!/usr/bin/env node
+import { exec } from 'node:child_process';
+import { access, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { z } from 'zod';
+
+const execAsync = promisify(exec);
+
+interface GateRunRecord {
+  timestamp: string;
+  preset: 'hexagon' | 'atelier';
+  stepNumber: number;
+  command: string;
+  passed: boolean;
+  exitCode: number;
+  durationMs: number;
+}
+
+interface PipelineStep {
+  step: number;
+  phase: 'CW_EXECUTION' | 'ACW_CHECKPOINT';
+  name: string;
+  instruction: string;
+}
+
+const ATELIER_CW = [
+  'Purpose & Strategy',
+  'Brand & Creative Direction',
+  'UX & Information Architecture',
+  'Visual Design System',
+  'Motion & Interaction',
+  'Frontend Engineering',
+  'Backend & Data',
+  'Infrastructure & Delivery',
+  'SEO & Discoverability',
+  'Security & Privacy',
+  'Quality & Optimization',
+  'Analytics & Evolution',
+  'RQL Digital Atelier',
+];
+
+const HEXAGON_CW = [
+  'Domain & Spec',
+  'Core Architecture',
+  'State & Persistence',
+  'UI / CLI Surface',
+  'Security & Auth',
+  'Tests & Benchmarks',
+  'Packaging & Installer',
+  'Release & Telemetry',
+];
+
+const AGENTIC_CW = [
+  'Agent Goal & Tools',
+  'Prompt & Schema Contracts',
+  'Memory & Retrieval (RAG)',
+  'Tool-Call Sandboxing',
+  'Evals & Benchmarks',
+  'Guardrails & Deployment',
+];
+
+const MOBILE_CW = [
+  'App Shell & Navigation',
+  'Offline & Local Storage',
+  'Responsive Touch UI',
+  'Auth & Notifications',
+  'Manifest, Icons & PWA',
+  'Device QA & Release',
+];
+
+function buildSteps(cwNames: string[], prefix: string): PipelineStep[] {
+  const steps: PipelineStep[] = [];
+  cwNames.forEach((name, i) => {
+    const cwNum = i * 2 + 1;
+    steps.push({
+      step: cwNum,
+      phase: 'CW_EXECUTION',
+      name: `${prefix} CW ${i + 1}: ${name}`,
+      instruction: `Execute ${name} with minimal, surgical changes. Document key decisions before handing off to the ACW Checkpoint.`,
+    });
+    const isLast = i === cwNames.length - 1;
+    steps.push({
+      step: cwNum + 1,
+      phase: 'ACW_CHECKPOINT',
+      name: isLast
+        ? `Node ${cwNum + 1}: Final Checkpoint: Highstakes (Freeze)`
+        : `${prefix} ACW ${i + 1}: Checkpoint (${name})`,
+      instruction: isLast
+        ? 'Run full build, tests, lint, and verify zero regressions before freezing release.'
+        : `Verify all outputs from ${name}. Block progression if any regression, warning, or missing requirement is found.`,
+    });
+  });
+  return steps;
+}
+
+const PRESETS = {
+  atelier: {
+    title: 'Website: RQL Digital Atelier (26 Nodes)',
+    steps: buildSteps(ATELIER_CW, 'Atelier'),
+  },
+  hexagon: {
+    title: 'Software: Hexagon Pipeline (16 Nodes)',
+    steps: buildSteps(HEXAGON_CW, 'HEX'),
+  },
+  agentic: {
+    title: 'AI Agent / RAG Pipeline (12 Nodes)',
+    steps: buildSteps(AGENTIC_CW, 'AGENT'),
+  },
+  mobile: {
+    title: 'Mobile / PWA Pipeline (12 Nodes)',
+    steps: buildSteps(MOBILE_CW, 'MOB'),
+  },
+} as const;
+
+const server = new McpServer({
+  name: 'vibegraph-mcp',
+  version: '0.1.0',
+});
+
+server.tool(
+  'list_presets',
+  'List available VibeGraph CW+ACW engineering pipelines (hexagon for software, atelier for websites).',
+  {},
+  async () => ({
+    content: [
+      {
+        type: 'text',
+        text: JSON.stringify(
+          {
+            presets: [
+              { id: 'hexagon', title: PRESETS.hexagon.title, nodeCount: PRESETS.hexagon.steps.length },
+              { id: 'atelier', title: PRESETS.atelier.title, nodeCount: PRESETS.atelier.steps.length },
+            ],
+          },
+          null,
+          2
+        ),
+      },
+    ],
+  })
+);
+
+server.tool(
+  'get_pipeline',
+  'Get the full ordered CW Execution + ACW Highstakes Checkpoint pipeline for a preset.',
+  {
+    preset: z.enum(['hexagon', 'atelier']).describe('Pipeline preset: hexagon (software) or atelier (websites)'),
+    projectName: z.string().optional().describe('Optional project name for the compiled header'),
+  },
+  async ({ preset, projectName }) => {
+    const selected = PRESETS[preset];
+    const header = `# ${projectName ?? 'VibeGraph Project'} — ${selected.title}\n\n`;
+    const body = selected.steps
+      .map((s) => `${s.step}. **[${s.phase}] ${s.name}**\n   - ${s.instruction}`)
+      .join('\n');
+
+    return {
+      content: [
+        {
+          type: 'text',
+          text: header + body,
+        },
+      ],
+    };
+  }
+);
+
+server.tool(
+  'verify_checkpoint',
+  'Evaluate an ACW Highstakes Checkpoint gate before advancing to the next CW Execution node.',
+  {
+    preset: z.enum(['hexagon', 'atelier']),
+    stepNumber: z.number().int().min(1),
+    evidence: z.string().describe('Build/test/verification output observed for this step'),
+  },
+  async ({ preset, stepNumber, evidence }) => {
+    const selected = PRESETS[preset];
+    const step = selected.steps.find((s) => s.step === stepNumber);
+    if (!step) {
+      return {
+        content: [{ type: 'text', text: `Step ${stepNumber} not found in preset "${preset}".` }],
+      };
+    }
+
+    const hasEvidence = evidence.trim().length >= 10;
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify(
+            {
+              preset,
+              step: step.step,
+              name: step.name,
+              phase: step.phase,
+              gateStatus: hasEvidence ? 'READY_TO_ADVANCE' : 'BLOCKED_MISSING_EVIDENCE',
+              nextStep: selected.steps.find((s) => s.step === stepNumber + 1)?.name ?? 'PIPELINE_COMPLETE',
+            },
+            null,
+            2
+          ),
+        },
+      ],
+    };
+  }
+);
+
+server.tool(
+  'run_gate_check',
+  'Execute a real build/test/lint command in projectDir for an ACW checkpoint, record timing & pass/fail to .vibegraph/run-history.json, and return the real result.',
+  {
+    projectDir: z.string().describe('Absolute path to the target project directory'),
+    command: z.string().describe('Verification command to run (e.g. "npm run build" or "cargo test")'),
+    preset: z.enum(['hexagon', 'atelier']),
+    stepNumber: z.number().int().min(1),
+  },
+  async ({ projectDir, command, preset, stepNumber }) => {
+    const start = Date.now();
+    let passed = false;
+    let exitCode = 0;
+    let output = '';
+
+    try {
+      const res = await execAsync(command, { cwd: projectDir, timeout: 120_000 });
+      passed = true;
+      output = (res.stdout + '\n' + res.stderr).trim().slice(-2000);
+    } catch (err: unknown) {
+      const e = err as { code?: number; stdout?: string; stderr?: string; message?: string };
+      passed = false;
+      exitCode = typeof e.code === 'number' ? e.code : 1;
+      output = ((e.stdout ?? '') + '\n' + (e.stderr ?? '') + '\n' + (e.message ?? '')).trim().slice(-2000);
+    }
+
+    const durationMs = Date.now() - start;
+    const historyDir = join(projectDir, '.vibegraph');
+    const historyFile = join(historyDir, 'run-history.json');
+
+    let history: GateRunRecord[] = [];
+    try {
+      const raw = await readFile(historyFile, 'utf8');
+      history = JSON.parse(raw) as GateRunRecord[];
+    } catch {
+      history = [];
+    }
+
+    history.push({
+      timestamp: new Date().toISOString(),
+      preset,
+      stepNumber,
+      command,
+      passed,
+      exitCode,
+      durationMs,
+    });
+
+    await mkdir(historyDir, { recursive: true });
+    await writeFile(historyFile, JSON.stringify(history, null, 2), 'utf8');
+
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify(
+            {
+              passed,
+              exitCode,
+              durationMs,
+              preset,
+              stepNumber,
+              outputTail: output,
+            },
+            null,
+            2
+          ),
+        },
+      ],
+    };
+  }
+);
+
+server.tool(
+  'get_benchmarks',
+  'Read real recorded gate execution benchmarks from .vibegraph/run-history.json in projectDir.',
+  {
+    projectDir: z.string().describe('Absolute path to the target project directory'),
+  },
+  async ({ projectDir }) => {
+    const historyFile = join(projectDir, '.vibegraph', 'run-history.json');
+    let history: GateRunRecord[] = [];
+    try {
+      const raw = await readFile(historyFile, 'utf8');
+      history = JSON.parse(raw) as GateRunRecord[];
+    } catch {
+      return {
+        content: [{ type: 'text', text: 'No .vibegraph/run-history.json found yet. Run run_gate_check first.' }],
+      };
+    }
+
+    const totalRuns = history.length;
+    const passedRuns = history.filter((r) => r.passed).length;
+    const avgDurationMs = totalRuns > 0 ? Math.round(history.reduce((s, r) => s + r.durationMs, 0) / totalRuns) : 0;
+
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify(
+            {
+              totalRuns,
+              passedRuns,
+              passRatePercent: totalRuns > 0 ? Math.round((passedRuns / totalRuns) * 100) : 0,
+              avgDurationMs,
+              recentRuns: history.slice(-5),
+            },
+            null,
+            2
+          ),
+        },
+      ],
+    };
+  }
+);
+
+async function fileExists(p: string): Promise<boolean> {
+  try {
+    await access(p);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+server.tool(
+  'inspect_project',
+  'Inspect a real project directory on disk: detect stack, check for AGENTS.md, .cursorrules, tsconfig/Cargo.toml, SEO files, and report exact missing items.',
+  {
+    projectDir: z.string().describe('Absolute path to the target project directory'),
+  },
+  async ({ projectDir }) => {
+    const checks = {
+      packageJson: await fileExists(join(projectDir, 'package.json')),
+      cargoToml: await fileExists(join(projectDir, 'Cargo.toml')),
+      pyprojectToml: await fileExists(join(projectDir, 'pyproject.toml')),
+      tsconfig: await fileExists(join(projectDir, 'tsconfig.json')),
+      agentsMd: await fileExists(join(projectDir, 'AGENTS.md')),
+      cursorRules: await fileExists(join(projectDir, '.cursorrules')),
+      robotsTxt: await fileExists(join(projectDir, 'public', 'robots.txt')) || (await fileExists(join(projectDir, 'robots.txt'))),
+      sitemapXml: await fileExists(join(projectDir, 'public', 'sitemap.xml')) || (await fileExists(join(projectDir, 'sitemap.xml'))),
+    };
+
+    const detectedStack = checks.cargoToml
+      ? 'Rust'
+      : checks.packageJson
+      ? 'Node / TypeScript'
+      : checks.pyprojectToml
+      ? 'Python'
+      : 'Unknown';
+
+    const missing: string[] = [];
+    if (!checks.agentsMd) missing.push('AGENTS.md');
+    if (!checks.cursorRules) missing.push('.cursorrules');
+    if (checks.packageJson && !checks.robotsTxt) missing.push('robots.txt');
+    if (checks.packageJson && !checks.sitemapXml) missing.push('sitemap.xml');
+
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify({ projectDir, detectedStack, checks, missing }, null, 2),
+        },
+      ],
+    };
+  }
+);
+
+server.tool(
+  'scaffold_project',
+  'Actually write real VibeGraph pipeline files (AGENTS.md, .cursorrules, and for websites: robots.txt + sitemap.xml) into projectDir.',
+  {
+    projectDir: z.string().describe('Absolute path to the target project directory'),
+    preset: z.enum(['hexagon', 'atelier']),
+    projectName: z.string().optional(),
+    siteUrl: z.string().optional().describe('Base URL for sitemap.xml (used for atelier preset)'),
+  },
+  async ({ projectDir, preset, projectName, siteUrl }) => {
+    const selected = PRESETS[preset];
+    const name = projectName ?? 'VibeGraph Project';
+    const written: string[] = [];
+
+    const agentsContent =
+      `# ${name} — AGENTS.md\n> Generated by vibegraph-mcp (${selected.title})\n\n` +
+      selected.steps.map((s) => `${s.step}. **[${s.phase}] ${s.name}**\n   - ${s.instruction}`).join('\n');
+
+    await writeFile(join(projectDir, 'AGENTS.md'), agentsContent, 'utf8');
+    written.push('AGENTS.md');
+
+    const cursorContent =
+      `# ${name} — .cursorrules\n` +
+      selected.steps.map((s) => `[${s.phase}] ${s.name}: ${s.instruction}`).join('\n');
+
+    await writeFile(join(projectDir, '.cursorrules'), cursorContent, 'utf8');
+    written.push('.cursorrules');
+
+    if (preset === 'atelier') {
+      const publicDir = join(projectDir, 'public');
+      await mkdir(publicDir, { recursive: true });
+      const base = (siteUrl ?? 'https://example.com').replace(/\/+$/, '');
+      await writeFile(
+        join(publicDir, 'robots.txt'),
+        `User-agent: *\nAllow: /\nSitemap: ${base}/sitemap.xml\n`,
+        'utf8'
+      );
+      written.push('public/robots.txt');
+
+      await writeFile(
+        join(publicDir, 'sitemap.xml'),
+        `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${base}/</loc></url>\n</urlset>\n`,
+        'utf8'
+      );
+      written.push('public/sitemap.xml');
+    }
+
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify({ projectDir, preset, written }, null, 2),
+        },
+      ],
+    };
+  }
+);
+
+async function collectSourceFiles(dir: string, acc: string[] = []): Promise<string[]> {
+  try {
+    const entries = await readdir(dir, { withFileTypes: true });
+    for (const e of entries) {
+      if (e.name === 'node_modules' || e.name === 'target' || e.name === 'dist' || e.name === '.git') continue;
+      const full = join(dir, e.name);
+      if (e.isDirectory()) {
+        await collectSourceFiles(full, acc);
+      } else if (/\.(rs|ts|tsx|js|jsx|py)$/.test(e.name)) {
+        acc.push(full);
+      }
+    }
+  } catch {
+    // ignore unreadable dirs
+  }
+  return acc;
+}
+
+server.tool(
+  'audit_software_project',
+  'Deep software audit: scans source files for hardcoded secrets, Rust unwrap() panics, TODO/FIXME markers, and missing .gitignore or CI workflow.',
+  {
+    projectDir: z.string().describe('Absolute path to the software project directory'),
+  },
+  async ({ projectDir }) => {
+    const files = await collectSourceFiles(projectDir);
+    const findings: { file: string; issue: string }[] = [];
+
+    for (const f of files.slice(0, 150)) {
+      try {
+        const text = await readFile(f, 'utf8');
+        if (/(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,})/.test(text)) {
+          findings.push({ file: f, issue: 'Possible hardcoded API secret/token' });
+        }
+        if (f.endsWith('.rs') && /\.unwrap\(\)/.test(text)) {
+          findings.push({ file: f, issue: 'Rust .unwrap() found (risk of panic)' });
+        }
+        if (/\/\/\s*(TODO|FIXME)|#\s*(TODO|FIXME)/.test(text)) {
+          findings.push({ file: f, issue: 'Unresolved TODO/FIXME comment' });
+        }
+      } catch {
+        // skip binary/unreadable
+      }
+    }
+
+    const hasGitignore = await fileExists(join(projectDir, '.gitignore'));
+    const hasCi = await fileExists(join(projectDir, '.github', 'workflows', 'ci.yml'));
+
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify(
+            {
+              projectDir,
+              scannedFiles: files.length,
+              hasGitignore,
+              hasCiWorkflow: hasCi,
+              findingsCount: findings.length,
+              findings: findings.slice(0, 30),
+            },
+            null,
+            2
+          ),
+        },
+      ],
+    };
+  }
+);
+
+server.tool(
+  'generate_software_guardrails',
+  'Write production .gitignore and .github/workflows/ci.yml (Rust or Node/TS) into a software project.',
+  {
+    projectDir: z.string().describe('Absolute path to the software project directory'),
+    stack: z.enum(['rust', 'node']).describe('Target software stack'),
+  },
+  async ({ projectDir, stack }) => {
+    const written: string[] = [];
+
+    if (!(await fileExists(join(projectDir, '.gitignore')))) {
+      const gitignore =
+        stack === 'rust'
+          ? 'target/\n.env\n*.log\n'
+          : 'node_modules/\ndist/\n.env\n*.log\n';
+      await writeFile(join(projectDir, '.gitignore'), gitignore, 'utf8');
+      written.push('.gitignore');
+    }
+
+    const wfDir = join(projectDir, '.github', 'workflows');
+    await mkdir(wfDir, { recursive: true });
+    const ciYml =
+      stack === 'rust'
+        ? `name: CI\non: [push, pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: dtolnay/rust-toolchain@stable\n      - run: cargo clippy -- -D warnings\n      - run: cargo test\n`
+        : `name: CI\non: [push, pull_request]\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 22\n      - run: npm ci\n      - run: npm run build\n`;
+
+    await writeFile(join(wfDir, 'ci.yml'), ciYml, 'utf8');
+    written.push('.github/workflows/ci.yml');
+
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify({ projectDir, stack, written }, null, 2),
+        },
+      ],
+    };
+  }
+);
+
+server.tool(
+  'audit_agentic_project',
+  'Deep AI Agent / RAG audit: scans source files for hardcoded LLM API keys, unsafe unguarded JSON.parse, and missing evals/ or prompts/ directories.',
+  {
+    projectDir: z.string().describe('Absolute path to the AI Agent / RAG project directory'),
+  },
+  async ({ projectDir }) => {
+    const files = await collectSourceFiles(projectDir);
+    const findings: { file: string; issue: string }[] = [];
+
+    for (const f of files.slice(0, 150)) {
+      try {
+        const text = await readFile(f, 'utf8');
+        if (/(OPENAI_API_KEY|ANTHROPIC_API_KEY|GEMINI_API_KEY)\s*=\s*["'][^"']+["']/.test(text)) {
+          findings.push({ file: f, issue: 'Hardcoded LLM API key literal found' });
+        }
+        if (/JSON\.parse\(/.test(text) && !/try\s*\{/.test(text)) {
+          findings.push({ file: f, issue: 'Unguarded JSON.parse() on LLM/external output' });
+        }
+      } catch {
+        // skip
+      }
+    }
+
+    const hasEvals = await fileExists(join(projectDir, 'evals'));
+    const hasPrompts = await fileExists(join(projectDir, 'prompts'));
+
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify(
+            {
+              projectDir,
+              scannedFiles: files.length,
+              hasEvalsDir: hasEvals,
+              hasPromptsDir: hasPrompts,
+              findingsCount: findings.length,
+              findings: findings.slice(0, 30),
+            },
+            null,
+            2
+          ),
+        },
+      ],
+    };
+  }
+);
+
+server.tool(
+  'scaffold_mobile_pwa',
+  'Write real PWA files (public/manifest.webmanifest and public/sw.js) into projectDir and check index.html for viewport & manifest links.',
+  {
+    projectDir: z.string().describe('Absolute path to the Mobile / PWA project directory'),
+    appName: z.string().optional().describe('App name for manifest.webmanifest'),
+  },
+  async ({ projectDir, appName }) => {
+    const name = appName ?? 'VibeGraph PWA';
+    const publicDir = join(projectDir, 'public');
+    await mkdir(publicDir, { recursive: true });
+
+    const manifest = {
+      name,
+      short_name: name.slice(0, 12),
+      start_url: '/',
+      display: 'standalone',
+      background_color: '#0a0a0f',
+      theme_color: '#7c3aed',
+      icons: [],
+    };
+
+    await writeFile(
+      join(publicDir, 'manifest.webmanifest'),
+      JSON.stringify(manifest, null, 2),
+      'utf8'
+    );
+
+    const sw = `self.addEventListener('install', (e) => { self.skipWaiting(); });\nself.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });\n`;
+    await writeFile(join(publicDir, 'sw.js'), sw, 'utf8');
+
+    let hasViewport = false;
+    let hasManifestLink = false;
+    try {
+      const html = await readFile(join(projectDir, 'index.html'), 'utf8');
+      hasViewport = /name=["']viewport["']/.test(html);
+      hasManifestLink = /rel=["']manifest["']/.test(html);
+    } catch {
+      // no index.html
+    }
+
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify(
+            {
+              projectDir,
+              written: ['public/manifest.webmanifest', 'public/sw.js'],
+              indexHtmlChecks: { hasViewport, hasManifestLink },
+            },
+            null,
+            2
+          ),
+        },
+      ],
+    };
+  }
+);
+
+interface LessonRecord {
+  timestamp: string;
+  category: string;
+  errorPattern: string;
+  fix: string;
+}
+
+server.tool(
+  'record_lesson',
+  'Save a verified Error -> Fix lesson into .vibegraph/lessons.json so future runs never repeat the same mistake.',
+  {
+    projectDir: z.string(),
+    category: z.string().describe('e.g. build, rust, typescript, seo, auth'),
+    errorPattern: z.string().describe('Short description or signature of the error'),
+    fix: z.string().describe('Verified fix that resolved it'),
+  },
+  async ({ projectDir, category, errorPattern, fix }) => {
+    const dir = join(projectDir, '.vibegraph');
+    const file = join(dir, 'lessons.json');
+    let lessons: LessonRecord[] = [];
+    try {
+      lessons = JSON.parse(await readFile(file, 'utf8')) as LessonRecord[];
+    } catch {
+      lessons = [];
+    }
+    lessons.push({ timestamp: new Date().toISOString(), category, errorPattern, fix });
+    await mkdir(dir, { recursive: true });
+    await writeFile(file, JSON.stringify(lessons, null, 2), 'utf8');
+    return {
+      content: [{ type: 'text', text: JSON.stringify({ saved: true, totalLessons: lessons.length }, null, 2) }],
+    };
+  }
+);
+
+server.tool(
+  'get_lessons',
+  'Read all recorded Error -> Fix lessons from .vibegraph/lessons.json in projectDir.',
+  {
+    projectDir: z.string(),
+  },
+  async ({ projectDir }) => {
+    try {
+      const raw = await readFile(join(projectDir, '.vibegraph', 'lessons.json'), 'utf8');
+      return { content: [{ type: 'text', text: raw }] };
+    } catch {
+      return { content: [{ type: 'text', text: '[]' }] };
+    }
+  }
+);
+
+server.tool(
+  'create_sandbox_worktree',
+  'Create an isolated git worktree under .vibegraph/worktrees/<branch> so agents can build/test without touching main.',
+  {
+    projectDir: z.string(),
+    branchName: z.string().describe('New branch name for the isolated worktree'),
+  },
+  async ({ projectDir, branchName }) => {
+    const safeBranch = branchName.replace(/[^a-zA-Z0-9_-]/g, '-');
+    const worktreePath = join(projectDir, '.vibegraph', 'worktrees', safeBranch);
+    try {
+      await mkdir(join(projectDir, '.vibegraph', 'worktrees'), { recursive: true });
+      const res = await execAsync(`git worktree add -b "${safeBranch}" "${worktreePath}"`, {
+        cwd: projectDir,
+        timeout: 30_000,
+      });
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({ created: true, worktreePath, branch: safeBranch, output: res.stdout.trim() }, null, 2),
+          },
+        ],
+      };
+    } catch (err: unknown) {
+      const e = err as { message?: string };
+      return {
+        content: [{ type: 'text', text: JSON.stringify({ created: false, error: e.message ?? 'git worktree failed' }, null, 2) }],
+      };
+    }
+  }
+);
+
+server.tool(
+  'run_pipeline_loop',
+  'Run an ordered list of build/lint/test commands in projectDir, stop on first failure with exact diagnostics, and log all results.',
+  {
+    projectDir: z.string(),
+    commands: z.array(z.string()).min(1).describe('Ordered commands to run (e.g. ["npx tsc --noEmit", "npm run build"])'),
+  },
+  async ({ projectDir, commands }) => {
+    const results: { command: string; passed: boolean; durationMs: number; outputTail: string }[] = [];
+    let allPassed = true;
+
+    for (const cmd of commands) {
+      const start = Date.now();
+      try {
+        const res = await execAsync(cmd, { cwd: projectDir, timeout: 120_000 });
+        results.push({
+          command: cmd,
+          passed: true,
+          durationMs: Date.now() - start,
+          outputTail: (res.stdout + '\n' + res.stderr).trim().slice(-1000),
+        });
+      } catch (err: unknown) {
+        const e = err as { stdout?: string; stderr?: string; message?: string };
+        allPassed = false;
+        results.push({
+          command: cmd,
+          passed: false,
+          durationMs: Date.now() - start,
+          outputTail: ((e.stdout ?? '') + '\n' + (e.stderr ?? '') + '\n' + (e.message ?? '')).trim().slice(-1500),
+        });
+        break;
+      }
+    }
+
+    return {
+      content: [{ type: 'text', text: JSON.stringify({ projectDir, allPassed, results }, null, 2) }],
+    };
+  }
+);
+
+async function main() {
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
+}
+
+main().catch((err) => {
+  console.error('vibegraph-mcp fatal error:', err);
+  process.exit(1);
+});

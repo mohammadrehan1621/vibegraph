@@ -1,0 +1,104 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+.react-flow__node {
+  border-radius: 12px;
+}
+
+.react-flow__controls button {
+  background-color: #14141c !important;
+  color: #e4e4e7 !important;
+  border-color: #27273a !important;
+}
+
+.react-flow__controls button:hover {
+  background-color: #1e1e2a !important;
+}
+
+.react-flow__minimap {
+  background-color: #111118 !important;
+  border: 1px solid #27273a !important;
+  border-radius: 8px;
+}
+
+/* Clean high-contrast Light Mode overrides */
+[data-theme='light'] header,
+[data-theme='light'] aside {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+[data-theme='light'] main,
+[data-theme='light'] section {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+[data-theme='light'] pre {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .react-flow__node > div {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .text-zinc-100,
+[data-theme='light'] .text-zinc-200,
+[data-theme='light'] .text-zinc-300,
+[data-theme='light'] .text-white {
+  color: #0f172a !important;
+}
+
+[data-theme='light'] .text-zinc-400,
+[data-theme='light'] .text-zinc-500 {
+  color: #475569 !important;
+}
+
+[data-theme='light'] .text-sky-300 {
+  color: #0369a1 !important;
+}
+
+[data-theme='light'] .text-pink-300 {
+  color: #be185d !important;
+}
+
+[data-theme='light'] .text-violet-300,
+[data-theme='light'] .text-violet-400 {
+  color: #6d28d9 !important;
+}
+
+[data-theme='light'] .text-emerald-300,
+[data-theme='light'] .text-emerald-400 {
+  color: #047857 !important;
+}
+
+[data-theme='light'] .bg-\[\#14141e\],
+[data-theme='light'] .bg-\[\#111119\],
+[data-theme='light'] .bg-\[\#0e0e15\],
+[data-theme='light'] .bg-\[\#0a0a0f\] {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Hide scrollbars while keeping full scroll */
+html,
+body,
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
+}
+
+.react-flow {
+  --xy-background-color-default: transparent !important;
+  background-color: transparent !important;
+}

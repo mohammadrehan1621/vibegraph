@@ -1,0 +1,538 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Lenis from 'lenis';
+import {
+  ReactFlow,
+  Background,
+  Controls,
+  MiniMap,
+  addEdge,
+  useNodesState,
+  useEdgesState,
+  type Connection,
+  type Node,
+} from '@xyflow/react';
+import JSZip from 'jszip';
+import {
+  AlertTriangle,
+  Check,
+  Copy,
+  Download,
+  Moon,
+  Plus,
+  RotateCcw,
+  Sun,
+  Trash2,
+  Workflow,
+} from 'lucide-react';
+import {
+  AGENTIC_PIPELINE_PRESET,
+  ATELIER_WEBSITE_PRESET,
+  CATEGORY_META,
+  HEXAGON_SOFTWARE_PRESET,
+  INITIAL_EDGES,
+  INITIAL_NODES,
+  MOBILE_PIPELINE_PRESET,
+  NODE_CATALOG,
+  SECURITY_PIPELINE_PRESET,
+  type NodeCategory,
+  type SkillNodeData,
+  type SkillNodeTemplate,
+} from './data/nodeCatalog';
+import { compileGraph } from './engine/compiler';
+import { SkillNode } from './components/SkillNode';
+import { HomePage } from './pages/HomePage';
+import { DocsPage } from './pages/DocsPage';
+
+type PageView =
+  | 'home'
+  | 'website-studio'
+  | 'software-studio'
+  | 'agentic-studio'
+  | 'mobile-studio'
+  | 'security-studio'
+  | 'custom-studio'
+  | 'docs';
+
+const STUDIO_BG_IMAGES: Record<string, string> = {
+  'website-studio': '/studio-website.jpg',
+  'software-studio': '/studio-software.jpg',
+  'agentic-studio': '/studio-agentic.jpg',
+  'mobile-studio': '/studio-mobile.jpg',
+  'security-studio': '/studio-security.jpg',
+  'custom-studio': '/studio-custom.jpg',
+};
+type ExportTab = 'agentsMd' | 'cursorRules' | 'claudeMd' | 'skillMd' | 'mcpConfig';
+
+const TAB_LABELS: { key: ExportTab; label: string; filename: string }[] = [
+  { key: 'agentsMd', label: 'AGENTS.md', filename: 'AGENTS.md' },
+  { key: 'cursorRules', label: '.cursorrules', filename: '.cursorrules' },
+  { key: 'claudeMd', label: 'CLAUDE.md', filename: 'CLAUDE.md' },
+  { key: 'skillMd', label: 'SKILL.md', filename: 'SKILL.md' },
+  { key: 'mcpConfig', label: 'MCP', filename: 'mcp_config.json' },
+];
+
+const MCP_CONFIG_SNIPPET = `{
+  "mcpServers": {
+    "vibegraph": {
+      "command": "npx",
+      "args": ["-y", "vibegraph-mcp"]
+    }
+  }
+}`;
+
+const nodeTypes = { skillNode: SkillNode };
+
+export function App() {
+  const [page, setPage] = useState<PageView>('home');
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const scrollWrapperRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (page !== 'home' && page !== 'docs') return;
+    const wrapper = scrollWrapperRef.current;
+    if (!wrapper) return;
+
+    const lenis = new Lenis({
+      duration: 1.1,
+      smoothWheel: true,
+    });
+
+    let rafId = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+    };
+  }, [page]);
+  const [nodes, setNodes, onNodesChange] = useNodesState<Node<SkillNodeData>>(INITIAL_NODES);
+  const [edges, setEdges, onEdgesChange] = useEdgesState(INITIAL_EDGES);
+  const [projectName, setProjectName] = useState('Acme SaaS');
+  const [activeTab, setActiveTab] = useState<ExportTab>('agentsMd');
+  const [copied, setCopied] = useState(false);
+  const [showCustomForm, setShowCustomForm] = useState(false);
+  const [customLabel, setCustomLabel] = useState('');
+  const [customCategory, setCustomCategory] = useState<NodeCategory>('module');
+  const [customRule, setCustomRule] = useState('');
+
+  const onConnect = useCallback(
+    (connection: Connection) =>
+      setEdges((eds) => addEdge({ ...connection, animated: true }, eds)),
+    [setEdges]
+  );
+
+  const addNodeFromTemplate = (tpl: SkillNodeTemplate) => {
+    const id = `n-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const offset = (nodes.length % 5) * 32;
+    const newNode: Node<SkillNodeData> = {
+      id,
+      type: 'skillNode',
+      position: { x: 220 + offset, y: 100 + offset },
+      data: {
+        templateId: tpl.id,
+        label: tpl.label,
+        category: tpl.category,
+        summary: tpl.summary,
+        strictMode: true,
+        rules: tpl.rules,
+        antiPatterns: tpl.antiPatterns,
+        buildStep: tpl.buildStep,
+        conflictsWith: tpl.conflictsWith,
+      },
+    };
+    setNodes((nds) => [...nds, newNode]);
+  };
+
+  const addCustomNode = () => {
+    if (!customLabel.trim()) return;
+    const id = `custom-${Date.now()}`;
+    const newNode: Node<SkillNodeData> = {
+      id,
+      type: 'skillNode',
+      position: { x: 260, y: 140 },
+      data: {
+        templateId: id,
+        label: customLabel.trim(),
+        category: customCategory,
+        summary: 'Custom user-defined engineering node.',
+        strictMode: true,
+        rules: [customRule.trim() || `Follow strict engineering standards for ${customLabel.trim()}.`],
+        antiPatterns: [`Do not skip verification for ${customLabel.trim()}.`],
+        buildStep: `Implement and verify ${customLabel.trim()}.`,
+      },
+    };
+    setNodes((nds) => [...nds, newNode]);
+    setCustomLabel('');
+    setCustomRule('');
+    setShowCustomForm(false);
+  };
+
+  const resetStarter = () => {
+    setNodes(INITIAL_NODES);
+    setEdges(INITIAL_EDGES);
+  };
+
+  const loadWebsiteAtelier = () => {
+    setNodes(ATELIER_WEBSITE_PRESET.nodes);
+    setEdges(ATELIER_WEBSITE_PRESET.edges);
+  };
+
+  const loadSoftwareHexagon = () => {
+    setNodes(HEXAGON_SOFTWARE_PRESET.nodes);
+    setEdges(HEXAGON_SOFTWARE_PRESET.edges);
+  };
+
+  const clearCanvas = () => {
+    setNodes([]);
+    setEdges([]);
+  };
+
+  const compiled = useMemo(
+    () => compileGraph(nodes, edges, projectName),
+    [nodes, edges, projectName]
+  );
+
+  const activeContent =
+    activeTab === 'mcpConfig' ? MCP_CONFIG_SNIPPET : compiled[activeTab];
+
+  const handleCopy = async () => {
+    await navigator.clipboard.writeText(activeContent);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  const handleDownloadZip = async () => {
+    const zip = new JSZip();
+    zip.file('AGENTS.md', compiled.agentsMd);
+    zip.file('.cursorrules', compiled.cursorRules);
+    zip.file('CLAUDE.md', compiled.claudeMd);
+    zip.file('SKILL.md', compiled.skillMd);
+    const blob = await zip.generateAsync({ type: 'blob' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${projectName.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'vibegraph'}-skills.zip`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const categories: NodeCategory[] = ['project', 'stack', 'design', 'module', 'production'];
+
+  return (
+    <div
+      data-theme={theme}
+      className={`relative flex w-full flex-col transition-colors ${
+        page === 'home' || page === 'docs'
+          ? 'min-h-screen bg-[#0a0a0f] text-zinc-100'
+          : 'h-screen overflow-hidden bg-[#0a0a0f] text-zinc-100'
+      }`}
+    >
+      {STUDIO_BG_IMAGES[page] && (
+        <>
+          <img
+            src={STUDIO_BG_IMAGES[page]}
+            alt=""
+            className="pointer-events-none fixed inset-0 z-0 h-full w-full object-cover"
+          />
+          <div className="pointer-events-none fixed inset-0 z-0 bg-[#0a0a0f]/25" />
+        </>
+      )}
+      {/* Top Bar */}
+      <header className="sticky top-0 z-50 flex h-14 shrink-0 items-center justify-center bg-transparent px-6">
+        <nav className="flex min-w-0 items-center gap-5 overflow-x-auto">
+            {(
+              [
+                { id: 'home', label: 'HOME' },
+                { id: 'website-studio', label: 'WEBSITE' },
+                { id: 'software-studio', label: 'SOFTWARE' },
+                { id: 'agentic-studio', label: 'AI AGENT' },
+                { id: 'mobile-studio', label: 'MOBILE' },
+                { id: 'security-studio', label: 'SECURITY' },
+                { id: 'custom-studio', label: 'CUSTOM' },
+                { id: 'docs', label: 'DOCS & MCP' },
+              ] as const
+            ).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  if (item.id === 'website-studio' && page !== 'website-studio') {
+                    loadWebsiteAtelier();
+                  } else if (item.id === 'software-studio' && page !== 'software-studio') {
+                    loadSoftwareHexagon();
+                  } else if (item.id === 'agentic-studio' && page !== 'agentic-studio') {
+                    setNodes(AGENTIC_PIPELINE_PRESET.nodes);
+                    setEdges(AGENTIC_PIPELINE_PRESET.edges);
+                  } else if (item.id === 'mobile-studio' && page !== 'mobile-studio') {
+                    setNodes(MOBILE_PIPELINE_PRESET.nodes);
+                    setEdges(MOBILE_PIPELINE_PRESET.edges);
+                  } else if (item.id === 'security-studio' && page !== 'security-studio') {
+                    setNodes(SECURITY_PIPELINE_PRESET.nodes);
+                    setEdges(SECURITY_PIPELINE_PRESET.edges);
+                  } else if (item.id === 'custom-studio' && page !== 'custom-studio') {
+                    setNodes(INITIAL_NODES);
+                    setEdges(INITIAL_EDGES);
+                  }
+                  setPage(item.id);
+                }}
+                className={`shrink-0 text-[11px] font-medium tracking-[0.22em] uppercase transition-colors ${
+                  page === item.id
+                    ? 'text-amber-400'
+                    : 'text-zinc-300 hover:text-white'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+        </nav>
+      </header>
+
+      {page !== 'home' && page !== 'docs' && (
+        <div className="relative z-10 flex shrink-0 items-center justify-end gap-2 border-b border-white/10 bg-transparent px-4 py-2">
+            <>
+              <input
+                type="text"
+                value={projectName}
+                onChange={(e) => setProjectName(e.target.value)}
+                placeholder="Project name..."
+                className="h-8 w-40 rounded-lg border border-white/10 bg-[#14141e] px-2.5 text-xs text-zinc-100 outline-none focus:border-violet-500"
+              />
+              <button
+                type="button"
+                onClick={resetStarter}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/10 bg-[#14141e] px-2.5 text-xs text-zinc-300 hover:bg-white/5"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Starter
+              </button>
+              <button
+                type="button"
+                onClick={clearCanvas}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/10 bg-[#14141e] px-2.5 text-xs text-zinc-300 hover:bg-white/5"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Clear
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadZip}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-violet-600 px-3 text-xs font-medium text-white hover:bg-violet-500"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Export .zip
+              </button>
+            </>
+          </div>
+      )}
+
+      {/* Active Page */}
+      {(page === 'home' || page === 'docs') && (
+        <div ref={scrollWrapperRef} className="flex flex-1 flex-col">
+          {page === 'home' && (
+            <HomePage
+              onOpenStudio={(preset) => {
+                if (preset === 'hexagon') {
+                  loadSoftwareHexagon();
+                  setPage('software-studio');
+                } else if (preset === 'atelier') {
+                  loadWebsiteAtelier();
+                  setPage('website-studio');
+                } else if (preset === 'agentic') {
+                  setNodes(AGENTIC_PIPELINE_PRESET.nodes);
+                  setEdges(AGENTIC_PIPELINE_PRESET.edges);
+                  setPage('agentic-studio');
+                } else if (preset === 'mobile') {
+                  setNodes(MOBILE_PIPELINE_PRESET.nodes);
+                  setEdges(MOBILE_PIPELINE_PRESET.edges);
+                  setPage('mobile-studio');
+                } else if (preset === 'security') {
+                  setNodes(SECURITY_PIPELINE_PRESET.nodes);
+                  setEdges(SECURITY_PIPELINE_PRESET.edges);
+                  setPage('security-studio');
+                } else {
+                  resetStarter();
+                  setPage('custom-studio');
+                }
+              }}
+              onOpenDocs={() => setPage('docs')}
+            />
+          )}
+          {page === 'docs' && <DocsPage />}
+        </div>
+      )}
+
+      {/* Main 3-Pane Studio (Website or Software) */}
+      {page !== 'home' && page !== 'docs' && (
+      <div className="relative z-10 flex flex-1 flex-col overflow-y-auto">
+        {/* Top Node Palette */}
+        <aside className="w-full shrink-0 border-b border-white/10 bg-[#0a0a0f]/25 px-4 py-3">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+              Click to Add Nodes
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowCustomForm((v) => !v)}
+              className="rounded border border-violet-500/30 bg-violet-500/15 px-1.5 py-0.5 text-[10px] font-medium text-violet-300 hover:bg-violet-500/25"
+            >
+              + Custom
+            </button>
+          </div>
+
+          {showCustomForm && (
+            <div className="mb-4 space-y-2 rounded-lg border border-violet-500/30 bg-[#14141e] p-2.5">
+              <input
+                type="text"
+                value={customLabel}
+                onChange={(e) => setCustomLabel(e.target.value)}
+                placeholder="Node name (e.g. Stripe)..."
+                className="w-full rounded border border-white/10 bg-[#0a0a0f] px-2 py-1 text-xs text-zinc-100 outline-none focus:border-violet-500"
+              />
+              <select
+                value={customCategory}
+                onChange={(e) => setCustomCategory(e.target.value as NodeCategory)}
+                className="w-full rounded border border-white/10 bg-[#0a0a0f] px-2 py-1 text-xs text-zinc-200 outline-none"
+              >
+                <option value="project">Project Type</option>
+                <option value="stack">Tech Stack</option>
+                <option value="design">UI &amp; Design</option>
+                <option value="module">Core Module</option>
+                <option value="production">Production &amp; QA</option>
+              </select>
+              <input
+                type="text"
+                value={customRule}
+                onChange={(e) => setCustomRule(e.target.value)}
+                placeholder="Key rule..."
+                className="w-full rounded border border-white/10 bg-[#0a0a0f] px-2 py-1 text-xs text-zinc-100 outline-none focus:border-violet-500"
+              />
+              <button
+                type="button"
+                onClick={addCustomNode}
+                className="w-full rounded bg-violet-600 py-1 text-xs font-medium text-white hover:bg-violet-500"
+              >
+                Add to Canvas
+              </button>
+            </div>
+          )}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {categories.map((cat) => {
+              const items = NODE_CATALOG.filter((t) => t.category === cat);
+              const meta = CATEGORY_META[cat];
+              return (
+                <div key={cat}>
+                  <div className="mb-1.5 text-xs font-semibold text-zinc-300">{meta.title}</div>
+                  <div className="space-y-1.5">
+                    {items.map((tpl) => (
+                      <button
+                        key={tpl.id}
+                        type="button"
+                        onClick={() => addNodeFromTemplate(tpl)}
+                        className="group flex w-full items-start justify-between rounded-lg border border-white/10 bg-[#14141e] p-2 text-left transition-colors hover:border-violet-500/40 hover:bg-[#191926]"
+                      >
+                        <div className="pr-2">
+                          <div className="text-xs font-medium text-zinc-200">{tpl.label}</div>
+                          <div className="mt-0.5 line-clamp-2 text-[11px] text-zinc-500">
+                            {tpl.summary}
+                          </div>
+                        </div>
+                        <Plus className="mt-0.5 h-3.5 w-3.5 shrink-0 text-zinc-500 group-hover:text-violet-400" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </aside>
+
+        {/* Center Visual Node Canvas */}
+        <main className="relative h-[78vh] min-h-[560px] w-full shrink-0 bg-transparent">
+          <ReactFlow
+            key={page}
+            fitView
+            defaultEdgeOptions={{ animated: true, style: { stroke: '#a78bfa', strokeWidth: 1.5 } }}
+            className="bg-transparent"
+            nodes={nodes}
+            edges={edges}
+            onNodesChange={onNodesChange}
+            onEdgesChange={onEdgesChange}
+            onConnect={onConnect}
+            nodeTypes={nodeTypes}
+            colorMode={theme}
+          >
+            <Background color="#232334" gap={20} size={1} />
+            <Controls />
+            <MiniMap
+              nodeColor={(n) => {
+                const cat = (n.data as SkillNodeData)?.category ?? 'project';
+                return CATEGORY_META[cat].accent;
+              }}
+            />
+          </ReactFlow>
+        </main>
+
+        {/* Right Live Compiler Output */}
+        <aside className="flex w-full shrink-0 flex-col border-t border-white/10 bg-[#0a0a0f]/25">
+          <div className="flex items-center justify-between border-b border-white/10 px-3 py-2">
+            <div className="flex gap-1">
+              {TAB_LABELS.map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setActiveTab(tab.key)}
+                  className={`rounded-md px-2 py-1 text-xs font-medium transition-colors ${
+                    activeTab === tab.key
+                      ? 'bg-violet-600/20 text-violet-300 border border-violet-500/30'
+                      : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-white/10 bg-[#14141e] px-2 py-1 text-xs text-zinc-300 hover:bg-white/5"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-emerald-400" />
+                  Copied
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" />
+                  Copy
+                </>
+              )}
+            </button>
+          </div>
+
+          {compiled.warnings.length > 0 && (
+            <div className="border-b border-amber-500/20 bg-amber-500/10 px-3 py-2">
+              {compiled.warnings.map((w, i) => (
+                <div key={i} className="flex items-start gap-2 text-xs text-amber-300">
+                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  <span>{w}</span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <pre className="flex-1 overflow-auto p-3 font-mono text-[11px] leading-relaxed text-zinc-300 whitespace-pre-wrap">
+            {activeContent}
+          </pre>
+        </aside>
+      </div>
+      )}
+    </div>
+  );
+}
+
+export default App;
