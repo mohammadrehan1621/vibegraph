@@ -42,6 +42,7 @@ import { compileGraph } from './engine/compiler';
 import { SkillNode } from './components/SkillNode';
 import { HomePage } from './pages/HomePage';
 import { DocsPage } from './pages/DocsPage';
+import { LegalPage, type LegalTab } from './pages/LegalPage';
 
 type PageView =
   | 'home'
@@ -51,7 +52,8 @@ type PageView =
   | 'mobile-studio'
   | 'security-studio'
   | 'custom-studio'
-  | 'docs';
+  | 'docs'
+  | 'legal';
 
 const STUDIO_BG_IMAGES: Record<string, string> = {
   'website-studio': '/studio-website.jpg',
@@ -84,11 +86,12 @@ const nodeTypes = { skillNode: SkillNode };
 
 export function App() {
   const [page, setPage] = useState<PageView>('home');
+  const [legalTab, setLegalTab] = useState<LegalTab>('license');
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const scrollWrapperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (page !== 'home' && page !== 'docs') return;
+    if (page !== 'home' && page !== 'docs' && page !== 'legal') return;
     const wrapper = scrollWrapperRef.current;
     if (!wrapper) return;
 
@@ -226,7 +229,7 @@ export function App() {
     <div
       data-theme={theme}
       className={`relative flex w-full flex-col transition-colors ${
-        page === 'home' || page === 'docs'
+        page === 'home' || page === 'docs' || page === 'legal'
           ? 'min-h-screen bg-[#0a0a0f] text-zinc-100'
           : 'h-screen overflow-hidden bg-[#0a0a0f] text-zinc-100'
       }`}
@@ -242,7 +245,9 @@ export function App() {
         </>
       )}
       {/* Top Bar */}
-      <header className="sticky top-0 z-50 flex h-14 shrink-0 items-center justify-center bg-transparent px-6">
+      <header
+        className={`sticky top-0 z-50 flex h-14 shrink-0 items-center justify-center bg-transparent px-6`}
+      >
         <nav className="flex min-w-0 items-center gap-5 overflow-x-auto">
             {(
               [
@@ -291,7 +296,7 @@ export function App() {
         </nav>
       </header>
 
-      {page !== 'home' && page !== 'docs' && (
+      {page !== 'home' && page !== 'docs' && page !== 'legal' && (
         <div className="relative z-10 flex shrink-0 items-center justify-end gap-2 border-b border-white/10 bg-transparent px-4 py-2">
             <>
               <input
@@ -330,7 +335,7 @@ export function App() {
       )}
 
       {/* Active Page */}
-      {(page === 'home' || page === 'docs') && (
+      {(page === 'home' || page === 'docs' || page === 'legal') && (
         <div ref={scrollWrapperRef} className="flex flex-1 flex-col">
           {page === 'home' && (
             <HomePage
@@ -359,14 +364,19 @@ export function App() {
                 }
               }}
               onOpenDocs={() => setPage('docs')}
+              onOpenLegal={(tab) => {
+                setLegalTab(tab);
+                setPage('legal');
+              }}
             />
           )}
           {page === 'docs' && <DocsPage />}
+          {page === 'legal' && <LegalPage tab={legalTab} onChangeTab={setLegalTab} />}
         </div>
       )}
 
       {/* Main 3-Pane Studio (Website or Software) */}
-      {page !== 'home' && page !== 'docs' && (
+      {page !== 'home' && page !== 'docs' && page !== 'legal' && (
       <div className="relative z-10 flex flex-1 flex-col overflow-y-auto">
         {/* Top Node Palette */}
         <aside className="w-full shrink-0 border-b border-white/10 bg-[#0a0a0f]/25 px-4 py-3">

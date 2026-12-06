@@ -5,9 +5,10 @@ import { pickRandomBgVideo } from '../utils/bgVideo';
 interface HomePageProps {
   onOpenStudio: (preset: 'starter' | 'hexagon' | 'atelier' | 'agentic' | 'mobile' | 'security') => void;
   onOpenDocs: () => void;
+  onOpenLegal: (tab: 'license' | 'privacy' | 'terms') => void;
 }
 
-export function HomePage({ onOpenStudio, onOpenDocs }: HomePageProps) {
+export function HomePage({ onOpenStudio, onOpenDocs, onOpenLegal }: HomePageProps) {
   const bgVideo = useMemo(() => pickRandomBgVideo(), []);
 
   return (
@@ -278,6 +279,15 @@ export function HomePage({ onOpenStudio, onOpenDocs }: HomePageProps) {
             </button>
             <button type="button" onClick={onOpenDocs} className="hover:text-white">
               Docs &amp; MCP
+            </button>
+            <button type="button" onClick={() => onOpenLegal('license')} className="hover:text-white">
+              License
+            </button>
+            <button type="button" onClick={() => onOpenLegal('privacy')} className="hover:text-white">
+              Privacy
+            </button>
+            <button type="button" onClick={() => onOpenLegal('terms')} className="hover:text-white">
+              Terms
             </button>
           </div>
         </div>
