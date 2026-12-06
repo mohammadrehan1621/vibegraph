@@ -1,12 +1,7 @@
 const BG_VIDEOS = [
-  '/hero-bg.mp4',
-  '/hero-bg-2.mp4',
-  '/hero-bg-3.mp4',
-  '/hero-bg-4.mp4',
   '/hero-bg-5.mp4',
   '/hero-bg-6.mp4',
   '/hero-bg-7.mp4',
-  '/hero-bg-8.mp4',
   '/hero-bg-9.mp4',
 ];
 
