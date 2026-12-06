@@ -1,8 +1,8 @@
 const BG_VIDEOS = [
-  '/hero-bg-5.mp4',
-  '/hero-bg-6.mp4',
-  '/hero-bg-7.mp4',
-  '/hero-bg-9.mp4',
+  'https://media.rehanquantlab.com/hero-bg-5.mp4',
+  'https://media.rehanquantlab.com/hero-bg-6.mp4',
+  'https://media.rehanquantlab.com/hero-bg-7.mp4',
+  'https://media.rehanquantlab.com/hero-bg-9.mp4',
 ];
 
 export function pickRandomBgVideo(): string {
