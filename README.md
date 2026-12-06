@@ -31,12 +31,29 @@ Connect `vibegraph-mcp` to **Antigravity**, **Cursor**, or **Claude Code** so AI
 }
 ```
 
-### Local Development
+### Exposed MCP Tools
+- `list_presets` / `get_pipeline` — Pull ordered CW Execution + ACW Checkpoint steps.
+- `audit_software_project` / `inspect_project` / `audit_agentic_project` — Scan real source files for secrets, unguarded `JSON.parse()`, and missing SEO/viewport tags.
+- `scaffold_project` / `generate_software_guardrails` / `scaffold_mobile_pwa` — Write real config, manifest, and service worker files to disk.
+- `run_gate_check` / `get_benchmarks` — Execute real build/test commands and log pass rates + duration to `.vibegraph/run-history.json`.
+
+---
+
+## Quick Start
 
 ```bash
+git clone https://github.com/mohammadrehan1621/vibegraph.git
+cd vibegraph
 npm install
 npm run dev
 ```
 
+### Build & Deploy (Cloudflare Pages)
+
+```bash
+npm run build
+npx wrangler pages deploy dist --project-name vibegraph
+```
+
 ### License
-Open Source under **AGPLv3 + Commercial Dual-License** (see `LICENSE`).
+Open Source under **AGPLv3 + Commercial Dual-License** (see [LICENSE](LICENSE)).
