@@ -1,5 +1,8 @@
 node_modules/
-mcp-server/node_modules/
 dist/
-*.tsbuildinfo
+mcp-server/node_modules/
+mcp-server/dist/
 .vibegraph/
+public/*.mp4
+*.log
+.env
