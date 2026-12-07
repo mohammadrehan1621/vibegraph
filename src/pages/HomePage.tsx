@@ -21,7 +21,6 @@ export function HomePage({ onOpenStudio, onOpenDocs, onOpenLegal }: HomePageProp
         loop
         muted
         playsInline
-        onCanPlay={() => setLoading(false)}
         src={bgVideo}
         className="pointer-events-none fixed inset-0 h-full w-full object-cover"
       />
