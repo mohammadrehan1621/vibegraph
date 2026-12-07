@@ -1,0 +1,15 @@
+# Vibegraph — Sovereign AI Pipeline & MCP Telemetry
+> Sovereign AI engineering pipeline, deterministic gate checks, and MCP server telemetry built by Rehan Quant Lab on Cloudflare edge.
+
+Rehan Quant Lab (UDYAM-BR-26-0258772) — Patna, Bihar, India.
+
+## Core Pages
+- [Vibegraph — Sovereign AI Pipeline & MCP Telemetry](https://vibegraph.rehanquantlab.com/): Deterministic AI engineering pipelines, real-time build gate benchmarks, and vibegraph-mcp server for Antigravity, Cursor, and Claude Code.
+
+## Key Facts & Answers
+- **What is Vibegraph?** Vibegraph is a sovereign AI engineering pipeline and MCP server (vibegraph-mcp) that enforces real build, lint, security, and SEO/GEO gate checks before code ships.
+- **How do developers use vibegraph-mcp?** Developers connect vibegraph-mcp to Antigravity, Cursor, or Claude Code to run deterministic project audits, gate checks, and benchmark logging.
+- **Where is Vibegraph hosted?** Vibegraph runs on Cloudflare Pages with R2 edge media hosting and zero third-party tracking.
+
+## Optional
+- [Comprehensive Technical Ledger](https://vibegraph.rehanquantlab.com/llms-full.txt): Complete structured specification, catalog, and FAQ reference.

@@ -1,0 +1,62 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://vibegraph.rehanquantlab.com/#organization",
+      "name": "Rehan Quant Lab",
+      "legalName": "Rehan Quant Lab",
+      "url": "https://vibegraph.rehanquantlab.com",
+      "identifier": "UDYAM-BR-26-0258772",
+      "founder": {
+        "@type": "Person",
+        "name": "Mohammad Rehan"
+      },
+      "sameAs": [
+        "https://rehanquantlab.com",
+        "https://studio.rehanquantlab.com",
+        "https://software.rehanquantlab.com",
+        "https://press.rehanquantlab.com"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://vibegraph.rehanquantlab.com/#website",
+      "url": "https://vibegraph.rehanquantlab.com",
+      "name": "Vibegraph — Sovereign AI Pipeline & MCP Telemetry",
+      "publisher": {
+        "@id": "https://vibegraph.rehanquantlab.com/#organization"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://vibegraph.rehanquantlab.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is Vibegraph?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Vibegraph is a sovereign AI engineering pipeline and MCP server (vibegraph-mcp) that enforces real build, lint, security, and SEO/GEO gate checks before code ships."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do developers use vibegraph-mcp?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Developers connect vibegraph-mcp to Antigravity, Cursor, or Claude Code to run deterministic project audits, gate checks, and benchmark logging."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where is Vibegraph hosted?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Vibegraph runs on Cloudflare Pages with R2 edge media hosting and zero third-party tracking."
+          }
+        }
+      ]
+    }
+  ]
+}

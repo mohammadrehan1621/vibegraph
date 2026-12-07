@@ -1,0 +1,14 @@
+[
+  {
+    "question": "What is Vibegraph?",
+    "answer": "Vibegraph is a sovereign AI engineering pipeline and MCP server (vibegraph-mcp) that enforces real build, lint, security, and SEO/GEO gate checks before code ships."
+  },
+  {
+    "question": "How do developers use vibegraph-mcp?",
+    "answer": "Developers connect vibegraph-mcp to Antigravity, Cursor, or Claude Code to run deterministic project audits, gate checks, and benchmark logging."
+  },
+  {
+    "question": "Where is Vibegraph hosted?",
+    "answer": "Vibegraph runs on Cloudflare Pages with R2 edge media hosting and zero third-party tracking."
+  }
+]
