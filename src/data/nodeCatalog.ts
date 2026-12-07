@@ -220,6 +220,20 @@ export const NODE_CATALOG: SkillNodeTemplate[] = [
     ],
     buildStep: 'Wire rotating full-bleed media backgrounds, transparent liquid-glass cards, and Lenis smooth scroll.',
   },
+  {
+    id: 'ui-3-viewports',
+    label: '3-Viewport Responsive (Phone/Tablet/PC)',
+    category: 'design',
+    summary: 'Every page verified across Mobile (375px), Tablet (768px), and Desktop (1440px) with zero overflow.',
+    rules: [
+      'Design every layout mobile-first and verify 375px (Phone), 768px (Tablet), and 1440px (PC) breakpoints.',
+      'Ensure navigation, touch targets (>=44px), and grids adapt cleanly with zero horizontal overflow.',
+    ],
+    antiPatterns: [
+      'Never ship desktop-only fixed widths or clipped sidebars on mobile/tablet.',
+    ],
+    buildStep: 'Verify all pages across Phone (375px), Tablet (768px), and Desktop (1440px).',
+  },
 
   // Core Modules
   {
