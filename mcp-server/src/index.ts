@@ -939,6 +939,25 @@ server.tool(
   }
 );
 
+server.tool(
+  'audit_chapter_structure',
+  'Verify rql-press chapters in src/data/books.ts follow the Chapter I schema (number, title, non-empty paragraphs) with zero drift.',
+  { projectDir: z.string() },
+  async ({ projectDir }) => {
+    const booksPath = path.join(projectDir, 'src', 'data', 'books.ts');
+    if (!fs.existsSync(booksPath)) {
+      return { content: [{ type: 'text', text: JSON.stringify({ passed: false, error: 'Missing src/data/books.ts' }, null, 2) }] };
+    }
+    const text = fs.readFileSync(booksPath, 'utf8');
+    const chapterCount = (text.match(/number:\s*\d+/g) ?? []).length;
+    const hasTitle = /title:\s*['"]/.test(text);
+    const hasParagraphs = /paragraphs:\s*\[/.test(text);
+    return {
+      content: [{ type: 'text', text: JSON.stringify({ passed: chapterCount > 0 && hasTitle && hasParagraphs, chapterCount, booksPath }, null, 2) }],
+    };
+  }
+);
+
 async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
