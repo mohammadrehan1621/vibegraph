@@ -39,6 +39,7 @@ import {
   type SkillNodeTemplate,
 } from './data/nodeCatalog';
 import { compileGraph } from './engine/compiler';
+import { importMarkdownToPipeline } from './engine/mdImporter';
 import { SkillNode } from './components/SkillNode';
 import { HomePage } from './pages/HomePage';
 import { DocsPage } from './pages/DocsPage';
@@ -87,6 +88,9 @@ const nodeTypes = { skillNode: SkillNode };
 export function App() {
   const [page, setPage] = useState<PageView>('home');
   const [legalTab, setLegalTab] = useState<LegalTab>('license');
+  const [showImportModal, setShowImportModal] = useState(false);
+  const [importText, setImportText] = useState('');
+  const [importNotice, setImportNotice] = useState<string | null>(null);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const scrollWrapperRef = useRef<HTMLDivElement>(null);
 
@@ -306,6 +310,13 @@ export function App() {
                 placeholder="Project name..."
                 className="h-8 w-40 rounded-lg border border-white/10 bg-[#14141e] px-2.5 text-xs text-zinc-100 outline-none focus:border-violet-500"
               />
+              <button
+                type="button"
+                onClick={() => setShowImportModal(true)}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/15 px-2.5 text-xs font-medium text-amber-300 hover:bg-amber-500/25"
+              >
+                Import .md
+              </button>
               <button
                 type="button"
                 onClick={resetStarter}
@@ -547,6 +558,60 @@ export function App() {
           </pre>
         </aside>
       </div>
+      )}
+      {showImportModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4">
+          <div className="w-full max-w-xl rounded-2xl border border-white/15 bg-[#0e0e15] p-6 text-zinc-100 shadow-2xl">
+            <h2 className="text-lg font-bold text-white">Import SKILL.md / AGENTS.md / .cursorrules</h2>
+            <p className="mt-1 text-xs text-zinc-400">
+              Automatically converts headings &amp; bullet rules into CW Execution + ACW Checkpoint nodes, deduplicates repeats, and flags conflicts.
+            </p>
+            <textarea
+              rows={8}
+              value={importText}
+              onChange={(e) => setImportText(e.target.value)}
+              placeholder="## Frontend Rules&#10;- Use TypeScript strict mode&#10;- Never hardcode API keys"
+              className="mt-4 w-full rounded-lg border border-white/15 bg-[#0a0a0f] p-3 font-mono text-xs text-zinc-200 outline-none focus:border-violet-500"
+            />
+            {importNotice && (
+              <p className="mt-2 text-xs text-amber-300">{importNotice}</p>
+            )}
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowImportModal(false);
+                  setImportNotice(null);
+                }}
+                className="rounded-lg border border-white/10 px-4 py-2 text-xs text-zinc-300 hover:bg-white/5"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const res = importMarkdownToPipeline(importText);
+                  if (res.nodes.length === 0) {
+                    setImportNotice('No bullet rules (- or *) found. Add at least one rule.');
+                    return;
+                  }
+                  setNodes(res.nodes);
+                  setEdges(res.edges);
+                  setPage('custom-studio');
+                  setImportNotice(
+                    `Imported ${res.nodes.length} nodes (${res.dedupedCount} duplicates removed${
+                      res.conflicts.length ? `, Conflicts: ${res.conflicts.join('; ')}` : ', 0 conflicts'
+                    }).`
+                  );
+                  setShowImportModal(false);
+                }}
+                className="rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-500"
+              >
+                Compile to Nodes
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
