@@ -54,6 +54,7 @@ type PageView =
   | 'security-studio'
   | 'custom-studio'
   | 'docs'
+  | 'why'
   | 'legal';
 
 const STUDIO_BG_IMAGES: Record<string, string> = {
@@ -233,7 +234,7 @@ export function App() {
     <div
       data-theme={theme}
       className={`relative flex w-full flex-col transition-colors ${
-        page === 'home' || page === 'docs' || page === 'legal'
+        page === 'home' || page === 'docs' || page === 'why' || page === 'legal'
           ? 'min-h-screen bg-[#0a0a0f] text-zinc-100'
           : 'h-screen overflow-hidden bg-[#0a0a0f] text-zinc-100'
       }`}
@@ -263,6 +264,7 @@ export function App() {
                 { id: 'security-studio', label: 'SECURITY' },
                 { id: 'custom-studio', label: 'CUSTOM' },
                 { id: 'docs', label: 'DOCS & MCP' },
+                { id: 'why', label: 'WHY VIBEGRAPH' },
               ] as const
             ).map((item) => (
               <button
@@ -346,7 +348,7 @@ export function App() {
       )}
 
       {/* Active Page */}
-      {(page === 'home' || page === 'docs' || page === 'legal') && (
+      {(page === 'home' || page === 'docs' || page === 'why' || page === 'legal') && (
         <div ref={scrollWrapperRef} className="flex flex-1 flex-col">
           {page === 'home' && (
             <HomePage
@@ -381,6 +383,87 @@ export function App() {
               }}
             />
           )}
+          {page === 'why' && (
+            <div className="mx-auto max-w-5xl px-6 py-20 text-[#F5F5F4]">
+              <p className="font-mono text-xs tracking-[0.25em] text-[#F59E0B] uppercase">
+                VibeGraph · Architecture &amp; Proof
+              </p>
+              <h1 className="mt-3 font-serif text-4xl font-semibold sm:text-5xl">
+                Why VibeGraph Exists
+              </h1>
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#F5F5F4]/75">
+                The blueprint before the prompt. Built to turn AI coding agents from unpredictable
+                autocomplete into disciplined, verifiable engineering systems.
+              </p>
+              <div className="mt-12 grid gap-6 sm:grid-cols-2">
+                <div className="border border-white/10 bg-black/40 p-6 backdrop-blur-md">
+                  <p className="font-mono text-[11px] tracking-[0.2em] text-[#F59E0B] uppercase">
+                    01 · Why It Exists
+                  </p>
+                  <h2 className="mt-2 font-serif text-2xl">Stopping AI Drift &amp; Generic Slop</h2>
+                  <p className="mt-2 text-sm leading-relaxed text-[#F5F5F4]/75">
+                    AI agents often hallucinate completion without running builds or drift from your
+                    architecture after a few prompts. VibeGraph enforces deterministic gates.
+                  </p>
+                </div>
+                <div className="border border-white/10 bg-black/40 p-6 backdrop-blur-md">
+                  <p className="font-mono text-[11px] tracking-[0.2em] text-[#F59E0B] uppercase">
+                    02 · What It Does
+                  </p>
+                  <h2 className="mt-2 font-serif text-2xl">5 Pipelines · 78+ Nodes · 22 MCP Tools</h2>
+                  <p className="mt-2 text-sm leading-relaxed text-[#F5F5F4]/75">
+                    Compiles AGENTS.md, CLAUDE.md, and SKILL.md, and exposes 22 live MCP tools
+                    including run_gate_check, audit_software_project, and audit_chapter_structure.
+                  </p>
+                </div>
+                <div className="border border-white/10 bg-black/40 p-6 backdrop-blur-md">
+                  <p className="font-mono text-[11px] tracking-[0.2em] text-[#F59E0B] uppercase">
+                    03 · How It Does It
+                  </p>
+                  <h2 className="mt-2 font-serif text-2xl">Real Disk &amp; Build Gates</h2>
+                  <p className="mt-2 text-sm leading-relaxed text-[#F5F5F4]/75">
+                    Instead of trusting a model&apos;s self-report, VibeGraph inspects the actual
+                    filesystem, verifies TypeScript/Vite builds, and enforces schema rules.
+                  </p>
+                </div>
+                <div className="border border-white/10 bg-black/40 p-6 backdrop-blur-md">
+                  <p className="font-mono text-[11px] tracking-[0.2em] text-[#F59E0B] uppercase">
+                    04 · Does It Change Output?
+                  </p>
+                  <h2 className="mt-2 font-serif text-2xl">Measurable Before &amp; After</h2>
+                  <p className="mt-2 text-sm leading-relaxed text-[#F5F5F4]/75">
+                    Yes. On RQL Press (press.rehanquantlab.com), VibeGraph&apos;s
+                    audit_chapter_structure and build gates kept 16 chapters at 0 schema drift and
+                    0 broken production deploys.
+                  </p>
+                </div>
+              </div>
+              <div className="mt-12 border-t border-white/10 pt-8">
+                <p className="font-mono text-xs tracking-[0.2em] text-[#F59E0B] uppercase">
+                  Connected Ecosystem
+                </p>
+                <div className="mt-4 flex flex-wrap gap-3">
+                  <a
+                    href="https://press.rehanquantlab.com"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="border border-white/15 bg-black/40 px-4 py-2 font-mono text-xs text-[#F5F5F4] hover:border-[#F59E0B] hover:text-[#F59E0B]"
+                  >
+                    RQL Press (press.rehanquantlab.com) ↗
+                  </a>
+                  <a
+                    href="https://rehanquantlab.com"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="border border-white/15 bg-black/40 px-4 py-2 font-mono text-xs text-[#F5F5F4] hover:border-[#F59E0B] hover:text-[#F59E0B]"
+                  >
+                    Rehan Quant Lab (rehanquantlab.com) ↗
+                  </a>
+                </div>
+              </div>
+            </div>
+          )}
+
           {page === 'docs' && (
             <DocsPage
               onOpenLegal={(tab) => {
