@@ -582,3 +582,31 @@ export const SECURITY_PIPELINE_PRESET = buildPipelinePreset(
     },
   ])
 );
+
+const PRESS_CW = [
+  'Story Genesis & Book Bible',
+  'Character & World Architecture',
+  'Chapter Drafting (First -> Raw)',
+  'Continuity & Contradiction Mesh',
+  'Editorial Voice & Polish',
+  'Edition Packaging (Reader/PDF/EPUB)',
+];
+
+export const PRESS_PIPELINE_PRESET = buildPipelinePreset(
+  PRESS_CW.flatMap((name, i) => [
+    {
+      label: `PRESS CW ${i + 1}: ${name}`,
+      category: (i === 0 ? 'project' : i < 4 ? 'module' : 'production') as NodeCategory,
+      summary: `Literary & Publishing Swarm — ${name}`,
+    },
+    {
+      label:
+        i === PRESS_CW.length - 1
+          ? 'PRESS ACW 6: Final Edition Freeze'
+          : `PRESS ACW ${i + 1}: Checkpoint (${name})`,
+      category: 'production' as NodeCategory,
+      summary: 'Literary ACW Highstakes Gate',
+      isCheckpoint: true,
+    },
+  ])
+);

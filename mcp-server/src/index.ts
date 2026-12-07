@@ -98,6 +98,15 @@ function buildSteps(cwNames: string[], prefix: string): PipelineStep[] {
   return steps;
 }
 
+const PRESS_CW = [
+  'Story Genesis & Book Bible',
+  'Character & World Architecture',
+  'Chapter Drafting (First -> Raw)',
+  'Continuity & Contradiction Mesh',
+  'Editorial Voice & Polish',
+  'Edition Packaging (Reader/PDF/EPUB)',
+];
+
 const PRESETS = {
   atelier: {
     title: 'Website: RQL Digital Atelier (26 Nodes)',
@@ -114,6 +123,10 @@ const PRESETS = {
   mobile: {
     title: 'Mobile / PWA Pipeline (12 Nodes)',
     steps: buildSteps(MOBILE_CW, 'MOB'),
+  },
+  press: {
+    title: 'Literary & Publishing Swarm (12 Nodes)',
+    steps: buildSteps(PRESS_CW, 'PRESS'),
   },
 } as const;
 
