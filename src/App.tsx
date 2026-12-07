@@ -384,7 +384,14 @@ export function App() {
             />
           )}
           {page === 'why' && (
-            <div className="mx-auto max-w-5xl px-6 py-20 text-[#F5F5F4]">
+            <div
+              className="relative min-h-screen bg-cover bg-center bg-fixed px-6 py-20 text-[#F5F5F4]"
+              style={{
+                backgroundImage:
+                  "linear-gradient(rgba(11,11,12,0.82), rgba(11,11,12,0.92)), url('/studio-software.jpg')",
+              }}
+            >
+              <div className="mx-auto max-w-5xl">
               <p className="font-mono text-xs tracking-[0.25em] text-[#F59E0B] uppercase">
                 VibeGraph · Architecture &amp; Proof
               </p>
@@ -460,6 +467,7 @@ export function App() {
                     Rehan Quant Lab (rehanquantlab.com) ↗
                   </a>
                 </div>
+              </div>
               </div>
             </div>
           )}
