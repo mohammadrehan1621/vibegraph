@@ -1,6 +1,7 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { ArrowRight, Bot, Cpu, Layers, ShieldAlert, ShieldCheck, Smartphone, Terminal, Workflow } from 'lucide-react';
 import { pickRandomBgVideo } from '../utils/bgVideo';
+import { Preloader } from '../components/Preloader';
 
 interface HomePageProps {
   onOpenStudio: (preset: 'starter' | 'hexagon' | 'atelier' | 'agentic' | 'mobile' | 'security') => void;
@@ -10,14 +11,17 @@ interface HomePageProps {
 
 export function HomePage({ onOpenStudio, onOpenDocs, onOpenLegal }: HomePageProps) {
   const bgVideo = useMemo(() => pickRandomBgVideo(), []);
+  const [loading, setLoading] = useState(true);
 
   return (
     <div className="relative w-full text-zinc-100">
+      <Preloader visible={loading} onDismiss={() => setLoading(false)} />
       <video
         autoPlay
         loop
         muted
         playsInline
+        onCanPlay={() => setLoading(false)}
         src={bgVideo}
         className="pointer-events-none fixed inset-0 h-full w-full object-cover"
       />
