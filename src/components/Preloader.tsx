@@ -8,7 +8,7 @@ interface PreloaderProps {
 export function Preloader({ visible, onDismiss }: PreloaderProps) {
   useEffect(() => {
     if (!visible) return;
-    const minTimer = setTimeout(onDismiss, 1800);
+    const minTimer = setTimeout(onDismiss, 3200);
     return () => clearTimeout(minTimer);
   }, [visible, onDismiss]);
 
