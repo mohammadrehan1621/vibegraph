@@ -43,6 +43,7 @@ import { importMarkdownToPipeline } from './engine/mdImporter';
 import { SkillNode } from './components/SkillNode';
 import { HomePage } from './pages/HomePage';
 import { DocsPage } from './pages/DocsPage';
+import { EvidencePage } from './pages/EvidencePage';
 import { LegalPage, type LegalTab } from './pages/LegalPage';
 
 type PageView =
@@ -55,6 +56,7 @@ type PageView =
   | 'custom-studio'
   | 'docs'
   | 'why'
+  | 'evidence'
   | 'legal';
 
 const STUDIO_BG_IMAGES: Record<string, string> = {
@@ -234,7 +236,7 @@ export function App() {
     <div
       data-theme={theme}
       className={`relative flex w-full flex-col transition-colors ${
-        page === 'home' || page === 'docs' || page === 'why' || page === 'legal'
+        page === 'home' || page === 'docs' || page === 'why' || page === 'evidence' || page === 'legal'
           ? 'min-h-screen bg-[#0a0a0f] text-zinc-100'
           : 'h-screen overflow-hidden bg-[#0a0a0f] text-zinc-100'
       }`}
@@ -265,6 +267,7 @@ export function App() {
                 { id: 'custom-studio', label: 'CUSTOM' },
                 { id: 'docs', label: 'DOCS & MCP' },
                 { id: 'why', label: 'WHY VIBEGRAPH' },
+                { id: 'evidence', label: 'EVIDENCE' },
               ] as const
             ).map((item) => (
               <button
@@ -348,7 +351,7 @@ export function App() {
       )}
 
       {/* Active Page */}
-      {(page === 'home' || page === 'docs' || page === 'why' || page === 'legal') && (
+      {(page === 'home' || page === 'docs' || page === 'why' || page === 'evidence' || page === 'legal') && (
         <div ref={scrollWrapperRef} className="flex flex-1 flex-col">
           {page === 'home' && (
             <HomePage
@@ -383,6 +386,7 @@ export function App() {
               }}
             />
           )}
+          {page === 'evidence' && <EvidencePage />}
           {page === 'why' && (
             <div
               className="relative min-h-screen bg-cover bg-center bg-fixed px-6 py-20 text-[#F5F5F4]"
