@@ -223,6 +223,53 @@ server.tool(
   }
 );
 
+import { createHash } from 'node:crypto';
+import { existsSync, statSync, readdirSync, readFileSync } from 'node:fs';
+import { isAbsolute } from 'node:path';
+import {
+  computeTaskState,
+  getGitState,
+  getNextAuthorizedAction,
+  loadContract,
+  recordExecutionReceipt,
+  registerTaskContract,
+  validateTaskCompletion,
+} from './enforcement.js';
+
+function parseConformanceOutput(command: string, output: string) {
+  const cmd = command.toLowerCase();
+  if (cmd.includes('epubcheck')) {
+    const m = output.match(/(\d+)\s+fatals?\s*\/\s*(\d+)\s+errors?\s*\/\s*(\d+)\s+warnings?/i);
+    if (m) return { tool: 'epubcheck', fatals: Number(m[1]), errors: Number(m[2]), warnings: Number(m[3]) };
+  }
+  if (cmd.includes('tsc') || cmd.includes('build')) {
+    const errs = (output.match(/error TS\d+:/g) || []).length;
+    if (errs > 0 || cmd.includes('tsc')) return { tool: 'tsc', fatals: 0, errors: errs, warnings: 0 };
+  }
+  if (cmd.includes('clippy')) {
+    const warnings = (output.match(/"level"\s*:\s*"warning"/g) || []).length;
+    const errors = (output.match(/"level"\s*:\s*"error"/g) || []).length;
+    return { tool: 'clippy', fatals: 0, errors, warnings };
+  }
+  if (cmd.includes('eslint')) {
+    const errors = (output.match(/"errorCount"\s*:\s*(\d+)/g) || []).length;
+    const warnings = (output.match(/"warningCount"\s*:\s*(\d+)/g) || []).length;
+    return { tool: 'eslint', fatals: 0, errors, warnings };
+  }
+  return null;
+}
+
+function hashArtifacts(projectDir: string): Record<string, string> {
+  const hashes: Record<string, string> = {};
+  for (const rel of ['dist/index.html', 'publication/The_Fuse_Complete_First_Draft_v1.0.pdf', 'publication/The_Fuse_Complete_First_Draft_v1.0.epub']) {
+    const full = join(projectDir, rel);
+    if (existsSync(full) && statSync(full).isFile()) {
+      hashes[rel] = createHash('sha256').update(readFileSync(full)).digest('hex');
+    }
+  }
+  return hashes;
+}
+
 server.tool(
   'run_gate_check',
   'Execute a real build/test/lint command in projectDir for an ACW checkpoint, record timing & pass/fail to .vibegraph/run-history.json, and return the real result.',
@@ -231,23 +278,49 @@ server.tool(
     command: z.string().describe('Verification command to run (e.g. "npm run build" or "cargo test")'),
     preset: z.enum(['hexagon', 'atelier']),
     stepNumber: z.number().int().min(1),
+    timeoutMs: z.number().int().min(1000).max(600_000).optional().describe('Command timeout in ms (default 120000)'),
+    maxOutputBytes: z.number().int().min(200).max(32_000).optional().describe('Max output tail length (default 2000)'),
+    changedOnly: z.boolean().optional().describe('If true, check git diff --name-only and skip if no files changed'),
+    taskId: z.string().optional().describe('Optional task contract ID to bind this execution receipt to'),
+    gateId: z.string().optional().describe('Optional gate ID within the task contract'),
   },
-  async ({ projectDir, command, preset, stepNumber }) => {
+  async ({ projectDir, command, preset, stepNumber, timeoutMs = 120_000, maxOutputBytes = 2000, changedOnly = false, taskId, gateId }) => {
+    if (!isAbsolute(projectDir) || !existsSync(projectDir) || !statSync(projectDir).isDirectory()) {
+      return { content: [{ type: 'text', text: JSON.stringify({ error: `Invalid projectDir boundary: ${projectDir}` }) }] };
+    }
+
+    let changedFiles: string[] = [];
+    if (changedOnly) {
+      try {
+        const diffRes = await execAsync('git diff --name-only HEAD', { cwd: projectDir, timeout: 5000 });
+        changedFiles = diffRes.stdout.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+        if (changedFiles.length === 0) {
+          return { content: [{ type: 'text', text: JSON.stringify({ passed: true, skipped: true, reason: 'changedOnly=true and no modified files detected', preset, stepNumber }, null, 2) }] };
+        }
+      } catch {
+        // fallback to full run
+      }
+    }
+
     const start = Date.now();
     let passed = false;
     let exitCode = 0;
     let output = '';
 
     try {
-      const res = await execAsync(command, { cwd: projectDir, timeout: 120_000 });
+      const res = await execAsync(command, { cwd: projectDir, timeout: timeoutMs });
       passed = true;
-      output = (res.stdout + '\n' + res.stderr).trim().slice(-2000);
+      output = (res.stdout + '\n' + res.stderr).trim().slice(-maxOutputBytes);
     } catch (err: unknown) {
       const e = err as { code?: number; stdout?: string; stderr?: string; message?: string };
       passed = false;
       exitCode = typeof e.code === 'number' ? e.code : 1;
-      output = ((e.stdout ?? '') + '\n' + (e.stderr ?? '') + '\n' + (e.message ?? '')).trim().slice(-2000);
+      output = ((e.stdout ?? '') + '\n' + (e.stderr ?? '') + '\n' + (e.message ?? '')).trim().slice(-maxOutputBytes);
     }
+
+    const gitState = getGitState(projectDir);
+    const conformance = parseConformanceOutput(command, output);
+    const artifactHashes = hashArtifacts(projectDir);
 
     const durationMs = Date.now() - start;
     const historyDir = join(projectDir, '.vibegraph');
@@ -274,6 +347,28 @@ server.tool(
     await mkdir(historyDir, { recursive: true });
     await writeFile(historyFile, JSON.stringify(history, null, 2), 'utf8');
 
+    let receiptId: string | undefined;
+    if (taskId && gateId) {
+      const receipt = recordExecutionReceipt(projectDir, {
+        taskId,
+        gateId,
+        tool: 'run_gate_check',
+        command,
+        projectDir,
+        gitCommit: gitState.gitCommit,
+        gitDirty: gitState.gitDirty,
+        workingTreeDigest: gitState.workingTreeDigest,
+        verifiable: gitState.verifiable,
+        ...(gitState.reason ? { reason: gitState.reason } : {}),
+        timestamp: new Date().toISOString(),
+        durationMs,
+        exitCode,
+        status: passed ? 'PASS' : 'FAIL',
+        artifactHashes,
+      });
+      receiptId = receipt.receiptId;
+    }
+
     return {
       content: [
         {
@@ -293,6 +388,114 @@ server.tool(
         },
       ],
     };
+  }
+);
+
+server.tool(
+  'export_ci_workflow',
+  'Export a ready-to-run .github/workflows/vibegraph-gate.yml CI workflow for the target project.',
+  {
+    projectDir: z.string().describe('Absolute path to the target project directory'),
+    preset: z.enum(['hexagon', 'atelier']),
+    command: z.string().default('npm run build'),
+  },
+  async ({ projectDir, preset, command }) => {
+    const wfDir = join(projectDir, '.github', 'workflows');
+    const wfPath = join(wfDir, 'vibegraph-gate.yml');
+    const yaml = [
+      'name: VibeGraph Gate',
+      'on: [push, pull_request]',
+      'jobs:',
+      '  gate:',
+      '    runs-on: ubuntu-latest',
+      '    steps:',
+      '      - uses: actions/checkout@v4',
+      preset === 'atelier'
+        ? '      - uses: actions/setup-node@v4\n        with:\n          node-version: 20\n      - run: npm ci'
+        : '      - uses: dtolnay/rust-toolchain@stable',
+      `      - name: Run VibeGraph Gate (${preset})`,
+      `        run: ${command}`,
+      '',
+    ].join('\n');
+    await mkdir(wfDir, { recursive: true });
+    await writeFile(wfPath, yaml, 'utf8');
+    return { content: [{ type: 'text', text: JSON.stringify({ created: wfPath, preset, command }, null, 2) }] };
+  }
+);
+
+server.tool(
+  'export_evidence_pdf',
+  'Generate a print-ready .vibegraph/evidence-report.pdf summarizing all recorded gate checks, git commits, timings, and SHA-256 artifact hashes.',
+  {
+    projectDir: z.string().describe('Absolute path to the target project directory'),
+    outputFile: z.string().optional().describe('Optional output PDF path (default: <projectDir>/.vibegraph/evidence-report.pdf)'),
+  },
+  async ({ projectDir, outputFile }) => {
+    const historyFile = join(projectDir, '.vibegraph', 'run-history.json');
+    if (!existsSync(historyFile)) {
+      return { content: [{ type: 'text', text: JSON.stringify({ error: 'No .vibegraph/run-history.json found. Run run_gate_check first.' }) }] };
+    }
+    const outPdf = outputFile || join(projectDir, '.vibegraph', 'evidence-report.pdf');
+    const enginePy = join(import.meta.dirname ?? process.cwd(), '..', 'reporting', 'vibegraph_pdf.py');
+    const scriptPath = existsSync(enginePy)
+      ? enginePy
+      : join(projectDir, 'mcp-server', 'reporting', 'vibegraph_pdf.py');
+    await execAsync(`python "${scriptPath}" execution "${historyFile}" "${outPdf}" "${projectDir}"`, { cwd: projectDir, timeout: 30_000 });
+    return { content: [{ type: 'text', text: JSON.stringify({ created: outPdf, entries: JSON.parse(readFileSync(historyFile, 'utf8')).length }, null, 2) }] };
+  }
+);
+
+server.tool(
+  'register_task_contract',
+  'Register a persistent, hash-verified task contract with mandatory requirements and CW/ACW gate dependencies.',
+  {
+    taskId: z.string(),
+    projectDir: z.string(),
+    scope: z.string(),
+    mandatoryRequirements: z.array(z.string()),
+    gates: z.array(
+      z.object({
+        gateId: z.string(),
+        title: z.string(),
+        mandatory: z.boolean(),
+        dependsOn: z.array(z.string()),
+        tool: z.string(),
+        command: z.string().optional(),
+        requiredArtifacts: z.array(z.string()).optional(),
+      })
+    ),
+    allowScopeShrink: z.boolean().optional(),
+  },
+  async (args) => {
+    const contract = registerTaskContract(args);
+    return { content: [{ type: 'text', text: JSON.stringify(contract, null, 2) }] };
+  }
+);
+
+server.tool(
+  'get_task_state',
+  'Return the live persistent state of all gates in a task contract, including STALE/FAIL drift detection.',
+  { projectDir: z.string(), taskId: z.string() },
+  async ({ projectDir, taskId }) => {
+    return { content: [{ type: 'text', text: JSON.stringify(computeTaskState(projectDir, taskId), null, 2) }] };
+  }
+);
+
+server.tool(
+  'get_next_authorized_action',
+  'Determine the next authorized gate whose dependencies have passed, or BLOCKED if a dependency failed.',
+  { projectDir: z.string(), taskId: z.string() },
+  async ({ projectDir, taskId }) => {
+    return { content: [{ type: 'text', text: JSON.stringify(getNextAuthorizedAction(projectDir, taskId), null, 2) }] };
+  }
+);
+
+server.tool(
+  'validate_task_completion',
+  'Deterministically validate whether a task contract is VERIFIED_COMPLETE, INCOMPLETE, or FAILED.',
+  { projectDir: z.string(), taskId: z.string() },
+  async ({ projectDir, taskId }) => {
+    return { content: [{ type: 'text', text: JSON.stringify(validateTaskCompletion(projectDir, taskId), null, 2) }] };
   }
 );
 
