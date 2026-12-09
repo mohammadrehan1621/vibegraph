@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [{ "command": "node ../mcp-server/dist/cli.js next . default-task" }],
+    "afterShellExecution": [{ "command": "node ../mcp-server/dist/cli.js gate . default-task g-1" }],
+    "stop": [{ "command": "node ../mcp-server/dist/cli.js validate . default-task" }]
+  }
+}

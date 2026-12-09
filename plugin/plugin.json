@@ -1,0 +1,31 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "vibegraph",
+  "displayName": "VibeGraph",
+  "version": "1.1.0",
+  "description": "Executable Engineering Infrastructure for AI Coding Agents — Task Contracts, CW/ACW Gates, Lifecycle Hooks, and Persistent Evidence.",
+  "logo": "icon.png",
+  "suggestedPrompts": [
+    "Build this project using the VibeGraph engineering pipeline.",
+    "Audit this codebase for architectural drift and security issues.",
+    "Verify all engineering gates and generate an evidence report."
+  ],
+  "category": "Developer Tools",
+  "author": {
+    "name": "Rehan Quant Lab",
+    "url": "https://vibegraph.rehanquantlab.com/"
+  },
+  "homepage": "https://vibegraph.rehanquantlab.com/",
+  "repository": "https://github.com/mohammadrehan1621/vibegraph",
+  "license": "AGPL-3.0",
+  "keywords": [
+    "vibegraph",
+    "mcp",
+    "engineering-gates",
+    "task-contracts",
+    "cw-acw",
+    "verification",
+    "evidence",
+    "ai-agents"
+  ]
+}

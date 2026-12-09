@@ -1,0 +1,21 @@
+{
+  "name": "vibegraph-mcp",
+  "version": "0.1.0",
+  "description": "MCP Server for VibeGraph — exposes Hexagon (16-node Software) & Atelier (26-node Website) CW+ACW pipelines to any AI coding agent.",
+  "type": "module",
+  "bin": {
+    "vibegraph-mcp": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.11.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "typescript": "^5.7.2"
+  }
+}

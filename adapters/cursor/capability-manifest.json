@@ -1,0 +1,9 @@
+{
+  "host": "cursor",
+  "displayName": "Cursor",
+  "installedVersion": "3.33.23",
+  "supportsNativePlugin": true,
+  "supportsMcp": true,
+  "hooks": ["beforeShellExecution", "afterShellExecution", "afterFileEdit", "stop"],
+  "knownBypassPaths": ["Manual terminal edits outside Cursor agent hooks"]
+}

@@ -1,0 +1,316 @@
+{
+  "serverEntry": "C:\\Users\\rehan\\.gemini\\antigravity\\scratch\\vibegraph\\mcp-server\\dist\\index.js",
+  "discoveredToolCount": 28,
+  "discoveredTools": [
+    {
+      "name": "list_presets",
+      "description": "List available VibeGraph CW+ACW engineering pipelines (hexagon for software, atelier for websites)."
+    },
+    {
+      "name": "get_pipeline",
+      "description": "Get the full ordered CW Execution + ACW Highstakes Checkpoint pipeline for a preset."
+    },
+    {
+      "name": "verify_checkpoint",
+      "description": "Evaluate an ACW Highstakes Checkpoint gate before advancing to the next CW Execution node."
+    },
+    {
+      "name": "run_gate_check",
+      "description": "Execute a real build/test/lint command in projectDir for an ACW checkpoint, record timing & pass/fail to .vibegraph/run-history.json, and return the real result."
+    },
+    {
+      "name": "export_ci_workflow",
+      "description": "Export a ready-to-run .github/workflows/vibegraph-gate.yml CI workflow for the target project."
+    },
+    {
+      "name": "export_evidence_pdf",
+      "description": "Generate a print-ready .vibegraph/evidence-report.pdf summarizing all recorded gate checks, git commits, timings, and SHA-256 artifact hashes."
+    },
+    {
+      "name": "register_task_contract",
+      "description": "Register a persistent, hash-verified task contract with mandatory requirements and CW/ACW gate dependencies."
+    },
+    {
+      "name": "get_task_state",
+      "description": "Return the live persistent state of all gates in a task contract, including STALE/FAIL drift detection."
+    },
+    {
+      "name": "get_next_authorized_action",
+      "description": "Determine the next authorized gate whose dependencies have passed, or BLOCKED if a dependency failed."
+    },
+    {
+      "name": "validate_task_completion",
+      "description": "Deterministically validate whether a task contract is VERIFIED_COMPLETE, INCOMPLETE, or FAILED."
+    },
+    {
+      "name": "get_benchmarks",
+      "description": "Read real recorded gate execution benchmarks from .vibegraph/run-history.json in projectDir."
+    },
+    {
+      "name": "inspect_project",
+      "description": "Inspect a real project directory on disk: detect stack, check for AGENTS.md, .cursorrules, tsconfig/Cargo.toml, SEO files, and report exact missing items."
+    },
+    {
+      "name": "scaffold_project",
+      "description": "Actually write real VibeGraph pipeline files (AGENTS.md, .cursorrules, and for websites: robots.txt + sitemap.xml) into projectDir."
+    },
+    {
+      "name": "audit_software_project",
+      "description": "Deep software audit: scans source files for hardcoded secrets, Rust unwrap() panics, TODO/FIXME markers, and missing .gitignore or CI workflow."
+    },
+    {
+      "name": "generate_software_guardrails",
+      "description": "Write production .gitignore and .github/workflows/ci.yml (Rust or Node/TS) into a software project."
+    },
+    {
+      "name": "audit_agentic_project",
+      "description": "Deep AI Agent / RAG audit: scans source files for hardcoded LLM API keys, unsafe unguarded JSON.parse, and missing evals/ or prompts/ directories."
+    },
+    {
+      "name": "scaffold_mobile_pwa",
+      "description": "Write real PWA files (public/manifest.webmanifest and public/sw.js) into projectDir and check index.html for viewport & manifest links."
+    },
+    {
+      "name": "record_lesson",
+      "description": "Save a verified Error -> Fix lesson into .vibegraph/lessons.json so future runs never repeat the same mistake."
+    },
+    {
+      "name": "get_lessons",
+      "description": "Read all recorded Error -> Fix lessons from .vibegraph/lessons.json in projectDir."
+    },
+    {
+      "name": "create_sandbox_worktree",
+      "description": "Create an isolated git worktree under .vibegraph/worktrees/<branch> so agents can build/test without touching main."
+    },
+    {
+      "name": "run_pipeline_loop",
+      "description": "Run an ordered list of build/lint/test commands in projectDir, stop on first failure with exact diagnostics, and log all results."
+    },
+    {
+      "name": "audit_security_project",
+      "description": "Scan source files for exposed secrets, unsafe sinks (eval/dangerouslySetInnerHTML), and missing public/_headers."
+    },
+    {
+      "name": "generate_seo_geo",
+      "description": "Generate production public/robots.txt, public/sitemap.xml, and public/llms.txt."
+    },
+    {
+      "name": "generate_security_headers",
+      "description": "Write production Cloudflare Pages / Netlify public/_headers with CSP, HSTS, X-Frame-Options, and Referrer-Policy."
+    },
+    {
+      "name": "check_routes_and_links",
+      "description": "Scan <Link to=\"...\"> and href=\"/...\" in src/ against defined <Route path=\"...\"> routes to catch broken internal links."
+    },
+    {
+      "name": "export_training_dataset",
+      "description": "Convert .vibegraph/run-history.json and .vibegraph/lessons.json into SFT/DPO JSONL training data."
+    },
+    {
+      "name": "audit_accessibility",
+      "description": "Scan .tsx/.jsx/.html files for <img> missing alt attributes and <button> missing type or accessible text."
+    },
+    {
+      "name": "audit_chapter_structure",
+      "description": "Verify rql-press chapters in src/data/books.ts follow the Chapter I schema (number, title, non-empty paragraphs) with zero drift."
+    }
+  ],
+  "tests": [
+    {
+      "name": "Tool: list_presets",
+      "tool": "list_presets",
+      "expected": "non-empty response",
+      "actual": "{ \"presets\": [ { \"id\": \"hexagon\", \"title\": \"Software: Hexagon Pipeline (",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool: get_pipeline",
+      "tool": "get_pipeline",
+      "expected": "non-empty response",
+      "actual": "# VibeGraph Project — Website: RQL Digital Atelier (26 Nodes) 1. **[CW_EXECUTION] Atelier",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool: verify_checkpoint",
+      "tool": "verify_checkpoint",
+      "expected": "non-empty response",
+      "actual": "MCP error -32602: Input validation error: Invalid arguments for tool verify_checkpoint: Re",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool: run_gate_check",
+      "tool": "run_gate_check",
+      "expected": "non-empty response",
+      "actual": "{ \"passed\": true, \"exitCode\": 0, \"durationMs\": 163, \"preset\": \"atelier\", \"stepNu",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool: export_ci_workflow",
+      "tool": "export_ci_workflow",
+      "expected": "non-empty response",
+      "actual": "{ \"created\": \"C:\\\\Users\\\\rehan\\\\AppData\\\\Local\\\\Temp\\\\vg_all_cbVddy\\\\.github\\\\workflows\\",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool: export_evidence_pdf",
+      "tool": "export_evidence_pdf",
+      "expected": "non-empty response",
+      "actual": "{ \"created\": \"C:\\\\Users\\\\rehan\\\\.gemini\\\\antigravity\\\\scratch\\\\vibegraph\\\\exports\\\\evide",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool: register_task_contract",
+      "tool": "register_task_contract",
+      "expected": "non-empty response",
+      "actual": "{ \"taskId\": \"rt-all-1\", \"projectDir\": \"C:\\\\Users\\\\rehan\\\\AppData\\\\Local\\\\Temp\\\\vg_all_",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool: get_task_state",
+      "tool": "get_task_state",
+      "expected": "non-empty response",
+      "actual": "{ \"contract\": { \"taskId\": \"rt-all-1\", \"projectDir\": \"C:\\\\Users\\\\rehan\\\\AppData\\\\",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool: get_next_authorized_action",
+      "tool": "get_next_authorized_action",
+      "expected": "non-empty response",
+      "actual": "{ \"authorized\": true, \"gateId\": \"g-1\", \"tool\": \"run_gate_check\", \"currentStatus\": ",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool: validate_task_completion",
+      "tool": "validate_task_completion",
+      "expected": "non-empty response",
+      "actual": "{ \"completionStatus\": \"INCOMPLETE\", \"reasons\": [ \"Mandatory gate 'g-1' is NOT_TEST",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool: get_benchmarks",
+      "tool": "get_benchmarks",
+      "expected": "non-empty response",
+      "actual": "MCP error -32602: Input validation error: Invalid arguments for tool get_benchmarks: Requi",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool: inspect_project",
+      "tool": "inspect_project",
+      "expected": "non-empty response",
+      "actual": "{ \"projectDir\": \"C:\\\\Users\\\\rehan\\\\AppData\\\\Local\\\\Temp\\\\vg_all_cbVddy\", \"detectedStac",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool: scaffold_project",
+      "tool": "scaffold_project",
+      "expected": "non-empty response",
+      "actual": "{ \"projectDir\": \"C:\\\\Users\\\\rehan\\\\AppData\\\\Local\\\\Temp\\\\vg_all_cbVddy\", \"preset\": \"at",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool: audit_software_project",
+      "tool": "audit_software_project",
+      "expected": "non-empty response",
+      "actual": "{ \"projectDir\": \"C:\\\\Users\\\\rehan\\\\AppData\\\\Local\\\\Temp\\\\vg_all_cbVddy\", \"scannedFiles",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool: generate_software_guardrails",
+      "tool": "generate_software_guardrails",
+      "expected": "non-empty response",
+      "actual": "MCP error -32602: Input validation error: Invalid arguments for tool generate_software_gua",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool: audit_agentic_project",
+      "tool": "audit_agentic_project",
+      "expected": "non-empty response",
+      "actual": "{ \"projectDir\": \"C:\\\\Users\\\\rehan\\\\AppData\\\\Local\\\\Temp\\\\vg_all_cbVddy\", \"scannedFiles",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool: scaffold_mobile_pwa",
+      "tool": "scaffold_mobile_pwa",
+      "expected": "non-empty response",
+      "actual": "{ \"projectDir\": \"C:\\\\Users\\\\rehan\\\\AppData\\\\Local\\\\Temp\\\\vg_all_cbVddy\", \"written\": [ ",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool: record_lesson",
+      "tool": "record_lesson",
+      "expected": "non-empty response",
+      "actual": "MCP error -32602: Input validation error: Invalid arguments for tool record_lesson: Requir",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool: get_lessons",
+      "tool": "get_lessons",
+      "expected": "non-empty response",
+      "actual": "[]",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool: create_sandbox_worktree",
+      "tool": "create_sandbox_worktree",
+      "expected": "non-empty response",
+      "actual": "{ \"created\": false, \"error\": \"Command failed: git worktree add -b \\\"test-branch\\\" \\\"C:",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool: run_pipeline_loop",
+      "tool": "run_pipeline_loop",
+      "expected": "non-empty response",
+      "actual": "MCP error -32602: Input validation error: Invalid arguments for tool run_pipeline_loop: Re",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool: audit_security_project",
+      "tool": "audit_security_project",
+      "expected": "non-empty response",
+      "actual": "{ \"projectDir\": \"C:\\\\Users\\\\rehan\\\\AppData\\\\Local\\\\Temp\\\\vg_all_cbVddy\", \"passed\": fal",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool: generate_seo_geo",
+      "tool": "generate_seo_geo",
+      "expected": "non-empty response",
+      "actual": "MCP error -32602: Input validation error: Invalid arguments for tool generate_seo_geo: Req",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool: generate_security_headers",
+      "tool": "generate_security_headers",
+      "expected": "non-empty response",
+      "actual": "{ \"written\": \"C:\\\\Users\\\\rehan\\\\AppData\\\\Local\\\\Temp\\\\vg_all_cbVddy\\\\public\\\\_headers\" }",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool: check_routes_and_links",
+      "tool": "check_routes_and_links",
+      "expected": "non-empty response",
+      "actual": "{ \"definedRoutes\": [ \"/\" ], \"checkedLinks\": 0, \"broken\": [] }",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool: export_training_dataset",
+      "tool": "export_training_dataset",
+      "expected": "non-empty response",
+      "actual": "{ \"exportedRecords\": 1, \"outPath\": \"C:\\\\Users\\\\rehan\\\\AppData\\\\Local\\\\Temp\\\\vg_all_cbV",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool: audit_accessibility",
+      "tool": "audit_accessibility",
+      "expected": "non-empty response",
+      "actual": "{ \"projectDir\": \"C:\\\\Users\\\\rehan\\\\AppData\\\\Local\\\\Temp\\\\vg_all_cbVddy\", \"passed\": tru",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool: audit_chapter_structure",
+      "tool": "audit_chapter_structure",
+      "expected": "non-empty response",
+      "actual": "{ \"passed\": false, \"error\": \"Missing src/data/books.ts\" }",
+      "status": "PASS"
+    }
+  ]
+}

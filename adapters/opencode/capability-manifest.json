@@ -1,0 +1,9 @@
+{
+  "host": "opencode",
+  "displayName": "OpenCode",
+  "installedVersion": "1.18.35",
+  "supportsNativePlugin": true,
+  "supportsMcp": true,
+  "hooks": ["tool.execute.before", "tool.execute.after", "session.idle"],
+  "knownBypassPaths": ["Direct shell execution outside OpenCode session"]
+}

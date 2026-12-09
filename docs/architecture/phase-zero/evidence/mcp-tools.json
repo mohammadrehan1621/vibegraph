@@ -1,0 +1,125 @@
+{
+  "count": 24,
+  "tools": [
+    {
+      "index": 1,
+      "name": "list_presets",
+      "description": "List available VibeGraph CW+ACW engineering pipelines (hexagon for software, atelier for websites)."
+    },
+    {
+      "index": 2,
+      "name": "get_pipeline",
+      "description": "Get the full ordered CW Execution + ACW Highstakes Checkpoint pipeline for a preset."
+    },
+    {
+      "index": 3,
+      "name": "verify_checkpoint",
+      "description": "Evaluate an ACW Highstakes Checkpoint gate before advancing to the next CW Execution node."
+    },
+    {
+      "index": 4,
+      "name": "run_gate_check",
+      "description": "Execute a real build/test/lint command in projectDir for an ACW checkpoint, record timing & pass/fail to .vibegraph/run-history.json, and return the real result."
+    },
+    {
+      "index": 5,
+      "name": "export_ci_workflow",
+      "description": "Export a ready-to-run .github/workflows/vibegraph-gate.yml CI workflow for the target project."
+    },
+    {
+      "index": 6,
+      "name": "export_evidence_pdf",
+      "description": "Generate a print-ready .vibegraph/evidence-report.pdf summarizing all recorded gate checks, git commits, timings, and SHA-256 artifact hashes."
+    },
+    {
+      "index": 7,
+      "name": "get_benchmarks",
+      "description": "Read real recorded gate execution benchmarks from .vibegraph/run-history.json in projectDir."
+    },
+    {
+      "index": 8,
+      "name": "inspect_project",
+      "description": "Inspect a real project directory on disk: detect stack, check for AGENTS.md, .cursorrules, tsconfig/Cargo.toml, SEO files, and report exact missing items."
+    },
+    {
+      "index": 9,
+      "name": "scaffold_project",
+      "description": "Actually write real VibeGraph pipeline files (AGENTS.md, .cursorrules, and for websites: robots.txt + sitemap.xml) into projectDir."
+    },
+    {
+      "index": 10,
+      "name": "audit_software_project",
+      "description": "Deep software audit: scans source files for hardcoded secrets, Rust unwrap() panics, TODO/FIXME markers, and missing .gitignore or CI workflow."
+    },
+    {
+      "index": 11,
+      "name": "generate_software_guardrails",
+      "description": "Write production .gitignore and .github/workflows/ci.yml (Rust or Node/TS) into a software project."
+    },
+    {
+      "index": 12,
+      "name": "audit_agentic_project",
+      "description": "Deep AI Agent / RAG audit: scans source files for hardcoded LLM API keys, unsafe unguarded JSON.parse, and missing evals/ or prompts/ directories."
+    },
+    {
+      "index": 13,
+      "name": "scaffold_mobile_pwa",
+      "description": "Write real PWA files (public/manifest.webmanifest and public/sw.js) into projectDir and check index.html for viewport & manifest links."
+    },
+    {
+      "index": 14,
+      "name": "record_lesson",
+      "description": "Save a verified Error -> Fix lesson into .vibegraph/lessons.json so future runs never repeat the same mistake."
+    },
+    {
+      "index": 15,
+      "name": "get_lessons",
+      "description": "Read all recorded Error -> Fix lessons from .vibegraph/lessons.json in projectDir."
+    },
+    {
+      "index": 16,
+      "name": "create_sandbox_worktree",
+      "description": "Create an isolated git worktree under .vibegraph/worktrees/<branch> so agents can build/test without touching main."
+    },
+    {
+      "index": 17,
+      "name": "run_pipeline_loop",
+      "description": "Run an ordered list of build/lint/test commands in projectDir, stop on first failure with exact diagnostics, and log all results."
+    },
+    {
+      "index": 18,
+      "name": "audit_security_project",
+      "description": "Scan source files for exposed secrets, unsafe sinks (eval/dangerouslySetInnerHTML), and missing public/_headers."
+    },
+    {
+      "index": 19,
+      "name": "generate_seo_geo",
+      "description": "Generate production public/robots.txt, public/sitemap.xml, and public/llms.txt."
+    },
+    {
+      "index": 20,
+      "name": "generate_security_headers",
+      "description": "Write production Cloudflare Pages / Netlify public/_headers with CSP, HSTS, X-Frame-Options, and Referrer-Policy."
+    },
+    {
+      "index": 21,
+      "name": "check_routes_and_links",
+      "description": "Scan <Link to="
+    },
+    {
+      "index": 22,
+      "name": "export_training_dataset",
+      "description": "Convert .vibegraph/run-history.json and .vibegraph/lessons.json into SFT/DPO JSONL training data."
+    },
+    {
+      "index": 23,
+      "name": "audit_accessibility",
+      "description": "Scan .tsx/.jsx/.html files for <img> missing alt attributes and <button> missing type or accessible text."
+    },
+    {
+      "index": 24,
+      "name": "audit_chapter_structure",
+      "description": "Verify rql-press chapters in src/data/books.ts follow the Chapter I schema (number, title, non-empty paragraphs) with zero drift."
+    }
+  ]
+}

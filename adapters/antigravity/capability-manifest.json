@@ -1,0 +1,8 @@
+{
+  "host": "antigravity",
+  "displayName": "Google Antigravity",
+  "supportsNativePlugin": true,
+  "supportsMcp": true,
+  "hooks": ["SessionStart", "PreInvocation", "PostInvocation", "PreToolUse", "PostToolUse", "Stop"],
+  "knownBypassPaths": ["Direct host shell/file tools outside MCP if plugin hooks are not activated in desktop host"]
+}

@@ -1,0 +1,32 @@
+{
+  "vibegraph-governance": {
+    "SessionStart": [
+      { "type": "command", "command": "node ./runtime/dist/hook-handler.js SessionStart" }
+    ],
+    "PreInvocation": [
+      { "type": "command", "command": "node ./runtime/dist/hook-handler.js PreInvocation" }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          { "type": "command", "command": "node ./runtime/dist/hook-handler.js PreToolUse" }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          { "type": "command", "command": "node ./runtime/dist/hook-handler.js PostToolUse" }
+        ]
+      }
+    ],
+    "PostInvocation": [
+      { "type": "command", "command": "node ./runtime/dist/hook-handler.js PostInvocation" }
+    ],
+    "Stop": [
+      { "type": "command", "command": "node ./runtime/dist/hook-handler.js Stop" }
+    ]
+  }
+}
