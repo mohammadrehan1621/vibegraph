@@ -1126,18 +1126,24 @@ server.tool(
     const walk = (dir: string) => {
       if (!fs.existsSync(dir)) return;
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-        if (entry.name === 'node_modules' || entry.name === 'dist') continue;
+        if (['node_modules','dist','.git','.vibegraph','.local-tests','exports','vg_live_test'].includes(entry.name) || entry.isSymbolicLink()) continue;
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) walk(full);
         else if (/\.(tsx|jsx|html)$/.test(entry.name)) {
           const text = fs.readFileSync(full, 'utf8');
-          for (const m of text.matchAll(/<img\b[^>]*>/g)) {
-            if (!/\balt=/.test(m[0])) issues.push(`<img> missing alt in ${full}`);
+          for (const m of text.matchAll(/<img\b[^>]*>/gi)) {
+            if (!/\balt\s*=/i.test(m[0])) issues.push(`<img> missing alt in ${full}`);
+          }
+          for (const m of text.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/gi)) {
+            const attrs = m[1] || '';
+            const inner = (m[2] || '').replace(/<[^>]+>/g, '').trim();
+            if (!/\btype\s*=/i.test(attrs)) issues.push(`<button> missing type in ${full}`);
+            if (!inner && !/\baria-label\s*=|\baria-labelledby\s*=/i.test(attrs)) issues.push(`<button> missing accessible name in ${full}`);
           }
         }
       }
     };
-    walk(path.join(projectDir, 'src'));
+    walk(projectDir);
     return { content: [{ type: 'text', text: JSON.stringify({ projectDir, passed: issues.length === 0, issues }, null, 2) }] };
   }
 );
