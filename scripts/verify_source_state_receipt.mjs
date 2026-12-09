@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { Client } from '../mcp-server/node_modules/@modelcontextprotocol/sdk/dist/esm/client/index.js';
 import { StdioClientTransport } from '../mcp-server/node_modules/@modelcontextprotocol/sdk/dist/esm/client/stdio.js';
 
-const serverPath = resolve('C:/Users/rehan/Desktop/vg_live_test/candidate_repo/mcp-server/dist/index.js');
+const serverPath = resolve(import.meta.dirname, '..', 'mcp-server', 'dist', 'index.js');
 
 async function callTool(client, name, args) {
   const res = await client.callTool({ name, arguments: args });

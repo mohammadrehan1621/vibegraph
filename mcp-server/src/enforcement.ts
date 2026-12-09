@@ -91,7 +91,127 @@ function contractsDir(projectDir: string): string {
     return dir;
 }
 
+const SAFE_ID_RE = /^[a-zA-Z0-9._-]+$/;
+
+export function getContractValidationErrors(input: any): string[] {
+    const errors: string[] = [];
+    if (!input || typeof input !== 'object') {
+        return ['Contract must be an object'];
+    }
+    if (typeof input.taskId !== 'string' || input.taskId.trim().length === 0) {
+        errors.push('taskId must be a non-empty string');
+    } else if (!SAFE_ID_RE.test(input.taskId) || input.taskId === '.' || input.taskId === '..') {
+        errors.push(`taskId '${input.taskId}' contains unsafe or invalid characters`);
+    }
+    if (typeof input.projectDir !== 'string' || input.projectDir.trim().length === 0) {
+        errors.push('projectDir must be a non-empty string');
+    }
+    if (typeof input.scope !== 'string' || input.scope.trim().length === 0) {
+        errors.push('scope must be a non-empty string');
+    }
+    if (
+        !Array.isArray(input.mandatoryRequirements) ||
+        input.mandatoryRequirements.length === 0 ||
+        input.mandatoryRequirements.some((r: any) => typeof r !== 'string' || r.trim().length === 0)
+    ) {
+        errors.push('mandatoryRequirements must be a non-empty array of non-empty strings');
+    }
+    if (!Array.isArray(input.gates) || input.gates.length === 0) {
+        errors.push('gates must be a non-empty array');
+        return errors;
+    }
+    if (!input.gates.some((g: any) => g && g.mandatory === true)) {
+        errors.push('gates must include at least one mandatory verification gate');
+    }
+
+    const gateIds = new Set<string>();
+    for (let i = 0; i < input.gates.length; i++) {
+        const g = input.gates[i];
+        if (!g || typeof g !== 'object') {
+            errors.push(`gates[${i}] must be an object`);
+            continue;
+        }
+        if (typeof g.gateId !== 'string' || g.gateId.trim().length === 0) {
+            errors.push(`gates[${i}].gateId must be a non-empty string`);
+        } else if (!SAFE_ID_RE.test(g.gateId) || g.gateId === '.' || g.gateId === '..') {
+            errors.push(`gates[${i}].gateId '${g.gateId}' contains unsafe or invalid characters`);
+        } else if (gateIds.has(g.gateId)) {
+            errors.push(`Duplicate gateId '${g.gateId}'`);
+        } else {
+            gateIds.add(g.gateId);
+        }
+        if (typeof g.title !== 'string' || g.title.trim().length === 0) {
+            errors.push(`gates[${i}].title must be a non-empty string`);
+        }
+        if (typeof g.tool !== 'string' || g.tool.trim().length === 0) {
+            errors.push(`gates[${i}].tool must be a non-empty string`);
+        } else if (g.command !== undefined && (typeof g.command !== 'string' || g.command.trim().length === 0)) {
+            errors.push(`gates[${i}].command must be a non-empty string for tool '${g.tool}'`);
+        }
+        if (!Array.isArray(g.dependsOn)) {
+            errors.push(`gates[${i}].dependsOn must be an array`);
+        }
+    }
+
+    const adj = new Map<string, string[]>();
+    for (const g of input.gates) {
+        if (!g || typeof g.gateId !== 'string' || !Array.isArray(g.dependsOn)) continue;
+        const seenDeps = new Set<string>();
+        const deps: string[] = [];
+        for (const dep of g.dependsOn) {
+            if (typeof dep !== 'string' || dep.trim().length === 0) {
+                errors.push(`Gate '${g.gateId}' has empty dependency reference`);
+                continue;
+            }
+            if (dep === g.gateId) {
+                errors.push(`Gate '${g.gateId}' cannot depend on itself`);
+                continue;
+            }
+            if (seenDeps.has(dep)) {
+                errors.push(`Gate '${g.gateId}' has duplicate dependency '${dep}'`);
+                continue;
+            }
+            seenDeps.add(dep);
+            if (!gateIds.has(dep)) {
+                errors.push(`Gate '${g.gateId}' depends on unknown gate '${dep}'`);
+            } else {
+                deps.push(dep);
+            }
+        }
+        adj.set(g.gateId, deps);
+    }
+
+    const visitState = new Map<string, 'visiting' | 'visited'>();
+    const hasCycle = (id: string): boolean => {
+        const st = visitState.get(id);
+        if (st === 'visiting') return true;
+        if (st === 'visited') return false;
+        visitState.set(id, 'visiting');
+        for (const dep of adj.get(id) || []) {
+            if (hasCycle(dep)) return true;
+        }
+        visitState.set(id, 'visited');
+        return false;
+    };
+    for (const id of adj.keys()) {
+        if (hasCycle(id)) {
+            errors.push(`Dependency cycle detected involving gate '${id}'`);
+            break;
+        }
+    }
+
+    return errors;
+}
+
+export function assertValidContract(input: any) {
+    const errors = getContractValidationErrors(input);
+    if (errors.length > 0) {
+        throw new Error(`Invalid task contract: ${errors.join('; ')}`);
+    }
+}
+
 export function registerTaskContract(input: any) {
+    assertValidContract(input);
     const dir = contractsDir(input.projectDir);
     const cPath = join(dir, `${input.taskId}.contract.json`);
     const existing = existsSync(cPath) ? JSON.parse(readFileSync(cPath, 'utf8')) : null;
@@ -154,6 +274,9 @@ export function recordExecutionReceipt(projectDir: string, partial: any) {
 }
 
 export function computeTaskState(projectDir: string, taskId: string) {
+    if (typeof taskId !== 'string' || !SAFE_ID_RE.test(taskId) || taskId === '.' || taskId === '..') {
+        throw new Error(`Invalid taskId: '${taskId}'`);
+    }
     const contract = loadContract(projectDir, taskId);
     const receipts = loadReceipts(projectDir, taskId);
     const currentGit = getGitState(projectDir);
@@ -245,6 +368,14 @@ export function getNextAuthorizedAction(projectDir: string, taskId: string) {
 
 export function validateTaskCompletion(projectDir: string, taskId: string) {
     const { contract, gateStates } = computeTaskState(projectDir, taskId);
+    const contractErrors = getContractValidationErrors(contract);
+    if (contractErrors.length > 0) {
+        return {
+            completionStatus: 'FAILED',
+            reasons: contractErrors.map((e) => `Invalid contract: ${e}`),
+            gateStates,
+        };
+    }
     const reasons: string[] = [];
     let hasFail = false;
     let hasIncomplete = false;

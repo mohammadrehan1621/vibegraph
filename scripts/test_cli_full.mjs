@@ -8,6 +8,11 @@ const CLI = path.join(ROOT, 'mcp-server', 'dist', 'cli.js');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vg_cli_'));
 
 try {
+  execSync('git init', { cwd: tmp, stdio: 'ignore' });
+  execSync('git config user.email "test@example.com"', { cwd: tmp, stdio: 'ignore' });
+  execSync('git config user.name "Test"', { cwd: tmp, stdio: 'ignore' });
+  fs.writeFileSync(path.join(tmp, 'README.md'), 'init\n', 'utf8');
+  execSync('git add README.md && git commit -m "init"', { cwd: tmp, stdio: 'ignore' });
   const run = (args) => JSON.parse(execSync(`node "${CLI}" ${args}`, { encoding: 'utf8' }));
   run(`init "${tmp}"`);
   run(`register "${tmp}" t1 "CLI full test" "echo ok"`);
