@@ -1028,17 +1028,23 @@ server.tool(
   'Generate production public/robots.txt, public/sitemap.xml, and public/llms.txt.',
   { projectDir: z.string(), siteUrl: z.string(), brandName: z.string() },
   async ({ projectDir, siteUrl, brandName }) => {
+    if (!fs.existsSync(projectDir) || !fs.statSync(projectDir).isDirectory()) {
+      return { isError: true, content: [{ type: 'text', text: `Invalid projectDir (must be an existing directory): ${projectDir}` }] };
+    }
     const base = siteUrl.replace(/\/+$/, '');
     const pub = path.join(projectDir, 'public');
     fs.mkdirSync(pub, { recursive: true });
-    fs.writeFileSync(path.join(pub, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${base}/sitemap.xml\n`);
-    fs.writeFileSync(
-      path.join(pub, 'sitemap.xml'),
-      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${base}/</loc><priority>1.0</priority></url>\n</urlset>\n`
-    );
-    fs.writeFileSync(path.join(pub, 'llms.txt'), `# ${brandName}\n\n> Official site for ${brandName}.\n\n- Home: ${base}/\n`);
+    const written: string[] = [];
+    const skipped: string[] = [];
+    const writeIfMissing = (name: string, content: string) => {
+      const target = path.join(pub, name);
+      if (fs.existsSync(target)) { skipped.push(name); } else { fs.writeFileSync(target, content, 'utf8'); written.push(name); }
+    };
+    writeIfMissing('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${base}/sitemap.xml\n`);
+    writeIfMissing('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${base}/</loc><priority>1.0</priority></url>\n</urlset>\n`);
+    writeIfMissing('llms.txt', `# ${brandName}\n\n> Official site for ${brandName}.\n\n- Home: ${base}/\n`);
     return {
-      content: [{ type: 'text', text: JSON.stringify({ generated: ['robots.txt', 'sitemap.xml', 'llms.txt'], publicDir: pub }, null, 2) }],
+      content: [{ type: 'text', text: JSON.stringify({ generated: written, skipped, publicDir: pub }, null, 2) }],
     };
   }
 );
