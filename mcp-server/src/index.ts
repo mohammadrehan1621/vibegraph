@@ -291,6 +291,7 @@ server.tool(
     if (!isAbsolute(projectDir) || !existsSync(projectDir) || !statSync(projectDir).isDirectory()) {
       return { content: [{ type: 'text', text: JSON.stringify({ error: `Invalid projectDir boundary: ${projectDir}` }) }] };
     }
+    if (taskId && gateId) { try { const ct = loadContract(projectDir, taskId); const gt = (ct.gates || []).find((g: any) => g.gateId === gateId); if (gt && typeof gt.command === 'string' && gt.command.trim().length > 0 && command !== gt.command) { return { isError: true, content: [{ type: 'text', text: `Command substitution rejected: supplied command does not match registered gate '${gateId}' command` }] }; } } catch {} }
 
     let changedFiles: string[] = [];
     if (changedOnly) {

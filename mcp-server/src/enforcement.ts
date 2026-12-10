@@ -309,6 +309,10 @@ export function computeTaskState(projectDir: string, taskId: string) {
             gateStates[g.gateId] = { status: 'STALE', reason: 'Contract revision mismatch (contractHash changed)', receiptId: latest.receiptId };
             continue;
         }
+        if (typeof g.command === 'string' && g.command.trim().length > 0 && latest.command !== g.command) {
+            gateStates[g.gateId] = { status: 'FAIL', reason: 'Command mismatch: receipt command does not match registered contract gate command', receiptId: latest.receiptId };
+            continue;
+        }
         if (latest.status === 'FAIL') {
             gateStates[g.gateId] = { status: 'FAIL', reason: `Command exited with ${latest.exitCode}`, receiptId: latest.receiptId };
             continue;
