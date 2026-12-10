@@ -291,7 +291,16 @@ server.tool(
     if (!isAbsolute(projectDir) || !existsSync(projectDir) || !statSync(projectDir).isDirectory()) {
       return { content: [{ type: 'text', text: JSON.stringify({ error: `Invalid projectDir boundary: ${projectDir}` }) }] };
     }
-    if (taskId && gateId) { try { const ct = loadContract(projectDir, taskId); const gt = (ct.gates || []).find((g: any) => g.gateId === gateId); if (gt && typeof gt.command === 'string' && gt.command.trim().length > 0 && command !== gt.command) { return { isError: true, content: [{ type: 'text', text: `Command substitution rejected: supplied command does not match registered gate '${gateId}' command` }] }; } } catch {} }
+    if (taskId) {
+      if (!gateId) return { isError: true, content: [{ type: 'text', text: 'Contract-bound run_gate_check requires gateId' }] };
+      let ct: any;
+      try { ct = loadContract(projectDir, taskId); } catch (e: any) { return { isError: true, content: [{ type: 'text', text: `Contract load failed (fail-closed): ${e?.message || e}` }] }; }
+      const gt = (ct.gates || []).find((g: any) => g.gateId === gateId);
+      if (!gt) return { isError: true, content: [{ type: 'text', text: `Unknown gateId '${gateId}' in task contract '${taskId}'` }] };
+      if (typeof gt.command === 'string' && gt.command.trim().length > 0 && command !== gt.command) {
+        return { isError: true, content: [{ type: 'text', text: `Command substitution rejected: supplied command does not match registered gate '${gateId}' command` }] };
+      }
+    }
 
     let changedFiles: string[] = [];
     if (changedOnly) {

@@ -50,7 +50,17 @@ try {
   const stillBlocked = await callTool('validate_task_completion', { projectDir: fixture, taskId: 'cmd-bind-01' });
   assert.equal(stillBlocked.completionStatus, 'FAILED');
 
-  // D. Fix artifact -> original command succeeds -> VERIFIED_COMPLETE
+  // D. Fail-closed on missing contract & unknown gateId
+  await assert.rejects(
+    () => callTool('run_gate_check', { projectDir: fixture, taskId: 'missing-task', gateId: 'g-file', preset: 'hexagon', stepNumber: 2, command: gateCmd }),
+    /Contract load failed/
+  );
+  await assert.rejects(
+    () => callTool('run_gate_check', { projectDir: fixture, taskId: 'cmd-bind-01', gateId: 'unknown-gate', preset: 'hexagon', stepNumber: 2, command: gateCmd }),
+    /Unknown gateId/
+  );
+
+  // E. Fix artifact -> original command succeeds -> VERIFIED_COMPLETE
   writeFileSync(join(fixture, 'needed.txt'), 'ok\n', 'utf8');
   const passRes = await callTool('run_gate_check', { projectDir: fixture, taskId: 'cmd-bind-01', gateId: 'g-file', preset: 'hexagon', stepNumber: 3, command: gateCmd });
   assert.equal(passRes.passed, true);
