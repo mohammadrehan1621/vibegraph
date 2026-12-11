@@ -59,13 +59,15 @@ try {
   const legacyVal = await callTool('validate_task_completion', { projectDir: fixture, taskId: 'legacy-empty' });
   assert.equal(legacyVal.completionStatus, 'FAILED', 'Persisted invalid contract must return FAILED');
 
-  // Valid failed-gate recovery via CLI + MCP
-  execSync(`node "${CLI}" register "${fixture}" valid-rec "Recovery test" "node -e \\"process.exit(0)\\""`, { stdio: 'ignore' });
-  const failRes = await callTool('run_gate_check', { projectDir: fixture, taskId: 'valid-rec', gateId: 'g-1', preset: 'hexagon', stepNumber: 1, command: 'node -e "process.exit(1)"' });
+  // Valid failed-gate recovery via CLI + MCP (same registered command, controlled artifact state)
+  const recCmd = `node -e "if(!require('fs').existsSync('rec.txt'))process.exit(1)"`;
+  execSync(`node "${CLI}" register "${fixture}" valid-rec "Recovery test" "node -e \\"if(!require('fs').existsSync('rec.txt'))process.exit(1)\\""`, { stdio: 'ignore' });
+  const failRes = await callTool('run_gate_check', { projectDir: fixture, taskId: 'valid-rec', gateId: 'g-1', preset: 'hexagon', stepNumber: 1, command: recCmd });
   assert.equal(failRes.passed, false);
   const valFail = await callTool('validate_task_completion', { projectDir: fixture, taskId: 'valid-rec' });
   assert.equal(valFail.completionStatus, 'FAILED');
-  const passRes = await callTool('run_gate_check', { projectDir: fixture, taskId: 'valid-rec', gateId: 'g-1', preset: 'hexagon', stepNumber: 2, command: 'node -e "process.exit(0)"' });
+  writeFileSync(join(fixture, 'rec.txt'), 'ok\n', 'utf8');
+  const passRes = await callTool('run_gate_check', { projectDir: fixture, taskId: 'valid-rec', gateId: 'g-1', preset: 'hexagon', stepNumber: 2, command: recCmd });
   assert.equal(passRes.passed, true);
   const valPass = await callTool('validate_task_completion', { projectDir: fixture, taskId: 'valid-rec' });
   assert.equal(valPass.completionStatus, 'VERIFIED_COMPLETE');
