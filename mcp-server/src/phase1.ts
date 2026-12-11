@@ -160,16 +160,33 @@ export function checkPlanFreshness(plan: any, projectDir: string, changedFiles?:
 export class ExecutableLearningRegistry {
   #lessons = new Map<string, any>();
 
+  _verifyEvidence(evidenceRefs: any[]) {
+    for (const ref of evidenceRefs) {
+      if (!ref?.path || !existsSync(ref.path)) throw new Error(`Invalid evidence path: ${ref?.path}`);
+      if (typeof ref.sha256 !== 'string' || !/^[a-fA-F0-9]{64}$/.test(ref.sha256)) {
+        throw new Error(`Missing or invalid sha256 for evidence: ${ref.path}`);
+      }
+      if (createHash('sha256').update(readFileSync(ref.path)).digest('hex').toUpperCase() !== ref.sha256.toUpperCase()) {
+        throw new Error(`Evidence hash mismatch: ${ref.path}`);
+      }
+    }
+  }
+
   createCandidate({ lessonId, version = '1.0.0', title, evidenceRefs, applicability, proposedCheck }: any) {
     if (!lessonId || !title) throw new Error('lessonId and title are required');
     if (this.#lessons.has(lessonId)) throw new Error(`Duplicate lessonId: ${lessonId}`);
     if (!Array.isArray(evidenceRefs) || evidenceRefs.length === 0) throw new Error('Missing evidenceRefs');
+    for (const ref of evidenceRefs) {
+      if (typeof ref?.sha256 !== 'string' || !/^[a-fA-F0-9]{64}$/.test(ref.sha256)) {
+        throw new Error(`Missing or invalid sha256 for evidence: ${ref?.path}`);
+      }
+    }
     if (!proposedCheck?.gateId?.trim() || !proposedCheck?.command?.trim()) throw new Error('Invalid proposedCheck');
     for (const p of applicability?.filePatterns || []) {
       if (typeof p !== 'string' || !p.trim()) throw new Error('Empty applicability pattern');
       new RegExp(p, 'i');
     }
-    const rec = structuredClone({ lessonId, version, title, state: 'CANDIDATE', evidenceRefs, applicability: applicability || { filePatterns: [] }, proposedCheck });
+    const rec = structuredClone({ lessonId, version, title, state: 'CANDIDATE', evidenceRefs, applicability: applicability || { filePatterns: [] }, proposedCheck, supersededBy: null, revokedReason: null });
     this.#lessons.set(lessonId, rec);
     return structuredClone(rec);
   }
@@ -178,12 +195,7 @@ export class ExecutableLearningRegistry {
     const rec = this.#lessons.get(lessonId);
     if (!rec) throw new Error(`Lesson not found: ${lessonId}`);
     if (rec.state !== 'CANDIDATE') throw new Error(`Invalid transition from ${rec.state}`);
-    for (const ref of rec.evidenceRefs) {
-      if (!ref.path || !existsSync(ref.path)) throw new Error(`Invalid evidence path: ${ref.path}`);
-      if (createHash('sha256').update(readFileSync(ref.path)).digest('hex').toUpperCase() !== ref.sha256.toUpperCase()) {
-        throw new Error(`Evidence hash mismatch: ${ref.path}`);
-      }
-    }
+    this._verifyEvidence(rec.evidenceRefs);
     rec.state = 'VALIDATED';
     return structuredClone(rec);
   }
@@ -193,8 +205,30 @@ export class ExecutableLearningRegistry {
     if (!rec) throw new Error(`Lesson not found: ${lessonId}`);
     if (rec.state !== 'VALIDATED') throw new Error(`Must be VALIDATED`);
     if (!operator?.trim()) throw new Error('Operator required');
+    this._verifyEvidence(rec.evidenceRefs);
     rec.state = 'APPROVED';
     rec.approvedBy = operator;
+    return structuredClone(rec);
+  }
+
+  revokeLesson(lessonId: string, reason: string) {
+    const rec = this.#lessons.get(lessonId);
+    if (!rec) throw new Error(`Lesson not found: ${lessonId}`);
+    if (rec.state === 'REVOKED') throw new Error(`Lesson already REVOKED: ${lessonId}`);
+    rec.state = 'REVOKED';
+    rec.revokedReason = reason || 'Revoked';
+    return structuredClone(rec);
+  }
+
+  supersedeLesson(lessonId: string, newLessonId: string) {
+    if (lessonId === newLessonId) throw new Error('Lesson cannot supersede itself');
+    const rec = this.#lessons.get(lessonId);
+    if (!rec) throw new Error(`Lesson not found: ${lessonId}`);
+    if (rec.state !== 'APPROVED') throw new Error(`Only APPROVED lessons can be superseded (current: ${rec.state})`);
+    const rep = this.#lessons.get(newLessonId);
+    if (!rep || rep.state !== 'APPROVED') throw new Error(`Replacement lesson '${newLessonId}' must exist and be APPROVED`);
+    rec.state = 'SUPERSEDED';
+    rec.supersededBy = newLessonId;
     return structuredClone(rec);
   }
 
@@ -202,6 +236,7 @@ export class ExecutableLearningRegistry {
     const recs: any[] = [];
     for (const rec of this.#lessons.values()) {
       if (rec.state !== 'APPROVED') continue;
+      try { this._verifyEvidence(rec.evidenceRefs); } catch { continue; }
       const patterns = (rec.applicability?.filePatterns || []).map((p: string) => new RegExp(p, 'i'));
       if (changedFiles.some((f) => patterns.some((re: RegExp) => re.test(f)))) {
         recs.push(structuredClone({ advisoryOnly: true, lessonId: rec.lessonId, version: rec.version, title: rec.title, proposedCheck: rec.proposedCheck }));
@@ -239,7 +274,29 @@ export function assessEcosystemHealth({ projectDir, taskId, changedFiles, plan, 
   } else {
     components.recalibrationPlan = 'NOT_TESTED';
   }
+  let applicableLessons: any[] = [];
+  if (lessonRegistry) {
+    try {
+      applicableLessons = lessonRegistry.recommendControls(changedFiles || []);
+      components.executableLearning = 'HEALTHY_WITHIN_TESTED_SCOPE';
+    } catch (e: any) {
+      components.executableLearning = 'BLOCKED';
+      reasons.push(`Learning registry error: ${e.message}`);
+    }
+  } else {
+    components.executableLearning = 'NOT_TESTED';
+  }
   const vals = Object.values(components);
   const overallStatus = vals.includes('BLOCKED') ? 'BLOCKED' : vals.includes('UNVERIFIABLE') ? 'UNVERIFIABLE' : vals.includes('STALE') ? 'STALE' : vals.includes('DEGRADED') ? 'DEGRADED' : 'HEALTHY_WITHIN_TESTED_SCOPE';
-  return { advisoryOnly: true, authoritative: false, taskId, overallStatus, components, reasons };
+  return {
+    advisoryOnly: true,
+    authoritative: false,
+    taskId,
+    overallStatus,
+    assessedScope: Object.keys(components).filter((k) => components[k] !== 'NOT_TESTED'),
+    excludedComponents: Object.keys(components).filter((k) => components[k] === 'NOT_TESTED'),
+    components,
+    applicableLessons,
+    reasons,
+  };
 }
