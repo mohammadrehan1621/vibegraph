@@ -141,20 +141,26 @@ export function planIncrementalRecalibration({ projectDir, taskId, changedFiles 
 
 export function checkPlanFreshness(plan: any, projectDir: string, changedFiles?: string[]) {
   if (canonicalizeWorkspace(projectDir) !== plan.workspaceCanonical) return { fresh: false, reason: 'Workspace mismatch' };
+  const scope = changedFiles === undefined ? 'original_declared_scope_only' : 'explicit_change_set';
   if (changedFiles !== undefined) {
     const norm = [...new Set(changedFiles.map(normRel))].sort();
-    if (JSON.stringify(norm) !== JSON.stringify(plan.boundChangedFiles)) return { fresh: false, reason: 'Declared change set changed' };
+    if (JSON.stringify(norm) !== JSON.stringify(plan.boundChangedFiles)) return { fresh: false, scope, reason: 'Declared change set changed' };
   }
-  const contract = readAndValidateContractReadOnly(projectDir, plan.taskId);
-  if (contract.contractHash !== plan.boundContractHash) return { fresh: false, reason: 'Contract hash changed' };
+  let contract: any;
+  try {
+    contract = readAndValidateContractReadOnly(projectDir, plan.taskId);
+  } catch (e: any) {
+    return { fresh: false, invalid: true, scope, reason: e.message };
+  }
+  if (contract.contractHash !== plan.boundContractHash) return { fresh: false, scope, reason: 'Contract hash changed' };
   const git = getGitState(projectDir);
-  if (plan.boundGitState?.verifiable !== true || git.verifiable !== true) return { fresh: false, reason: 'Source state unverifiable' };
+  if (plan.boundGitState?.verifiable !== true || git.verifiable !== true) return { fresh: false, scope, reason: 'Source state unverifiable' };
   if (git.gitCommit !== plan.boundGitState.gitCommit || git.gitDirty !== plan.boundGitState.gitDirty || git.workingTreeDigest !== plan.boundGitState.workingTreeDigest) {
-    return { fresh: false, reason: 'Source/git state changed' };
+    return { fresh: false, scope, reason: 'Source/git state changed' };
   }
   const st = computeTaskState(projectDir, plan.taskId);
-  if (JSON.stringify(st.gateStates) !== JSON.stringify(plan.boundGateStates)) return { fresh: false, reason: 'Gate states changed' };
-  return { fresh: true };
+  if (JSON.stringify(st.gateStates) !== JSON.stringify(plan.boundGateStates)) return { fresh: false, scope, reason: 'Gate states changed' };
+  return { fresh: true, scope };
 }
 
 export class ExecutableLearningRegistry {
@@ -232,17 +238,27 @@ export class ExecutableLearningRegistry {
     return structuredClone(rec);
   }
 
-  recommendControls(changedFiles: string[]) {
+  recommendControlsWithDiagnostics(changedFiles: string[]) {
     const recs: any[] = [];
+    const invalidLessons: { lessonId: string; reason: string }[] = [];
     for (const rec of this.#lessons.values()) {
       if (rec.state !== 'APPROVED') continue;
-      try { this._verifyEvidence(rec.evidenceRefs); } catch { continue; }
+      try {
+        this._verifyEvidence(rec.evidenceRefs);
+      } catch (e: any) {
+        invalidLessons.push({ lessonId: rec.lessonId, reason: e.message });
+        continue;
+      }
       const patterns = (rec.applicability?.filePatterns || []).map((p: string) => new RegExp(p, 'i'));
       if (changedFiles.some((f) => patterns.some((re: RegExp) => re.test(f)))) {
         recs.push(structuredClone({ advisoryOnly: true, lessonId: rec.lessonId, version: rec.version, title: rec.title, proposedCheck: rec.proposedCheck }));
       }
     }
-    return recs.sort((a, b) => a.lessonId.localeCompare(b.lessonId));
+    return { recommendations: recs.sort((a, b) => a.lessonId.localeCompare(b.lessonId)), invalidLessons };
+  }
+
+  recommendControls(changedFiles: string[]) {
+    return this.recommendControlsWithDiagnostics(changedFiles).recommendations;
   }
 }
 
@@ -277,8 +293,14 @@ export function assessEcosystemHealth({ projectDir, taskId, changedFiles, plan, 
   let applicableLessons: any[] = [];
   if (lessonRegistry) {
     try {
-      applicableLessons = lessonRegistry.recommendControls(changedFiles || []);
-      components.executableLearning = 'HEALTHY_WITHIN_TESTED_SCOPE';
+      const diag = lessonRegistry.recommendControlsWithDiagnostics(changedFiles || []);
+      applicableLessons = diag.recommendations;
+      if (diag.invalidLessons.length > 0) {
+        components.executableLearning = 'DEGRADED';
+        for (const il of diag.invalidLessons) reasons.push(`Invalid lesson evidence (${il.lessonId}): ${il.reason}`);
+      } else {
+        components.executableLearning = 'HEALTHY_WITHIN_TESTED_SCOPE';
+      }
     } catch (e: any) {
       components.executableLearning = 'BLOCKED';
       reasons.push(`Learning registry error: ${e.message}`);
