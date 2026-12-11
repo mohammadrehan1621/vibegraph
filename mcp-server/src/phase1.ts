@@ -157,7 +157,61 @@ export function checkPlanFreshness(plan: any, projectDir: string, changedFiles?:
   return { fresh: true };
 }
 
-export function assessEcosystemHealth({ projectDir, taskId, changedFiles, plan }: { projectDir: string; taskId: string; changedFiles?: string[]; plan?: any }) {
+export class ExecutableLearningRegistry {
+  #lessons = new Map<string, any>();
+
+  createCandidate({ lessonId, version = '1.0.0', title, evidenceRefs, applicability, proposedCheck }: any) {
+    if (!lessonId || !title) throw new Error('lessonId and title are required');
+    if (this.#lessons.has(lessonId)) throw new Error(`Duplicate lessonId: ${lessonId}`);
+    if (!Array.isArray(evidenceRefs) || evidenceRefs.length === 0) throw new Error('Missing evidenceRefs');
+    if (!proposedCheck?.gateId?.trim() || !proposedCheck?.command?.trim()) throw new Error('Invalid proposedCheck');
+    for (const p of applicability?.filePatterns || []) {
+      if (typeof p !== 'string' || !p.trim()) throw new Error('Empty applicability pattern');
+      new RegExp(p, 'i');
+    }
+    const rec = structuredClone({ lessonId, version, title, state: 'CANDIDATE', evidenceRefs, applicability: applicability || { filePatterns: [] }, proposedCheck });
+    this.#lessons.set(lessonId, rec);
+    return structuredClone(rec);
+  }
+
+  validateCandidate(lessonId: string) {
+    const rec = this.#lessons.get(lessonId);
+    if (!rec) throw new Error(`Lesson not found: ${lessonId}`);
+    if (rec.state !== 'CANDIDATE') throw new Error(`Invalid transition from ${rec.state}`);
+    for (const ref of rec.evidenceRefs) {
+      if (!ref.path || !existsSync(ref.path)) throw new Error(`Invalid evidence path: ${ref.path}`);
+      if (createHash('sha256').update(readFileSync(ref.path)).digest('hex').toUpperCase() !== ref.sha256.toUpperCase()) {
+        throw new Error(`Evidence hash mismatch: ${ref.path}`);
+      }
+    }
+    rec.state = 'VALIDATED';
+    return structuredClone(rec);
+  }
+
+  approveLesson(lessonId: string, operator: string) {
+    const rec = this.#lessons.get(lessonId);
+    if (!rec) throw new Error(`Lesson not found: ${lessonId}`);
+    if (rec.state !== 'VALIDATED') throw new Error(`Must be VALIDATED`);
+    if (!operator?.trim()) throw new Error('Operator required');
+    rec.state = 'APPROVED';
+    rec.approvedBy = operator;
+    return structuredClone(rec);
+  }
+
+  recommendControls(changedFiles: string[]) {
+    const recs: any[] = [];
+    for (const rec of this.#lessons.values()) {
+      if (rec.state !== 'APPROVED') continue;
+      const patterns = (rec.applicability?.filePatterns || []).map((p: string) => new RegExp(p, 'i'));
+      if (changedFiles.some((f) => patterns.some((re: RegExp) => re.test(f)))) {
+        recs.push(structuredClone({ advisoryOnly: true, lessonId: rec.lessonId, version: rec.version, title: rec.title, proposedCheck: rec.proposedCheck }));
+      }
+    }
+    return recs.sort((a, b) => a.lessonId.localeCompare(b.lessonId));
+  }
+}
+
+export function assessEcosystemHealth({ projectDir, taskId, changedFiles, plan, lessonRegistry }: { projectDir: string; taskId: string; changedFiles?: string[]; plan?: any; lessonRegistry?: ExecutableLearningRegistry }) {
   const components: Record<string, string> = {};
   const reasons: string[] = [];
   if (!projectDir || !existsSync(projectDir)) return { advisoryOnly: true, authoritative: false, overallStatus: 'BLOCKED', components: { workspace: 'BLOCKED' }, reasons: ['Invalid projectDir'] };
