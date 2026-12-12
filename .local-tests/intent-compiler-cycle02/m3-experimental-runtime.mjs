@@ -87,6 +87,29 @@ export function redactSensitiveText(input) {
     .replace(/\b(api[_-]?key|token|secret|password)\s*[:=]\s*\S+/gi, '$1=[REDACTED]');
 }
 
+export function redactRecursive(value) {
+  if (typeof value === 'string') return redactSensitiveText(value);
+  if (Array.isArray(value)) return value.map(redactRecursive);
+  if (value && typeof value === 'object') {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) out[k] = redactRecursive(v);
+    return out;
+  }
+  return value;
+}
+
+function validateImportedEvents(initialEvents) {
+  if (!Array.isArray(initialEvents)) throw new Error('initialEvents must be an array');
+  return initialEvents.map((ev, i) => {
+    if (!ev || typeof ev !== 'object') throw new Error(`Invalid imported event at index ${i}`);
+    if (ev.schemaVersion !== EVENT_SCHEMA_VERSION) throw new Error(`Unsupported imported event schemaVersion: ${ev.schemaVersion}`);
+    if (ev.seq !== i + 1) throw new Error(`Invalid imported event seq: expected ${i + 1}, got ${ev.seq}`);
+    if (typeof ev.eventType !== 'string' || !ev.eventType.trim()) throw new Error(`Missing eventType at index ${i}`);
+    if (!ev.experimentId || !ev.sessionId) throw new Error(`Missing experimentId/sessionId at index ${i}`);
+    return { ...structuredClone(ev), imported: true };
+  });
+}
+
 export function createExperimentalRuntime({
   experimentId,
   sessionId,
@@ -116,7 +139,7 @@ export function createExperimentalRuntime({
 
   let active = false;
   let inFlightActionId = null;
-  const events = Array.isArray(initialEvents) ? structuredClone(initialEvents) : [];
+  const events = initialEvents ? validateImportedEvents(initialEvents) : [];
   const transcript = Array.isArray(initialTranscript) ? structuredClone(initialTranscript) : [];
   const completedActions = new Set(Array.isArray(initialCompletedActions) ? initialCompletedActions : []);
   const accounting = initialAccounting
@@ -124,8 +147,7 @@ export function createExperimentalRuntime({
     : { invocations: 0, cumulativeNodes: 0, cumulativePayloadBytes: 0, promptTokens: 0, completionTokens: 0, reasoningTokens: 0, totalTokens: 0, reportedCost: 0, estimatedCost: 0, failures: 0, terminatedProcesses: 0 };
 
   function recordInternalEvent(eventType, details = {}) {
-    const safeDetails = structuredClone(details);
-    if (typeof safeDetails.error === 'string') safeDetails.error = redactSensitiveText(safeDetails.error);
+    const safeDetails = redactRecursive(structuredClone(details));
     events.push({
       schemaVersion: EVENT_SCHEMA_VERSION,
       seq: events.length + 1,
@@ -293,5 +315,13 @@ export function createExperimentalRuntime({
     return { ...bundle, bundleHash: sha256Hex(JSON.stringify(bundle)) };
   }
 
-  return { invokeIsolated, exportManifest, exportObservabilityBundle, annotateEvent, _recordCheckpointEvent: recordInternalEvent, getAccounting: () => ({ ...accounting }) };
+  const CHECKPOINT_LIFECYCLE_TYPES = new Set(['CHECKPOINT_SAVED', 'CHECKPOINT_RESTORED', 'HISTORICAL_ROLLBACK']);
+  function recordCheckpointLifecycle(eventType, details = {}) {
+    if (!CHECKPOINT_LIFECYCLE_TYPES.has(eventType)) {
+      throw new Error(`Unauthorized checkpoint lifecycle eventType: ${eventType}`);
+    }
+    recordInternalEvent(eventType, details);
+  }
+
+  return { invokeIsolated, exportManifest, exportObservabilityBundle, annotateEvent, recordCheckpointLifecycle, getAccounting: () => ({ ...accounting }) };
 }

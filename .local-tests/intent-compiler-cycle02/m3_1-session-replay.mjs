@@ -39,8 +39,8 @@ export function saveSessionCheckpoint(runtime, filePath, { graph = null, pending
   const tmpPath = `${filePath}.tmp`;
   fs.writeFileSync(tmpPath, JSON.stringify(full, null, 2), 'utf8');
   fs.renameSync(tmpPath, filePath);
-  if (typeof runtime._recordCheckpointEvent === 'function') {
-    runtime._recordCheckpointEvent('CHECKPOINT_SAVED', { checkpointGeneration: nextGen, checkpointHash });
+  if (typeof runtime.recordCheckpointLifecycle === 'function') {
+    runtime.recordCheckpointLifecycle('CHECKPOINT_SAVED', { checkpointGeneration: nextGen, checkpointHash });
   }
   return { filePath, checkpointHash, checkpointVersion: CHECKPOINT_VERSION, checkpointGeneration: nextGen };
 }
@@ -110,7 +110,7 @@ export function restoreSessionCheckpoint(filePath, { expectedSessionId = null, e
     initialCompletedActions: payload.completedActions || [],
     initialEvents: payload.events || null,
   });
-  runtime._recordCheckpointEvent(allowHistoricalRollback && cpGen < currentGen ? 'HISTORICAL_ROLLBACK' : 'CHECKPOINT_RESTORED', { checkpointGeneration: cpGen, checkpointHash: actualHash });
+  runtime.recordCheckpointLifecycle(allowHistoricalRollback && cpGen < currentGen ? 'HISTORICAL_ROLLBACK' : 'CHECKPOINT_RESTORED', { restoredFromGeneration: cpGen, restoredFromCheckpointHash: actualHash });
   return {
     runtime,
     checkpointHash: actualHash,
@@ -145,6 +145,8 @@ export function diffManifests(manifestA, manifestB) {
     (manifestA.graph?.rawIntent ?? null) !== (manifestB.graph?.rawIntent ?? null) ||
     (manifestA.graph?.domain ?? null) !== (manifestB.graph?.domain ?? null) ||
     JSON.stringify(manifestA.pendingActions || []) !== JSON.stringify(manifestB.pendingActions || []);
+  const evidenceHistoryChanged = JSON.stringify(manifestA.events || []) !== JSON.stringify(manifestB.events || []);
+  const executionStateIdentical = !addedNodes.length && !removedNodes.length && !modifiedNodes.length && !readinessChanged && !transcriptChanged && !accountingChanged && !budgetChanged && !metadataChanged;
   return {
     addedNodes,
     removedNodes,
@@ -154,7 +156,9 @@ export function diffManifests(manifestA, manifestB) {
     accountingChanged,
     budgetChanged,
     metadataChanged,
-    identical: !addedNodes.length && !removedNodes.length && !modifiedNodes.length && !readinessChanged && !transcriptChanged && !accountingChanged && !budgetChanged && !metadataChanged,
+    evidenceHistoryChanged,
+    executionStateIdentical,
+    identical: executionStateIdentical && !evidenceHistoryChanged,
   };
 }
 
