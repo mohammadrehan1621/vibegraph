@@ -1,8 +1,8 @@
 {
   "name": "vibegraph-mcp",
-  "version": "0.2.0",
-  "description": "MCP Server for VibeGraph — exposes 29 MCP tools across Hexagon (16-node Software) & Atelier (26-node Website) CW+ACW pipelines, enforcement, and evidence reporting.",
-  "license": "AGPL-3.0-only",
+  "version": "0.2.1",
+  "description": "MCP Server for VibeGraph — exposes 28 MCP tools for Hexagon (16-node Software) & Atelier (26-node Website) CW/ACW pipelines, task contracts, gate checks, and evidence reporting.",
+  "license": "AGPL-3.0-or-later",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/mohammadrehan1621/vibegraph.git",
@@ -23,5 +23,16 @@
   "devDependencies": {
     "@types/node": "^22.13.0",
     "typescript": "^5.7.2"
-  }
+  },
+  "homepage": "https://vibegraph.rehanquantlab.com",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "vibegraph",
+    "cw-acw",
+    "engineering-gates",
+    "task-contracts",
+    "ai-agents",
+    "verification"
+  ]
 }
