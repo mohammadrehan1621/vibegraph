@@ -2,8 +2,6 @@ name: Publish vibegraph-mcp to npm
 
 on:
   workflow_dispatch:
-  release:
-    types: [published]
 
 permissions:
   id-token: write
@@ -21,7 +19,12 @@ jobs:
         with:
           node-version: '24'
           registry-url: 'https://registry.npmjs.org'
-      - run: node --version && npm --version
+      - name: Enforce npm >= 11.15.0
+        run: |
+          node --version
+          NPM_VER=$(npm --version)
+          echo "npm version: $NPM_VER"
+          node -e "const [maj,min]=process.argv[1].split('.').map(Number); if(maj<11||(maj===11&&min<15)){console.error('npm >= 11.15.0 required, got '+process.argv[1]);process.exit(1);}" "$NPM_VER"
       - run: npm ci
       - run: npm run build
       - run: npm stage publish --provenance --access public
