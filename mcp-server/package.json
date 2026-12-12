@@ -1,7 +1,12 @@
 {
   "name": "vibegraph-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP Server for VibeGraph — exposes Hexagon (16-node Software) & Atelier (26-node Website) CW+ACW pipelines to any AI coding agent.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mohammadrehan1621/vibegraph.git",
+    "directory": "mcp-server"
+  },
   "type": "module",
   "bin": {
     "vibegraph-mcp": "./dist/index.js"
