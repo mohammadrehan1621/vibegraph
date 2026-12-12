@@ -12,7 +12,8 @@
     "test:historical": "node scripts/evidence_authenticity.test.mjs",
     "test:regression": "node scripts/candidate_authenticity.test.mjs && node scripts/candidate_boundary.test.mjs && node scripts/candidate_recovery.test.mjs && node scripts/verify_source_state_receipt.mjs && node scripts/test_cli_full.mjs && node scripts/test_contract_integrity.mjs && node scripts/test_enforcement_engine.mjs && node scripts/test_command_binding.mjs && node scripts/test_phase1_integrated.mjs && node scripts/test_distribution_parity.mjs",
     "test:all": "npm.cmd test && npm.cmd run test:regression",
-    "test:parity": "node scripts/test_distribution_parity.mjs"
+    "test:parity": "node scripts/test_distribution_parity.mjs",
+    "test:parity:negative": "node scripts/test_distribution_parity_negative.mjs"
   },
   "dependencies": {
     "@xyflow/react": "^12.6.0",

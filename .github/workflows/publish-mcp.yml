@@ -7,6 +7,10 @@ permissions:
   id-token: write
   contents: read
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   publish:
     if: github.ref == 'refs/heads/master'
@@ -19,59 +23,94 @@ jobs:
           node-version: '24'
           registry-url: 'https://registry.npmjs.org'
 
-      - name: Enforce npm >= 11.15.0
+      - name: Enforce npm >= 11.15.0 & bash pipefail semantics
         run: |
+          set -euo pipefail
           node --version
           NPM_VER=$(npm --version)
           echo "npm version: $NPM_VER"
           node -e "const [maj,min]=process.argv[1].split('.').map(Number); if(maj<11||(maj===11&&min<15)){console.error('npm >= 11.15.0 required, got '+process.argv[1]);process.exit(1);}" "$NPM_VER"
 
-      - name: Clean build canonical MCP runtime & regenerate portable plugin
+          # Prove pipefail blocks masked failures before proceeding
+          if bash -euo pipefail -c 'node -e "process.exit(1)" | tee pipefail-check.log'; then
+            echo "ERROR: pipefail did not catch upstream failure" >&2
+            exit 1
+          fi
+          rm -f pipefail-check.log
+
+      - name: Clean build canonical MCP runtime & regenerate portable plugin with clean dependencies
         run: |
-          rm -rf mcp-server/dist plugin/runtime/dist
+          set -euo pipefail
+          rm -rf mcp-server/dist plugin/runtime/dist plugin/runtime/node_modules
           cd mcp-server
           npm ci
           npm run build
           cd ..
           npm run package:plugin
+          cd plugin/runtime
+          npm ci --omit=dev
 
-      - name: Run full accepted regression & parity suite
-        run: npm run test:regression | tee regression-test.log
+      - name: Run full accepted regression, parity & negative fail-closed tests
+        run: |
+          set -euo pipefail
+          {
+            node --test --test-skip-pattern="Windows" scripts/candidate_authenticity.test.mjs
+            node --test --test-skip-pattern="Windows" scripts/candidate_boundary.test.mjs
+            node scripts/candidate_recovery.test.mjs
+            node scripts/verify_source_state_receipt.mjs
+            node scripts/test_cli_full.mjs
+            node scripts/test_contract_integrity.mjs
+            node scripts/test_enforcement_engine.mjs
+            node scripts/test_command_binding.mjs
+            node scripts/test_phase1_integrated.mjs
+            node scripts/test_distribution_parity.mjs
+            node scripts/test_distribution_parity_negative.mjs
+          } 2>&1 | tee regression-test.log
 
       - name: Pack exact release tarball & record checksums
         id: pack
         run: |
+          set -euo pipefail
           cd mcp-server
           TARBALL=$(npm pack --silent | tail -n 1)
           echo "tarball=$TARBALL" >> "$GITHUB_OUTPUT"
           echo "tarball_path=$PWD/$TARBALL" >> "$GITHUB_OUTPUT"
-          sha256sum "$TARBALL" | tee ../tarball-checksums.txt
-          shasum "$TARBALL" | tee -a ../tarball-checksums.txt
+          sha256sum "$PWD/$TARBALL" | tee ../tarball-sha256.txt
+          shasum "$PWD/$TARBALL" | tee ../tarball-sha1.txt
 
       - name: Mandatory clean-tarball Linux npx & parity verification
         run: |
+          set -euo pipefail
           TMP_DIR=$(mktemp -d)
+          cleanup() { rm -rf "$TMP_DIR"; }
+          trap cleanup EXIT
+
           cd "$TMP_DIR"
           npm init -y > /dev/null
           npm install "${{ steps.pack.outputs.tarball_path }}" --omit=dev
           cd "$GITHUB_WORKSPACE"
+
           VIBEGRAPH_REQUIRE_TARBALL_PARITY=1 \
           VIBEGRAPH_EXTRA_TARGET_LABEL=clean-tarball-linux-npx \
           VIBEGRAPH_EXTRA_TARGET_CMD=npx \
           VIBEGRAPH_EXTRA_TARGET_ARGS='["--no-install","vibegraph-mcp"]' \
           VIBEGRAPH_EXTRA_TARGET_CWD="$TMP_DIR" \
-          node scripts/test_distribution_parity.mjs | tee tarball-parity.log
-          rm -rf "$TMP_DIR"
+          node scripts/test_distribution_parity.mjs 2>&1 | tee tarball-parity.log
 
-      - name: Preserve release test logs & tarball checksums
+      - name: Preserve release test logs & tarball checksums (even on failure)
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: vibegraph-mcp-release-evidence
+          if-no-files-found: warn
           path: |
             regression-test.log
             tarball-parity.log
-            tarball-checksums.txt
+            tarball-sha256.txt
+            tarball-sha1.txt
 
-      - name: Stage exact verified tarball via OIDC Trusted Publishing
+      - name: Verify tarball checksum immediately before OIDC staging & stage exact tarball
         run: |
+          set -euo pipefail
+          sha256sum -c tarball-sha256.txt
           npm stage publish "${{ steps.pack.outputs.tarball_path }}" --provenance --access public

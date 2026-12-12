@@ -4,11 +4,24 @@ import { Client } from '../mcp-server/node_modules/@modelcontextprotocol/sdk/dis
 import { StdioClientTransport } from '../mcp-server/node_modules/@modelcontextprotocol/sdk/dist/esm/client/stdio.js';
 
 const root = resolve(import.meta.dirname, '..');
-const inventory = JSON.parse(readFileSync(resolve(root, 'mcp-server/tool-inventory.json'), 'utf8'));
-const mcpPkg = JSON.parse(readFileSync(resolve(root, 'mcp-server/package.json'), 'utf8'));
+const inventoryPath = process.env.VIBEGRAPH_INVENTORY_PATH || resolve(root, 'mcp-server/tool-inventory.json');
+const mcpPkgPath = process.env.VIBEGRAPH_MCP_PKG_PATH || resolve(root, 'mcp-server/package.json');
+const pluginPkgPath = process.env.VIBEGRAPH_PLUGIN_PKG_PATH || resolve(root, 'plugin/runtime/package.json');
+
+const inventory = JSON.parse(readFileSync(inventoryPath, 'utf8'));
+const mcpPkg = JSON.parse(readFileSync(mcpPkgPath, 'utf8'));
+const pluginPkg = JSON.parse(readFileSync(pluginPkgPath, 'utf8'));
+
 if (mcpPkg.version !== inventory.packageVersion) {
   throw new Error(`Version mismatch: mcp-server/package.json (${mcpPkg.version}) !== tool-inventory.json (${inventory.packageVersion})`);
 }
+if (pluginPkg.version !== inventory.packageVersion) {
+  throw new Error(`Version mismatch: plugin/runtime/package.json (${pluginPkg.version}) !== tool-inventory.json (${inventory.packageVersion})`);
+}
+if (JSON.stringify(pluginPkg.dependencies || {}) !== JSON.stringify(mcpPkg.dependencies || {})) {
+  throw new Error('Dependency mismatch between plugin/runtime/package.json and mcp-server/package.json');
+}
+
 const expectedTools = new Map(inventory.tools.map((t) => [t.name, t]));
 const allowedExceptions = new Set(inventory.exceptions || []);
 
