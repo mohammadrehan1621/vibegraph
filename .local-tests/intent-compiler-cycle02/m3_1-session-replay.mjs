@@ -28,6 +28,7 @@ export function saveSessionCheckpoint(runtime, filePath, { graph = null, pending
     accounting: manifest.accounting,
     completedActions: manifest.completedActions || [],
     transcript: manifest.transcript,
+    events: manifest.events || [],
     graph,
     pendingActions: Array.isArray(pendingActions) ? pendingActions : [],
   };
@@ -38,8 +39,8 @@ export function saveSessionCheckpoint(runtime, filePath, { graph = null, pending
   const tmpPath = `${filePath}.tmp`;
   fs.writeFileSync(tmpPath, JSON.stringify(full, null, 2), 'utf8');
   fs.renameSync(tmpPath, filePath);
-  if (typeof runtime.recordEvent === 'function') {
-    runtime.recordEvent('CHECKPOINT_SAVED', { checkpointGeneration: nextGen, checkpointHash });
+  if (typeof runtime._recordCheckpointEvent === 'function') {
+    runtime._recordCheckpointEvent('CHECKPOINT_SAVED', { checkpointGeneration: nextGen, checkpointHash });
   }
   return { filePath, checkpointHash, checkpointVersion: CHECKPOINT_VERSION, checkpointGeneration: nextGen };
 }
@@ -94,6 +95,9 @@ export function restoreSessionCheckpoint(filePath, { expectedSessionId = null, e
       }
     }
   }
+  if (payload.events !== undefined && !Array.isArray(payload.events)) {
+    throw new Error('Invalid checkpoint events');
+  }
   const runtime = createExperimentalRuntime({
     experimentId: payload.experimentId,
     sessionId: payload.sessionId,
@@ -104,8 +108,9 @@ export function restoreSessionCheckpoint(filePath, { expectedSessionId = null, e
     initialAccounting: payload.accounting,
     initialTranscript: payload.transcript,
     initialCompletedActions: payload.completedActions || [],
+    initialEvents: payload.events || null,
   });
-  runtime.recordEvent(allowHistoricalRollback && cpGen < currentGen ? 'HISTORICAL_ROLLBACK' : 'CHECKPOINT_RESTORED', { checkpointGeneration: cpGen, checkpointHash: actualHash });
+  runtime._recordCheckpointEvent(allowHistoricalRollback && cpGen < currentGen ? 'HISTORICAL_ROLLBACK' : 'CHECKPOINT_RESTORED', { checkpointGeneration: cpGen, checkpointHash: actualHash });
   return {
     runtime,
     checkpointHash: actualHash,

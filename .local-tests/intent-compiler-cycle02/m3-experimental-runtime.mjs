@@ -73,6 +73,19 @@ export function normalizeUsageAccounting(usage) {
 }
 
 export const EVENT_SCHEMA_VERSION = '1.0.0';
+const AUTHORITATIVE_EVENT_TYPES = new Set([
+  'SESSION_INIT', 'INVOCATION_START', 'PROVIDER_RESPONSE', 'VALIDATION_PASSED',
+  'BUDGET_REJECTED', 'INVOCATION_REJECTED', 'TIMEOUT', 'CANCELLED', 'INVOCATION_FAILED',
+  'CHECKPOINT_SAVED', 'CHECKPOINT_RESTORED', 'HISTORICAL_ROLLBACK',
+]);
+
+export function redactSensitiveText(input) {
+  if (typeof input !== 'string') return input;
+  return input
+    .replace(/\bsk-[A-Za-z0-9_-]{8,}\b/g, '[REDACTED_KEY]')
+    .replace(/\bBearer\s+[A-Za-z0-9._-]{8,}\b/gi, 'Bearer [REDACTED_TOKEN]')
+    .replace(/\b(api[_-]?key|token|secret|password)\s*[:=]\s*\S+/gi, '$1=[REDACTED]');
+}
 
 export function createExperimentalRuntime({
   experimentId,
@@ -84,6 +97,7 @@ export function createExperimentalRuntime({
   initialAccounting = null,
   initialTranscript = null,
   initialCompletedActions = null,
+  initialEvents = null,
 } = {}) {
   if (!experimentId || !sessionId || !methodologyId) {
     throw new Error('experimentId, sessionId, and methodologyId are required');
@@ -102,14 +116,16 @@ export function createExperimentalRuntime({
 
   let active = false;
   let inFlightActionId = null;
-  const events = [];
-  const transcript = Array.isArray(initialTranscript) ? [...initialTranscript] : [];
+  const events = Array.isArray(initialEvents) ? structuredClone(initialEvents) : [];
+  const transcript = Array.isArray(initialTranscript) ? structuredClone(initialTranscript) : [];
   const completedActions = new Set(Array.isArray(initialCompletedActions) ? initialCompletedActions : []);
   const accounting = initialAccounting
     ? { ...initialAccounting }
     : { invocations: 0, cumulativeNodes: 0, cumulativePayloadBytes: 0, promptTokens: 0, completionTokens: 0, reasoningTokens: 0, totalTokens: 0, reportedCost: 0, estimatedCost: 0, failures: 0, terminatedProcesses: 0 };
 
-  function recordEvent(eventType, details = {}) {
+  function recordInternalEvent(eventType, details = {}) {
+    const safeDetails = structuredClone(details);
+    if (typeof safeDetails.error === 'string') safeDetails.error = redactSensitiveText(safeDetails.error);
     events.push({
       schemaVersion: EVENT_SCHEMA_VERSION,
       seq: events.length + 1,
@@ -117,29 +133,49 @@ export function createExperimentalRuntime({
       executionMode,
       experimentId,
       sessionId,
-      actionId: details.actionId ?? null,
-      caseId: details.caseId ?? null,
-      observationType: details.observationType || 'OBSERVED_FACT',
-      details,
+      actionId: safeDetails.actionId ?? null,
+      caseId: safeDetails.caseId ?? null,
+      observationType: safeDetails.observationType || 'OBSERVED_FACT',
+      details: safeDetails,
     });
   }
-  recordEvent('SESSION_INIT', { restored: Boolean(initialAccounting) });
+  function annotateEvent(eventType, details = {}) {
+    if (typeof eventType !== 'string' || !eventType.trim()) throw new Error('Invalid eventType');
+    if (AUTHORITATIVE_EVENT_TYPES.has(eventType)) {
+      throw new Error(`Caller cannot emit authoritative runtime eventType: ${eventType}`);
+    }
+    recordInternalEvent(eventType, { ...details, observationType: 'CALLER_ANNOTATION' });
+  }
+  if (!initialEvents) recordInternalEvent('SESSION_INIT', { restored: Boolean(initialAccounting) });
 
   async function invokeIsolated({ method, input, caseId = null, actionId = null, allowReplay = false, usage = null, behavior = 'normal', delayMs = 0, errorMessage = '', signal = null }) {
-    if (caseId !== null && (typeof caseId !== 'string' || !caseId.trim())) throw new Error('Invalid blinded caseId');
+    if (caseId !== null && (typeof caseId !== 'string' || !caseId.trim())) {
+      recordInternalEvent('INVOCATION_REJECTED', { actionId, caseId, reason: 'Invalid blinded caseId' });
+      throw new Error('Invalid blinded caseId');
+    }
     if (actionId && !allowReplay && completedActions.has(actionId)) {
+      recordInternalEvent('INVOCATION_REJECTED', { actionId, caseId, reason: `Duplicate completed actionId: ${actionId}` });
       throw new Error(`Duplicate completed actionId: ${actionId}`);
     }
-    if (active) throw new Error('Concurrent invocation rejected');
-    if (accounting.invocations >= budget.maxInvocations) throw new Error('Resource budget exhausted: maxInvocations');
-    if (transcript.length >= budget.maxTranscriptEntries) throw new Error('Resource budget exhausted: maxTranscriptEntries');
+    if (active) {
+      recordInternalEvent('INVOCATION_REJECTED', { actionId, caseId, reason: 'Concurrent invocation rejected' });
+      throw new Error('Concurrent invocation rejected');
+    }
+    if (accounting.invocations >= budget.maxInvocations) {
+      recordInternalEvent('BUDGET_REJECTED', { actionId, caseId, reason: 'maxInvocations' });
+      throw new Error('Resource budget exhausted: maxInvocations');
+    }
+    if (transcript.length >= budget.maxTranscriptEntries) {
+      recordInternalEvent('BUDGET_REJECTED', { actionId, caseId, reason: 'maxTranscriptEntries' });
+      throw new Error('Resource budget exhausted: maxTranscriptEntries');
+    }
 
     active = true;
     inFlightActionId = actionId;
     accounting.invocations += 1;
     const start = Date.now();
     const inputHash = sha256Hex(JSON.stringify({ method, input }));
-    recordEvent('INVOCATION_START', { actionId, caseId, method, inputHash });
+    recordInternalEvent('INVOCATION_START', { actionId, caseId, method, inputHash });
 
     try {
       const result = await new Promise((resolve, reject) => {
@@ -213,15 +249,16 @@ export function createExperimentalRuntime({
       if (normUsage.estimatedCost !== null) accounting.estimatedCost += normUsage.estimatedCost;
       if (actionId) completedActions.add(actionId);
       const outputHash = sha256Hex(JSON.stringify(validated));
-      recordEvent('PROVIDER_RESPONSE', { actionId, caseId, outputHash, observationType: 'PROVIDER_CLAIM' });
-      recordEvent('VALIDATION_PASSED', { actionId, caseId, outputHash });
+      recordInternalEvent('PROVIDER_RESPONSE', { actionId, caseId, outputHash, observationType: 'PROVIDER_CLAIM' });
+      recordInternalEvent('VALIDATION_PASSED', { actionId, caseId, outputHash });
       transcript.push({ step: transcript.length + 1, caseId, actionId, method, outcome: 'SUCCESS', inputHash, outputHash, usage: normUsage, latencyMs: Date.now() - start });
       return validated;
     } catch (err) {
       accounting.failures += 1;
-      const evType = /timeout/i.test(err.message) ? 'TIMEOUT' : (/AbortSignal/i.test(err.message) ? 'CANCELLED' : (/budget/i.test(err.message) ? 'BUDGET_REJECTED' : 'INVOCATION_FAILED'));
-      recordEvent(evType, { actionId, caseId, error: err.message });
-      transcript.push({ step: transcript.length + 1, caseId, actionId, method, outcome: 'ERROR', inputHash, error: err.message, latencyMs: Date.now() - start });
+      const safeErr = redactSensitiveText(err.message);
+      const evType = /timeout/i.test(safeErr) ? 'TIMEOUT' : (/AbortSignal/i.test(safeErr) ? 'CANCELLED' : (/budget/i.test(safeErr) ? 'BUDGET_REJECTED' : 'INVOCATION_FAILED'));
+      recordInternalEvent(evType, { actionId, caseId, error: safeErr });
+      transcript.push({ step: transcript.length + 1, caseId, actionId, method, outcome: 'ERROR', inputHash, error: safeErr, latencyMs: Date.now() - start });
       throw err;
     } finally {
       active = false;
@@ -230,12 +267,12 @@ export function createExperimentalRuntime({
   }
 
   function exportManifest() {
-    const manifest = { experimentId, sessionId, methodologyId, modelIdentity, executionMode, budget, accounting: { ...accounting }, completedActions: [...completedActions], inFlightActionId, activeInvocation: active, transcript: [...transcript] };
+    const manifest = structuredClone({ experimentId, sessionId, methodologyId, modelIdentity, executionMode, budget, accounting, completedActions: [...completedActions], inFlightActionId, activeInvocation: active, transcript, events });
     return { ...manifest, manifestHash: sha256Hex(JSON.stringify(manifest)) };
   }
 
   function exportObservabilityBundle() {
-    const bundle = {
+    const bundle = structuredClone({
       schemaVersion: EVENT_SCHEMA_VERSION,
       experimentId,
       sessionId,
@@ -243,17 +280,18 @@ export function createExperimentalRuntime({
       modelIdentity,
       executionMode,
       budget,
-      accounting: { ...accounting },
+      accounting,
       completedActions: [...completedActions],
       failedActions: transcript.filter((t) => t.outcome === 'ERROR').map((t) => ({ actionId: t.actionId ?? null, error: t.error })),
-      events: [...events],
+      events,
       knownLimitations: [
         'Checksum hashes verify integrity, not authenticated event origin.',
+        'Regex-based redaction reduces accidental secret exposure but does not guarantee perfect secret detection.',
         'Per-runtime observations do not establish cross-process exclusive ownership or exactly-once external execution.',
       ],
-    };
+    });
     return { ...bundle, bundleHash: sha256Hex(JSON.stringify(bundle)) };
   }
 
-  return { invokeIsolated, exportManifest, exportObservabilityBundle, recordEvent, getAccounting: () => ({ ...accounting }) };
+  return { invokeIsolated, exportManifest, exportObservabilityBundle, annotateEvent, _recordCheckpointEvent: recordInternalEvent, getAccounting: () => ({ ...accounting }) };
 }
