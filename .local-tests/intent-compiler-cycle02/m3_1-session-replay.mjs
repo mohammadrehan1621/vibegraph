@@ -38,7 +38,10 @@ export function saveSessionCheckpoint(runtime, filePath, { graph = null, pending
   const tmpPath = `${filePath}.tmp`;
   fs.writeFileSync(tmpPath, JSON.stringify(full, null, 2), 'utf8');
   fs.renameSync(tmpPath, filePath);
-  return { filePath, checkpointHash, checkpointVersion: CHECKPOINT_VERSION };
+  if (typeof runtime.recordEvent === 'function') {
+    runtime.recordEvent('CHECKPOINT_SAVED', { checkpointGeneration: nextGen, checkpointHash });
+  }
+  return { filePath, checkpointHash, checkpointVersion: CHECKPOINT_VERSION, checkpointGeneration: nextGen };
 }
 
 export function restoreSessionCheckpoint(filePath, { expectedSessionId = null, expectedDigest = null, allowHistoricalRollback = false } = {}) {
@@ -102,6 +105,7 @@ export function restoreSessionCheckpoint(filePath, { expectedSessionId = null, e
     initialTranscript: payload.transcript,
     initialCompletedActions: payload.completedActions || [],
   });
+  runtime.recordEvent(allowHistoricalRollback && cpGen < currentGen ? 'HISTORICAL_ROLLBACK' : 'CHECKPOINT_RESTORED', { checkpointGeneration: cpGen, checkpointHash: actualHash });
   return {
     runtime,
     checkpointHash: actualHash,
@@ -131,6 +135,8 @@ export function diffManifests(manifestA, manifestB) {
     manifestA.executionMode !== manifestB.executionMode ||
     JSON.stringify(manifestA.modelIdentity || {}) !== JSON.stringify(manifestB.modelIdentity || {}) ||
     JSON.stringify(manifestA.completedActions || []) !== JSON.stringify(manifestB.completedActions || []) ||
+    Boolean(manifestA.activeInvocation) !== Boolean(manifestB.activeInvocation) ||
+    (manifestA.inFlightActionId ?? null) !== (manifestB.inFlightActionId ?? null) ||
     (manifestA.graph?.rawIntent ?? null) !== (manifestB.graph?.rawIntent ?? null) ||
     (manifestA.graph?.domain ?? null) !== (manifestB.graph?.domain ?? null) ||
     JSON.stringify(manifestA.pendingActions || []) !== JSON.stringify(manifestB.pendingActions || []);
