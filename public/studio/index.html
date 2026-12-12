@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VibeGraph Intent Studio — Public Alpha v0.1</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; background: #0f172a; color: #e2e8f0; }
+    textarea, input, button { font: inherit; padding: 0.5rem; border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: #f8fafc; }
+    button { cursor: pointer; background: #2563eb; border-color: #3b82f6; margin-right: 0.5rem; }
+    .node { border: 1px solid #334155; padding: 1rem; margin: 0.75rem 0; border-radius: 8px; background: #1e293b; }
+    pre { background: #020617; padding: 1rem; border-radius: 8px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>VibeGraph Intent Studio (Public Alpha v0.1)</h1>
+  <label for="intent">Enter your engineering intention:</label><br />
+  <textarea id="intent" rows="2" style="width:100%">Build me a portfolio website</textarea><br /><br />
+  <button type="button" id="decomposeBtn">Decompose Intent</button>
+  <button type="button" id="compileBtn">Compile Prompt</button>
+  <button type="button" id="copyBtn">Copy Prompt</button>
+  <button type="button" id="exportBtn">Export JSON</button>
+  <button type="button" id="importBtn">Import JSON</button>
+  <button type="button" id="resetBtn">Reset</button>
+  <span id="staleBadge" style="color:#f59e0b;margin-left:8px;font-weight:bold;"></span>
+  <div id="nodes"></div>
+  <pre id="output"></pre>
+  <script type="module">
+    import { decomposeIntent, recalibrateOnChange, rejectNode, compileEngineeringPrompt, importProjectJson } from './intent-compiler-engine.mjs';
+    const STORAGE_KEY = 'vibegraph_intent_studio_v01';
+    let compiledStale = false;
+    const setStale = (s) => {
+      compiledStale = s;
+      const b = document.getElementById('staleBadge');
+      if (b) b.textContent = s && document.getElementById('output').textContent ? '[STALE OUTPUT — recompile required]' : '';
+    };
+    const load = () => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? importProjectJson(raw) : null;
+      } catch {
+        try { localStorage.removeItem(STORAGE_KEY); } catch {}
+        return null;
+      }
+    };
+    let graph = load();
+    const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(graph)); } catch {} };
+    const render = () => {
+      const el = document.getElementById('nodes');
+      el.replaceChildren();
+      if (!graph) return;
+      for (const n of graph.nodes) {
+        const div = document.createElement('div');
+        div.className = 'node';
+        const title = document.createElement('strong');
+        title.textContent = `${n.nodeId} [${n.status}]`;
+        const desc = document.createElement('span');
+        desc.textContent = ` — ${n.description} (Value: ${n.value ?? 'null'}) `;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = 'Confirm / Change';
+        btn.onclick = () => {
+          const v = prompt('Enter value:', n.value || '');
+          if (v !== null && v.trim()) { recalibrateOnChange(graph, n.nodeId, v); setStale(true); save(); render(); }
+        };
+        const rej = document.createElement('button');
+        rej.type = 'button';
+        rej.textContent = 'Reject';
+        rej.onclick = () => { rejectNode(graph, n.nodeId); setStale(true); save(); render(); };
+        div.append(title, desc, btn, rej);
+        el.appendChild(div);
+      }
+    };
+    document.getElementById('decomposeBtn').onclick = () => { graph = decomposeIntent(document.getElementById('intent').value); setStale(true); save(); render(); };
+    document.getElementById('compileBtn').onclick = () => { if (graph) { document.getElementById('output').textContent = compileEngineeringPrompt(graph).markdown; setStale(false); } };
+    document.getElementById('copyBtn').onclick = () => { const t = document.getElementById('output').textContent; if (t) navigator.clipboard?.writeText(t); };
+    document.getElementById('exportBtn').onclick = () => { if (graph) document.getElementById('output').textContent = JSON.stringify(graph, null, 2); };
+    document.getElementById('importBtn').onclick = () => {
+      const raw = prompt('Paste project JSON:');
+      if (!raw) return;
+      try { graph = importProjectJson(raw); setStale(true); save(); render(); } catch (e) { alert(e.message); }
+    };
+    document.getElementById('resetBtn').onclick = () => { graph = null; try { localStorage.removeItem(STORAGE_KEY); } catch {} document.getElementById('output').textContent = ''; setStale(false); render(); };
+    render();
+  </script>
+</body>
+</html>

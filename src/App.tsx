@@ -44,6 +44,7 @@ import { SkillNode } from './components/SkillNode';
 import { HomePage } from './pages/HomePage';
 import { DocsPage } from './pages/DocsPage';
 import { EvidencePage } from './pages/EvidencePage';
+import { StudioPage } from './pages/StudioPage';
 import { LegalPage, type LegalTab } from './pages/LegalPage';
 
 type PageView =
@@ -57,6 +58,7 @@ type PageView =
   | 'docs'
   | 'why'
   | 'evidence'
+  | 'studio'
   | 'legal';
 
 const STUDIO_BG_IMAGES: Record<string, string> = {
@@ -236,7 +238,7 @@ export function App() {
     <div
       data-theme={theme}
       className={`relative flex w-full flex-col transition-colors ${
-        page === 'home' || page === 'docs' || page === 'why' || page === 'evidence' || page === 'legal'
+        page === 'home' || page === 'docs' || page === 'why' || page === 'evidence' || page === 'studio' || page === 'legal'
           ? 'min-h-screen bg-[#0a0a0f] text-zinc-100'
           : 'h-screen overflow-hidden bg-[#0a0a0f] text-zinc-100'
       }`}
@@ -268,6 +270,7 @@ export function App() {
                 { id: 'docs', label: 'DOCS & MCP' },
                 { id: 'why', label: 'WHY VIBEGRAPH' },
                 { id: 'evidence', label: 'EVIDENCE' },
+                { id: 'studio', label: 'STUDIO' },
               ] as const
             ).map((item) => (
               <button
@@ -351,7 +354,7 @@ export function App() {
       )}
 
       {/* Active Page */}
-      {(page === 'home' || page === 'docs' || page === 'why' || page === 'evidence' || page === 'legal') && (
+      {(page === 'home' || page === 'docs' || page === 'why' || page === 'evidence' || page === 'studio' || page === 'legal') && (
         <div ref={scrollWrapperRef} className="flex flex-1 flex-col">
           {page === 'home' && (
             <HomePage
@@ -386,6 +389,7 @@ export function App() {
               }}
             />
           )}
+          {page === 'studio' && <StudioPage />}
           {page === 'evidence' && <EvidencePage />}
           {page === 'why' && (
             <div
