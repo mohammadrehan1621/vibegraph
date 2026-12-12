@@ -656,7 +656,7 @@ export function StudioPage() {
   return (
     <section
       aria-label="Intent Studio"
-      className="relative isolate flex min-h-[calc(100vh-3.5rem)] w-full flex-col justify-between overflow-x-hidden text-[#0F172A]"
+      className="relative isolate flex min-h-[calc(100vh-3.5rem)] w-full flex-col justify-between overflow-x-clip text-[#0F172A]"
     >
       {/* Full-viewport photographic sky & white clouds background */}
       <img
@@ -1483,6 +1483,7 @@ export function StudioPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="import-json-title"
+          data-lenis-prevent
           className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
         >
           <div className="w-full max-w-xl rounded-2xl border border-white/80 bg-white/92 p-6 text-[#0F172A] shadow-2xl backdrop-blur-xl">

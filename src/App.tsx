@@ -146,6 +146,7 @@ export function App() {
     setPage(nextPage);
     setMobileMenuOpen(false);
     if (typeof window !== 'undefined') {
+      window.scrollTo(0, 0);
       const targetUrl =
         nextPage === 'studio'
           ? '/studio'
@@ -167,15 +168,31 @@ export function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  const lenisRef = useRef<Lenis | null>(null);
+
   useEffect(() => {
-    if (page !== 'home' && page !== 'docs' && page !== 'legal') return;
+    if (PIPELINE_STUDIO_PAGES.has(page)) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
     const wrapper = scrollWrapperRef.current;
     if (!wrapper) return;
 
     const lenis = new Lenis({
-      duration: 1.1,
+      duration: 1.15,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
+      syncTouch: false,
     });
+    lenisRef.current = lenis;
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            lenis.resize();
+          })
+        : null;
+    resizeObserver?.observe(wrapper);
 
     let rafId = 0;
     const raf = (time: number) => {
@@ -186,9 +203,23 @@ export function App() {
 
     return () => {
       cancelAnimationFrame(rafId);
+      resizeObserver?.disconnect();
       lenis.destroy();
+      if (lenisRef.current === lenis) {
+        lenisRef.current = null;
+      }
     };
   }, [page]);
+
+  useEffect(() => {
+    const lenis = lenisRef.current;
+    if (!lenis) return;
+    if (mobileMenuOpen) {
+      lenis.stop();
+    } else {
+      lenis.start();
+    }
+  }, [mobileMenuOpen]);
   const [nodes, setNodes, onNodesChange] = useNodesState<Node<SkillNodeData>>(INITIAL_NODES);
   const [edges, setEdges, onEdgesChange] = useEdgesState(INITIAL_EDGES);
   const [projectName, setProjectName] = useState('Acme SaaS');

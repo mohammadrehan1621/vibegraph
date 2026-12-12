@@ -280,6 +280,7 @@ export function EvidencePage() {
       {/* Lightbox Modal */}
       {lightbox && (
         <div
+          data-lenis-prevent
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
           onClick={() => setLightbox(null)}
         >
