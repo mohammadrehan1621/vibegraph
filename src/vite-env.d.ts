@@ -13,6 +13,7 @@ declare module '@intent-engine' {
     blocking?: boolean;
     value: string | null;
     options?: string[];
+    customAnswer?: string;
     untrustedData?: boolean;
     unsupportedDomain?: boolean;
   }

@@ -326,7 +326,7 @@ export function App() {
         </>
       )}
       {/* Top Bar */}
-      <header className="sticky top-0 z-50 shrink-0 bg-transparent">
+      <header className={`${isIntentStudio ? 'relative' : 'sticky top-0'} z-50 shrink-0 bg-transparent`}>
         <div className="flex h-14 items-center justify-between px-4 sm:px-6 lg:justify-center">
           <span
             className={`text-[11px] font-semibold tracking-[0.22em] uppercase lg:hidden ${
