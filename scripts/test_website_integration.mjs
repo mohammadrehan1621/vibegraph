@@ -17,6 +17,9 @@ assert.ok(appSrc.includes('isPipelineStudio'), 'App.tsx must guard pipeline tool
 assert.equal(appSrc.includes('22 MCP Tools'), false, 'App.tsx must not contain outdated 22 MCP Tools text');
 assert.ok(studioSrc.includes('/studio/sky-hero.webp'), 'StudioPage.tsx must use /studio/sky-hero.webp');
 assert.equal(studioSrc.includes('<iframe'), false, 'StudioPage.tsx must not embed an iframe');
+assert.ok(studioSrc.includes('RECONCILE_SAVED_STATE'), 'StudioPage.tsx must retain saved-state reconciliation');
+assert.ok(studioSrc.includes('reconciledFromUnsupported'), 'StudioPage.tsx must retain unsupported->supported reconciliation');
+assert.ok(studioSrc.includes('totalWizardSteps'), 'StudioPage.tsx must retain step-count & progress parity');
 assert.ok(distIndex.includes('rel="icon"'), 'Built index.html must include inline icon to avoid favicon 404');
 
-console.log(JSON.stringify({ ok: true, websiteIntegrationChecksPassed: true }));
+console.log(JSON.stringify({ ok: true, websiteIntegrationChecksPassed: true, studioReconciliationChecksRetained: true }));

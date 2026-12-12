@@ -64,4 +64,33 @@ describe('Intent Compiler Shared Integration & Website Architecture', () => {
       importProjectJson(JSON.stringify({ domain: 'UNSUPPORTED_NON_WEBSITE', nodes: [{ nodeId: 'a' }] }))
     ).toThrow(/capability boundary/);
   });
+
+  it('classifies generic vs specific website intentions vs unsupported engineering domains accurately', () => {
+    for (const generic of ['Build me a website', 'Make a website', 'I need a website']) {
+      const g = decomposeIntent(generic);
+      expect(g.nodes.some((n) => Boolean(n.unsupportedDomain))).toBe(false);
+      const siteType = g.nodes.find((n) => n.nodeId === 'q-site-type');
+      expect(siteType?.status).toBe('UNRESOLVED');
+      expect(siteType?.value).toBeNull();
+      expect(assessNecessity(g).engineeringReady).toBe(false);
+    }
+
+    const p = decomposeIntent('Create a portfolio website');
+    expect(p.nodes.find((n) => n.nodeId === 'q-site-type')?.value).toBe('portfolio');
+    expect(p.nodes.some((n) => Boolean(n.unsupportedDomain))).toBe(false);
+
+    const s = decomposeIntent('Build an online store');
+    expect(s.nodes.find((n) => n.nodeId === 'q-site-type')?.value).toBe('e-commerce');
+    expect(s.nodes.some((n) => Boolean(n.unsupportedDomain))).toBe(false);
+
+    const b = decomposeIntent('Create a business website');
+    expect(b.nodes.find((n) => n.nodeId === 'q-site-type')?.value).toBe('business');
+    expect(b.nodes.some((n) => Boolean(n.unsupportedDomain))).toBe(false);
+
+    for (const unsupp of ['Build an operating system', 'Build a desktop trading bot']) {
+      const gU = decomposeIntent(unsupp);
+      expect(gU.nodes.some((n) => n.unsupportedDomain && n.blocking)).toBe(true);
+      expect(assessNecessity(gU).engineeringReady).toBe(false);
+    }
+  });
 });
