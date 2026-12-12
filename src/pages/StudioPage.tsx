@@ -208,7 +208,27 @@ function loadSavedProject(): {
   if (!rawGraph) return { graph: null, meta: null, corruptedNotice: null };
 
   try {
-    const validated = importProjectJson(rawGraph);
+    let validated = importProjectJson(rawGraph);
+    let reconciledSaved = false;
+    // Reconcile any stale pre-fix project that retained q-domain-expert on a supported website rawIntent
+    if (validated.rawIntent && validated.nodes.some((n) => n.unsupportedDomain)) {
+      try {
+        const freshCheck = decomposeIntent(validated.rawIntent);
+        if (!freshCheck.nodes.some((n) => n.unsupportedDomain)) {
+          validated = {
+            ...freshCheck,
+            history: [
+              ...(validated.history || []),
+              { action: 'RECONCILE_SAVED_STATE', rawIntent: validated.rawIntent, at: new Date().toISOString() },
+            ],
+          };
+          reconciledSaved = true;
+        }
+      } catch {
+        // leave validated intact if rawIntent fails decomposeIntent
+      }
+    }
+    const qCount = Math.max(1, validated.nodes.filter((n) => n.nodeId !== 'req-objective').length);
     let parsedMeta: PersistedMeta | null = null;
     try {
       const rawMeta = localStorage.getItem(META_STORAGE_KEY);
@@ -217,10 +237,14 @@ function loadSavedProject(): {
         const allowedStages: StudioStage[] = ['initial', 'question', 'review', 'compile'];
         if (candidate && typeof candidate === 'object' && allowedStages.includes(candidate.stage as StudioStage)) {
           parsedMeta = {
-            stage: candidate.stage as StudioStage,
-            stepIndex: typeof candidate.stepIndex === 'number' && candidate.stepIndex >= 0 ? candidate.stepIndex : 0,
-            compiledPrompt: candidate.compiledPrompt ?? null,
-            compiledStale: Boolean(candidate.compiledStale),
+            stage: reconciledSaved ? 'question' : (candidate.stage as StudioStage),
+            stepIndex: reconciledSaved
+              ? 0
+              : typeof candidate.stepIndex === 'number' && candidate.stepIndex >= 0
+                ? Math.min(candidate.stepIndex, qCount - 1)
+                : 0,
+            compiledPrompt: reconciledSaved ? null : (candidate.compiledPrompt ?? null),
+            compiledStale: reconciledSaved ? false : Boolean(candidate.compiledStale),
           };
         }
       }
@@ -326,8 +350,16 @@ export function StudioPage() {
     [graph]
   );
 
+  const unsupportedBoundaryNode = useMemo(
+    () => questionNodes.find((n) => Boolean(n.unsupportedDomain)) ?? null,
+    [questionNodes]
+  );
+  const hasUnsupportedBoundary = Boolean(unsupportedBoundaryNode);
   const safeStepIndex = Math.min(stepIndex, Math.max(0, questionNodes.length - 1));
-  const currentQuestionNode: IntentNode | null = questionNodes[safeStepIndex] ?? null;
+  const currentQuestionNode: IntentNode | null = hasUnsupportedBoundary
+    ? unsupportedBoundaryNode
+    : (questionNodes[safeStepIndex] ?? null);
+  const totalWizardSteps = hasUnsupportedBoundary ? 1 : questionNodes.length + 1;
 
   const handleBeginDiscovery = (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -462,13 +494,46 @@ export function StudioPage() {
     if (!graph) return;
     setActionError(null);
     try {
+      const wasUnsupported = graph.nodes.some((n) => Boolean(n.unsupportedDomain));
+      const freshCheck = decomposeIntent(objectiveDraft);
+      const nextIsUnsupported = freshCheck.nodes.some((n) => Boolean(n.unsupportedDomain));
+
+      if (wasUnsupported && !nextIsUnsupported) {
+        const reconciled: IntentGraph = {
+          ...freshCheck,
+          history: [
+            ...(graph.history || []),
+            ...freshCheck.history,
+            {
+              action: 'RECALIBRATE',
+              trigger: 'req-objective',
+              reconciledFromUnsupported: true,
+              at: new Date().toISOString(),
+            },
+          ],
+        };
+        setGraph(reconciled);
+        setCompiledPrompt(null);
+        setCompiledStale(false);
+        setIntentInput(reconciled.rawIntent);
+        setEditingObjective(false);
+        setCustomModeByNode({});
+        setCustomDraftByNode({});
+        setStepIndex(0);
+        setStage('question');
+        setRecalibrationNotice(
+          'Rebuilt discovery for your website intention. Confirm what kind of website you need below.'
+        );
+        return;
+      }
+
       const cloned: IntentGraph = structuredClone(graph);
       const { graph: updated, staleNodes } = recalibrateOnChange(cloned, 'req-objective', objectiveDraft);
       const qNodes = updated.nodes.filter((n) => n.nodeId !== 'req-objective');
       const unsupportedIdx = qNodes.findIndex((n) => n.unsupportedDomain);
-      if (unsupportedIdx >= 0) {
-        setStepIndex(unsupportedIdx);
-      }
+      const nextStep = unsupportedIdx >= 0 ? unsupportedIdx : 0;
+      setStepIndex(nextStep);
+      setStage('question');
       setIntentInput(updated.rawIntent);
       setEditingObjective(false);
       applyGraphMutation(updated, staleNodes, 'your intention');
@@ -737,13 +802,17 @@ export function StudioPage() {
             <div className="rounded-2xl border border-white/50 bg-white/25 px-5 py-4 backdrop-blur-md">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-[11px] font-semibold tracking-wider text-[#1E3A8A] uppercase">
-                  {stage === 'question'
-                    ? `Step ${safeStepIndex + 1} of ${questionNodes.length} · ${
-                        QUESTION_COPY[currentQuestionNode?.nodeId || '']?.shortLabel || 'Discovery'
-                      }`
-                    : stage === 'review'
-                      ? 'Review your choices'
-                      : 'Compiled engineering specification'}
+                  {hasUnsupportedBoundary && stage === 'question'
+                    ? 'Capability boundary · Unsupported domain'
+                    : stage === 'question'
+                      ? `Step ${safeStepIndex + 1} of ${totalWizardSteps} · ${
+                          QUESTION_COPY[currentQuestionNode?.nodeId || '']?.shortLabel || 'Discovery'
+                        }`
+                      : stage === 'review'
+                        ? hasUnsupportedBoundary
+                          ? 'Review · Capability boundary active'
+                          : `Step ${totalWizardSteps} of ${totalWizardSteps} · Review your choices`
+                        : 'Compiled engineering specification'}
                 </span>
 
                 <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[#0F172A]/85">
@@ -815,33 +884,39 @@ export function StudioPage() {
                 </div>
               )}
 
-              {/* Subtle progress dots */}
+              {/* Subtle progress dots matching exact step count */}
               <div className="mt-3 flex items-center gap-1.5" aria-hidden="true">
-                {questionNodes.map((n, idx) => {
-                  const isCurrent = stage === 'question' && idx === safeStepIndex;
-                  const isConfirmed = n.status === 'CONFIRMED';
-                  return (
+                {hasUnsupportedBoundary ? (
+                  <span className="h-1.5 flex-1 rounded-full bg-rose-700/80" />
+                ) : (
+                  <>
+                    {questionNodes.map((n, idx) => {
+                      const isCurrent = stage === 'question' && idx === safeStepIndex;
+                      const isConfirmed = n.status === 'CONFIRMED';
+                      return (
+                        <span
+                          key={n.nodeId}
+                          className={`h-1.5 flex-1 rounded-full ${
+                            isCurrent
+                              ? 'bg-[#0F172A]'
+                              : isConfirmed
+                                ? 'bg-[#1E3A8A]/70'
+                                : 'bg-white/55'
+                          }`}
+                        />
+                      );
+                    })}
                     <span
-                      key={n.nodeId}
                       className={`h-1.5 flex-1 rounded-full ${
-                        isCurrent
+                        stage === 'review'
                           ? 'bg-[#0F172A]'
-                          : isConfirmed
+                          : stage === 'compile'
                             ? 'bg-[#1E3A8A]/70'
                             : 'bg-white/55'
                       }`}
                     />
-                  );
-                })}
-                <span
-                  className={`h-1.5 flex-1 rounded-full ${
-                    stage === 'review'
-                      ? 'bg-[#0F172A]'
-                      : stage === 'compile'
-                        ? 'bg-[#1E3A8A]/70'
-                        : 'bg-white/55'
-                  }`}
-                />
+                  </>
+                )}
               </div>
             </div>
 
