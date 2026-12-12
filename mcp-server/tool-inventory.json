@@ -1,0 +1,707 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageVersion": "0.2.1",
+  "sourceOfTruth": "mcp-server/src/index.ts",
+  "toolCount": 28,
+  "exceptions": [],
+  "tools": [
+    {
+      "name": "list_presets",
+      "description": "List available VibeGraph CW+ACW engineering pipelines (hexagon for software, atelier for websites).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "get_pipeline",
+      "description": "Get the full ordered CW Execution + ACW Highstakes Checkpoint pipeline for a preset.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "preset": {
+            "type": "string",
+            "enum": [
+              "hexagon",
+              "atelier"
+            ],
+            "description": "Pipeline preset: hexagon (software) or atelier (websites)"
+          },
+          "projectName": {
+            "type": "string",
+            "description": "Optional project name for the compiled header"
+          }
+        },
+        "required": [
+          "preset"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "verify_checkpoint",
+      "description": "Evaluate an ACW Highstakes Checkpoint gate before advancing to the next CW Execution node.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "preset": {
+            "type": "string",
+            "enum": [
+              "hexagon",
+              "atelier"
+            ]
+          },
+          "stepNumber": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "evidence": {
+            "type": "string",
+            "description": "Build/test/verification output observed for this step"
+          }
+        },
+        "required": [
+          "preset",
+          "stepNumber",
+          "evidence"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "run_gate_check",
+      "description": "Execute a real build/test/lint command in projectDir for an ACW checkpoint, record timing & pass/fail to .vibegraph/run-history.json, and return the real result.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectDir": {
+            "type": "string",
+            "description": "Absolute path to the target project directory"
+          },
+          "command": {
+            "type": "string",
+            "description": "Verification command to run (e.g. \"npm run build\" or \"cargo test\")"
+          },
+          "preset": {
+            "type": "string",
+            "enum": [
+              "hexagon",
+              "atelier"
+            ]
+          },
+          "stepNumber": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 600000,
+            "description": "Command timeout in ms (default 120000)"
+          },
+          "maxOutputBytes": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 32000,
+            "description": "Max output tail length (default 2000)"
+          },
+          "changedOnly": {
+            "type": "boolean",
+            "description": "If true, check git diff --name-only and skip if no files changed"
+          },
+          "taskId": {
+            "type": "string",
+            "description": "Optional task contract ID to bind this execution receipt to"
+          },
+          "gateId": {
+            "type": "string",
+            "description": "Optional gate ID within the task contract"
+          }
+        },
+        "required": [
+          "projectDir",
+          "command",
+          "preset",
+          "stepNumber"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "export_ci_workflow",
+      "description": "Export a ready-to-run .github/workflows/vibegraph-gate.yml CI workflow for the target project.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectDir": {
+            "type": "string",
+            "description": "Absolute path to the target project directory"
+          },
+          "preset": {
+            "type": "string",
+            "enum": [
+              "hexagon",
+              "atelier"
+            ]
+          },
+          "command": {
+            "type": "string",
+            "default": "npm run build"
+          }
+        },
+        "required": [
+          "projectDir",
+          "preset"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "export_evidence_pdf",
+      "description": "Generate a print-ready .vibegraph/evidence-report.pdf summarizing all recorded gate checks, git commits, timings, and SHA-256 artifact hashes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectDir": {
+            "type": "string",
+            "description": "Absolute path to the target project directory"
+          },
+          "outputFile": {
+            "type": "string",
+            "description": "Optional output PDF path (default: <projectDir>/.vibegraph/evidence-report.pdf)"
+          }
+        },
+        "required": [
+          "projectDir"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "register_task_contract",
+      "description": "Register a persistent, hash-verified task contract with mandatory requirements and CW/ACW gate dependencies.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "string"
+          },
+          "projectDir": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "mandatoryRequirements": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "gates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "gateId": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "mandatory": {
+                  "type": "boolean"
+                },
+                "dependsOn": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "tool": {
+                  "type": "string"
+                },
+                "command": {
+                  "type": "string"
+                },
+                "requiredArtifacts": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "gateId",
+                "title",
+                "mandatory",
+                "dependsOn",
+                "tool"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "allowScopeShrink": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "taskId",
+          "projectDir",
+          "scope",
+          "mandatoryRequirements",
+          "gates"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "get_task_state",
+      "description": "Return the live persistent state of all gates in a task contract, including STALE/FAIL drift detection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectDir": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectDir",
+          "taskId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "get_next_authorized_action",
+      "description": "Determine the next authorized gate whose dependencies have passed, or BLOCKED if a dependency failed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectDir": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectDir",
+          "taskId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "validate_task_completion",
+      "description": "Deterministically validate whether a task contract is VERIFIED_COMPLETE, INCOMPLETE, or FAILED.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectDir": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectDir",
+          "taskId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "get_benchmarks",
+      "description": "Read real recorded gate execution benchmarks from .vibegraph/run-history.json in projectDir.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectDir": {
+            "type": "string",
+            "description": "Absolute path to the target project directory"
+          }
+        },
+        "required": [
+          "projectDir"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "inspect_project",
+      "description": "Inspect a real project directory on disk: detect stack, check for AGENTS.md, .cursorrules, tsconfig/Cargo.toml, SEO files, and report exact missing items.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectDir": {
+            "type": "string",
+            "description": "Absolute path to the target project directory"
+          }
+        },
+        "required": [
+          "projectDir"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "scaffold_project",
+      "description": "Actually write real VibeGraph pipeline files (AGENTS.md, .cursorrules, and for websites: robots.txt + sitemap.xml) into projectDir.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectDir": {
+            "type": "string",
+            "description": "Absolute path to the target project directory"
+          },
+          "preset": {
+            "type": "string",
+            "enum": [
+              "hexagon",
+              "atelier"
+            ]
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "siteUrl": {
+            "type": "string",
+            "description": "Base URL for sitemap.xml (used for atelier preset)"
+          }
+        },
+        "required": [
+          "projectDir",
+          "preset"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "audit_software_project",
+      "description": "Deep software audit: scans source files for hardcoded secrets, Rust unwrap() panics, TODO/FIXME markers, and missing .gitignore or CI workflow.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectDir": {
+            "type": "string",
+            "description": "Absolute path to the software project directory"
+          }
+        },
+        "required": [
+          "projectDir"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "generate_software_guardrails",
+      "description": "Write production .gitignore and .github/workflows/ci.yml (Rust or Node/TS) into a software project.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectDir": {
+            "type": "string",
+            "description": "Absolute path to the software project directory"
+          },
+          "stack": {
+            "type": "string",
+            "enum": [
+              "rust",
+              "node"
+            ],
+            "description": "Target software stack"
+          }
+        },
+        "required": [
+          "projectDir",
+          "stack"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "audit_agentic_project",
+      "description": "Deep AI Agent / RAG audit: scans source files for hardcoded LLM API keys, unsafe unguarded JSON.parse, and missing evals/ or prompts/ directories.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectDir": {
+            "type": "string",
+            "description": "Absolute path to the AI Agent / RAG project directory"
+          }
+        },
+        "required": [
+          "projectDir"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "scaffold_mobile_pwa",
+      "description": "Write real PWA files (public/manifest.webmanifest and public/sw.js) into projectDir and check index.html for viewport & manifest links.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectDir": {
+            "type": "string",
+            "description": "Absolute path to the Mobile / PWA project directory"
+          },
+          "appName": {
+            "type": "string",
+            "description": "App name for manifest.webmanifest"
+          }
+        },
+        "required": [
+          "projectDir"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "record_lesson",
+      "description": "Save a verified Error -> Fix lesson into .vibegraph/lessons.json so future runs never repeat the same mistake.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectDir": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "description": "e.g. build, rust, typescript, seo, auth"
+          },
+          "errorPattern": {
+            "type": "string",
+            "description": "Short description or signature of the error"
+          },
+          "fix": {
+            "type": "string",
+            "description": "Verified fix that resolved it"
+          }
+        },
+        "required": [
+          "projectDir",
+          "category",
+          "errorPattern",
+          "fix"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "get_lessons",
+      "description": "Read all recorded Error -> Fix lessons from .vibegraph/lessons.json in projectDir.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectDir": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectDir"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "create_sandbox_worktree",
+      "description": "Create an isolated git worktree under .vibegraph/worktrees/<branch> so agents can build/test without touching main.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectDir": {
+            "type": "string"
+          },
+          "branchName": {
+            "type": "string",
+            "description": "New branch name for the isolated worktree"
+          }
+        },
+        "required": [
+          "projectDir",
+          "branchName"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "run_pipeline_loop",
+      "description": "Run an ordered list of build/lint/test commands in projectDir, stop on first failure with exact diagnostics, and log all results.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectDir": {
+            "type": "string"
+          },
+          "commands": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Ordered commands to run (e.g. [\"npx tsc --noEmit\", \"npm run build\"])"
+          }
+        },
+        "required": [
+          "projectDir",
+          "commands"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "audit_security_project",
+      "description": "Scan source files for exposed secrets, unsafe sinks (eval/dangerouslySetInnerHTML), and missing public/_headers.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectDir": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectDir"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "generate_seo_geo",
+      "description": "Generate production public/robots.txt, public/sitemap.xml, and public/llms.txt.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectDir": {
+            "type": "string"
+          },
+          "siteUrl": {
+            "type": "string"
+          },
+          "brandName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectDir",
+          "siteUrl",
+          "brandName"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "generate_security_headers",
+      "description": "Write production Cloudflare Pages / Netlify public/_headers with CSP, HSTS, X-Frame-Options, and Referrer-Policy.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectDir": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectDir"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "check_routes_and_links",
+      "description": "Scan <Link to=\"...\"> and href=\"/...\" in src/ against defined <Route path=\"...\"> routes to catch broken internal links.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectDir": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectDir"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "export_training_dataset",
+      "description": "Convert .vibegraph/run-history.json and .vibegraph/lessons.json into SFT/DPO JSONL training data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectDir": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectDir"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "audit_accessibility",
+      "description": "Scan .tsx/.jsx/.html files for <img> missing alt attributes and <button> missing type or accessible text.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectDir": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectDir"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "audit_chapter_structure",
+      "description": "Verify rql-press chapters in src/data/books.ts follow the Chapter I schema (number, title, non-empty paragraphs) with zero drift.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectDir": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectDir"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    }
+  ]
+}

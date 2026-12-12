@@ -1,122 +1,110 @@
-# VibeGraph — Visual Node Engine & Skill Compiler
+# VibeGraph MCP (`vibegraph-mcp`)
 
 **The Blueprint Before the Prompt.**  
-VibeGraph is an open-source visual architecture studio and **Model Context Protocol (`vibegraph-mcp`)** server that stops AI coding agents from drifting, breaking working code, or shipping generic UIs.
+Official Website: https://vibegraph.rehanquantlab.com  
+Repository: https://github.com/mohammadrehan1621/vibegraph
 
-Instead of writing fragile, one-off prompts, you wire your project visually using **CW (Execution) + ACW (Highstakes Checkpoint)** nodes, compile conflict-free rulebooks (`AGENTS.md`, `.cursorrules`, `CLAUDE.md`, `SKILL.md`), and enforce them with real disk-touching MCP build & security gates.
-
----
-
-## How It Works
-
-```mermaid
-flowchart LR
-    A["Visual Node Studio (React Flow)"] --> B["Skill Compiler"]
-    B --> C["AGENTS.md / .cursorrules / CLAUDE.md / SKILL.md (.zip)"]
-    A --> D["vibegraph-mcp (Stdio JSON-RPC)"]
-    D --> E["Disk Audits & Scaffolding"]
-    D --> F["Real Build/Test Gates (.vibegraph/run-history.json)"]
-```
-
-1. **Wire**: Pick one of 5 production pipelines (78 total nodes) or compose your own in **Custom Studio**.
-2. **Compile**: Export a `.zip` bundle containing `AGENTS.md`, `.cursorrules`, `CLAUDE.md`, `SKILL.md`, and `mcp_config.json`.
-3. **Enforce**: Connect `vibegraph-mcp` to **Antigravity**, **Cursor**, or **Claude Code** so the agent scans real files, scaffolds missing configs, and runs `npm run build` / `tsc` gates before finishing.
+`vibegraph-mcp` is the Model Context Protocol (MCP) server for **VibeGraph**. It exposes **28 MCP tools** for CW (Execution) + ACW (Checkpoint) pipeline definitions, task contracts, gate checks, project audits, and evidence reporting.
 
 ---
 
-## Deep Dive: 5 Built-In Pipelines (78 Nodes)
+## Portable Installation (npm)
 
-### 1. Website Pipeline — RQL Atelier (26 Nodes)
-13 CW Execution nodes paired with 13 ACW Highstakes Checkpoints:
-- **Strategy & Brand**: Purpose, positioning, visual design system, typography, and motion tokens.
-- **Engineering & SEO/GEO**: Frontend/backend boundaries, `robots.txt`, `sitemap.xml`, `llms.txt`, JSON-LD Schema, and Core Web Vitals.
-- **MCP Tools**: `inspect_project`, `scaffold_project`.
-
-### 2. Software Pipeline — Hexagon Engine (16 Nodes)
-8 CW Execution nodes paired with 8 ACW Highstakes Checkpoints:
-- **Architecture**: Domain & Spec → Core Architecture → State & Persistence → UI / CLI Surface → Security & Auth → Tests & Benchmarks → Packaging & Release.
-- **MCP Tools**: `audit_software_project`, `generate_software_guardrails`.
-
-### 3. AI Agent / RAG Pipeline (12 Nodes)
-6 CW Execution nodes paired with 6 ACW Highstakes Checkpoints:
-- **Reliability**: Agent Goal & Tools → Prompt & Zod Schema Contracts → Memory & Retrieval (RAG) → Tool-Call Sandboxing → Evals & Benchmarks → Guardrails & Deployment.
-- **MCP Tool (`audit_agentic_project`)**: Scans `.ts/.tsx/.js/.jsx/.py/.rs` for hardcoded LLM API keys (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`), unguarded `JSON.parse()` calls, and missing `evals/` or `prompts/` directories.
-
-### 4. Mobile / PWA Pipeline (12 Nodes)
-6 CW Execution nodes paired with 6 ACW Highstakes Checkpoints:
-- **Installability**: App Shell & Navigation → Offline & Local Storage → Responsive Touch UI → Auth & Notifications → Manifest, Icons & PWA → Device QA & Release.
-- **MCP Tool (`scaffold_mobile_pwa`)**: Writes `public/manifest.webmanifest` and `public/sw.js` to disk and verifies `index.html` for `<meta name="viewport">` and `<link rel="manifest">`.
-
-### 5. Security & DPDP Gate (12 Nodes)
-6 CW Execution nodes paired with 6 ACW Highstakes Checkpoints:
-- **Compliance**: Threat Model & Auth → Secrets & Env Hygiene → Input Validation & Injection → Headers, CORS & CSP → Privacy & DPDP / GDPR Consent → Security QA & Release.
-
-### 6. Custom Studio
-Compose any combination of nodes from `src/data/nodeCatalog.ts` (including **Liquid Glass & Dynamic Video**, **Anti-Slop Editorial UI**, **Auth & RBAC**, **Database & Migrations**, **Safe-Edit Guardrails**) or add your own `+ Custom` nodes on the fly.
-
----
-
-## `vibegraph-mcp` Setup
-
-Build the MCP server once:
+Install globally or run directly with `npx`:
 
 ```bash
-cd mcp-server
-npm install
-npm run build
+npm install -g vibegraph-mcp@0.2.1
 ```
 
-Install `vibegraph-mcp` globally or run via `npx`:
-
-```bash
-npm install -g vibegraph-mcp
-```
-
-Add `vibegraph` to your AI coding client (`~/.gemini/antigravity/mcp_config.json`, `~/.cursor/mcp.json`, or `~/.claude/claude_desktop_config.json`):
+Add `vibegraph` to your AI coding client (`~/.gemini/antigravity/mcp_config.json`, `~/.cursor/mcp.json`, or `~/.claude/claude_desktop_config.json`) using a version-pinned `npx` configuration:
 
 ```json
 {
   "mcpServers": {
     "vibegraph": {
       "command": "npx",
-      "args": ["-y", "vibegraph-mcp"]
+      "args": ["-y", "vibegraph-mcp@0.2.1"]
     }
   }
 }
 ```
 
-### Exposed MCP Tools
-| Tool | What It Actually Does |
+---
+
+## Complete MCP Tool Inventory (28 Tools)
+
+| Tool | Purpose |
 | :--- | :--- |
-| `list_presets` | Lists all built-in pipelines and node counts. |
-| `get_pipeline` | Returns ordered CW Execution + ACW Checkpoint steps. |
-| `audit_software_project` | Scans source files for secrets, panics, and missing guardrails. |
-| `inspect_project` | Checks web projects for SEO, metadata, and structure. |
-| `scaffold_project` | Writes starter project configs and guardrails to disk. |
+| `list_presets` | Lists built-in CW/ACW pipeline presets and node counts. |
+| `get_pipeline` | Returns ordered CW Execution and ACW Checkpoint steps for a preset. |
+| `verify_checkpoint` | Verifies checkpoint completion and records evidence state. |
+| `run_gate_check` | Executes configured build/test/lint gate commands and records receipts. |
+| `export_ci_workflow` | Generates a GitHub Actions CI workflow for pipeline gates. |
+| `export_evidence_pdf` | Generates an evidence summary PDF (requires Python reporting helper). |
+| `register_task_contract` | Registers a persistent task contract with required gates and artifacts. |
+| `get_task_state` | Retrieves current contract, gate, and verification status for a task. |
+| `get_next_authorized_action` | Returns the next authorized CW/ACW step based on recorded gate state. |
+| `validate_task_completion` | Evaluates whether all mandatory gates and source-state receipts are valid. |
+| `get_benchmarks` | Reads recorded gate execution benchmarks from `.vibegraph/run-history.json`. |
+| `inspect_project` | Inspects web projects for SEO, metadata, and directory structure. |
+| `scaffold_project` | Scaffolds starter project configs and guardrails to disk. |
+| `audit_software_project` | Scans source files for common secret patterns, panics, and missing guardrails. |
+| `generate_software_guardrails` | Generates software guardrail configuration files for a project. |
 | `audit_agentic_project` | Scans for hardcoded LLM keys, unguarded `JSON.parse()`, and missing `evals/`. |
-| `scaffold_mobile_pwa` | Writes `manifest.webmanifest` + `sw.js` and checks `index.html`. |
-| `run_gate_check` | Executes real build/test commands and logs duration + exit code. |
-| `get_benchmarks` | Reads `.vibegraph/run-history.json` for pass rate & average ms. |
+| `scaffold_mobile_pwa` | Writes `public/manifest.webmanifest` and `public/sw.js` and checks `index.html`. |
+| `record_lesson` | Records an engineering lesson into persistent project storage. |
+| `get_lessons` | Retrieves recorded engineering lessons for a project. |
+| `create_sandbox_worktree` | Creates an isolated Git worktree for sandboxed execution. |
+| `run_pipeline_loop` | Runs an iterative pipeline gate loop and records results. |
+| `audit_security_project` | Audits project configuration and code for common security posture issues. |
+| `generate_seo_geo` | Generates SEO and GEO artifacts (`robots.txt`, `sitemap.xml`, `llms.txt`). |
+| `generate_security_headers` | Generates security header configurations (`CSP`, `HSTS`, etc.). |
+| `check_routes_and_links` | Checks declared routes and links within a web project. |
+| `export_training_dataset` | Exports recorded pipeline run history as a structured dataset. |
+| `audit_accessibility` | Audits frontend source files for common accessibility issues. |
+| `audit_chapter_structure` | Audits structured document/chapter layouts against expected sections. |
 
 ---
 
-## Quick Start (Web Studio)
+## Capabilities & Limitations
+
+- **Default Mode (`OBSERVATION`):** Native lifecycle hooks default to `OBSERVATION` mode (recording events and evaluating decisions without globally blocking ordinary host operations).
+- **Deferred Governance (`ADVANCED_GOVERNANCE_DEFERRED`):** Advanced multi-tenant/remote signing governance is deferred; local receipt verification operates within the same OS user trust boundary (Level A).
+- **Evidence Scope:** Gate checks and audits report actual command exit codes, file checks, and Git working-tree digests; they do not guarantee absolute security, correctness, or prevention of all AI coding errors.
+- **PDF Reporting Prerequisite:** `export_evidence_pdf` invokes `reporting/vibegraph_pdf.py` and requires Python 3 with `reportlab` installed on the host.
+
+---
+
+## Source Development
+
+To build and test from source:
 
 ```bash
 git clone https://github.com/mohammadrehan1621/vibegraph.git
+cd vibegraph/mcp-server
+npm install
+npm run build
+```
+
+To run the web studio locally:
+
+```bash
 cd vibegraph
 npm install
 npm run dev
 ```
 
-### Production Build & Cloudflare Pages Deploy
+### Cloudflare Workers Deployment (Web Studio)
+
+The official VibeGraph website (`https://vibegraph.rehanquantlab.com`) is deployed on **Cloudflare Workers** (via GitHub–Cloudflare Workers integration or Wrangler):
 
 ```bash
 npm run build
-npx wrangler pages deploy dist --project-name vibegraph
+npx wrangler deploy
 ```
 
 ---
 
 ## License
-Open Source under **AGPLv3 + Commercial Dual-License** (see [LICENSE](LICENSE)).
+
+Open Source under **GNU Affero General Public License v3.0 or later (`AGPL-3.0-or-later`) + Commercial Dual-License** (see [LICENSE](LICENSE)).
