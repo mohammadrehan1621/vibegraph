@@ -5,12 +5,12 @@
   "license": "AGPL-3.0-only",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mohammadrehan1621/vibegraph.git",
+    "url": "git+https://github.com/mohammadrehan1621/vibegraph.git",
     "directory": "mcp-server"
   },
   "type": "module",
   "bin": {
-    "vibegraph-mcp": "./dist/index.js"
+    "vibegraph-mcp": "dist/index.js"
   },
   "scripts": {
     "build": "tsc",
