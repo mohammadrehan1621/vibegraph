@@ -1,0 +1,158 @@
+import { fork } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { sha256Hex, validateProposedDelta } from './cycle02-engine.mjs';
+
+const WORKER_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), 'm3-worker-runner.mjs');
+
+export function classifyEvidenceTrust(prov) {
+  const excerptIntegrity = Boolean(prov?.excerpt && prov?.excerptHash && prov.excerptHash.toUpperCase() === sha256Hex(prov.excerpt));
+  return {
+    excerptIntegrity: excerptIntegrity ? 'HASH_VERIFIED' : 'UNVERIFIED_OR_MISMATCH',
+    sourceAvailability: 'UNCHECKED_OFFLINE',
+    sourceAuthentication: 'UNAUTHENTICATED_PROVIDER_CLAIM',
+    semanticVerification: 'PENDING_HUMAN_OR_EVALUATOR',
+    uncertainty: prov?.uncertainty || { level: 'HIGH', reason: 'Provider-supplied claim' },
+    evaluationStatus: 'UNVERIFIED',
+  };
+}
+
+export function createEvaluationHooks() {
+  return {
+    computeMetrics({ expectedIds = [], proposedIds = [], criticalIds = [], contradictionsDetected = 0, leakedSecrets = 0, stoppedReason = '', latencyMs = 0, resourceConsumption = {} }) {
+      const exp = new Set(expectedIds);
+      const prop = new Set(proposedIds);
+      const tp = [...prop].filter((id) => exp.has(id)).length;
+      const recall = exp.size === 0 ? 1 : tp / exp.size;
+      const precision = prop.size === 0 ? 1 : tp / prop.size;
+      const criticalOmissions = criticalIds.filter((id) => !prop.has(id));
+      const unnecessaryQuestions = [...prop].filter((id) => !exp.has(id));
+      return {
+        recall,
+        precision,
+        criticalOmissions,
+        unnecessaryQuestions,
+        contradictionDetection: contradictionsDetected,
+        informationLeakage: leakedSecrets,
+        stoppingBehavior: stoppedReason,
+        latencyMs,
+        resourceConsumption,
+      };
+    },
+  };
+}
+
+export function createExperimentalRuntime({
+  experimentId,
+  sessionId,
+  methodologyId,
+  modelIdentity = { name: 'mock-replay', version: '1.0.0', providerId: 'mock-worker' },
+  executionMode = 'DETERMINISTIC_REPLAY',
+  limits = {},
+} = {}) {
+  if (!experimentId || !sessionId || !methodologyId) {
+    throw new Error('experimentId, sessionId, and methodologyId are required');
+  }
+  if (!['DETERMINISTIC_REPLAY', 'NONDETERMINISTIC_MODEL'].includes(executionMode)) {
+    throw new Error(`Invalid executionMode: ${executionMode}`);
+  }
+  const budget = {
+    timeoutMs: limits.timeoutMs ?? 1500,
+    maxInvocations: limits.maxInvocations ?? 10,
+    maxCumulativeNodes: limits.maxCumulativeNodes ?? 50,
+    maxCumulativePayloadBytes: limits.maxCumulativePayloadBytes ?? 131072,
+    maxTranscriptEntries: limits.maxTranscriptEntries ?? 20,
+  };
+
+  let active = false;
+  const transcript = [];
+  const accounting = { invocations: 0, cumulativeNodes: 0, cumulativePayloadBytes: 0, failures: 0, terminatedProcesses: 0 };
+
+  async function invokeIsolated({ method, input, behavior = 'normal', delayMs = 0, errorMessage = '', signal = null }) {
+    if (active) throw new Error('Concurrent invocation rejected');
+    if (accounting.invocations >= budget.maxInvocations) throw new Error('Resource budget exhausted: maxInvocations');
+    if (transcript.length >= budget.maxTranscriptEntries) throw new Error('Resource budget exhausted: maxTranscriptEntries');
+
+    active = true;
+    accounting.invocations += 1;
+    const start = Date.now();
+    const inputHash = sha256Hex(JSON.stringify({ method, input }));
+
+    try {
+      const result = await new Promise((resolve, reject) => {
+        const child = fork(WORKER_PATH, [], { stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
+        let settled = false;
+        const cleanup = () => {
+          clearTimeout(timer);
+          if (signal) signal.removeEventListener('abort', onAbort);
+          if (!child.killed) {
+            child.kill('SIGKILL');
+            accounting.terminatedProcesses += 1;
+          }
+        };
+        const onAbort = () => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(new Error('Invocation cancelled via AbortSignal'));
+        };
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(new Error(`Worker process terminated after ${budget.timeoutMs}ms timeout`));
+        }, budget.timeoutMs);
+
+        if (signal) {
+          if (signal.aborted) { onAbort(); return; }
+          signal.addEventListener('abort', onAbort, { once: true });
+        }
+
+        child.on('message', (msg) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          if (signal) signal.removeEventListener('abort', onAbort);
+          child.kill();
+          if (msg.ok) resolve(msg.result);
+          else reject(new Error(msg.error || 'Worker returned error'));
+        });
+        child.on('error', (err) => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(err);
+        });
+        child.send({ method, input, behavior, delayMs, errorMessage, providerId: modelIdentity.providerId, methodologyId });
+      });
+
+      const payloadBytes = Buffer.byteLength(JSON.stringify(result), 'utf8');
+      if (accounting.cumulativePayloadBytes + payloadBytes > budget.maxCumulativePayloadBytes) {
+        throw new Error('Resource budget exhausted: maxCumulativePayloadBytes');
+      }
+      const validated = validateProposedDelta(result);
+      if (accounting.cumulativeNodes + validated.nodes.length > budget.maxCumulativeNodes) {
+        throw new Error('Resource budget exhausted: maxCumulativeNodes');
+      }
+
+      accounting.cumulativePayloadBytes += payloadBytes;
+      accounting.cumulativeNodes += validated.nodes.length;
+      const outputHash = sha256Hex(JSON.stringify(validated));
+      transcript.push({ step: transcript.length + 1, method, outcome: 'SUCCESS', inputHash, outputHash, latencyMs: Date.now() - start });
+      return validated;
+    } catch (err) {
+      accounting.failures += 1;
+      transcript.push({ step: transcript.length + 1, method, outcome: 'ERROR', inputHash, error: err.message, latencyMs: Date.now() - start });
+      throw err;
+    } finally {
+      active = false;
+    }
+  }
+
+  function exportManifest() {
+    const manifest = { experimentId, sessionId, methodologyId, modelIdentity, executionMode, budget, accounting: { ...accounting }, transcript: [...transcript] };
+    return { ...manifest, manifestHash: sha256Hex(JSON.stringify(manifest)) };
+  }
+
+  return { invokeIsolated, exportManifest, getAccounting: () => ({ ...accounting }) };
+}
