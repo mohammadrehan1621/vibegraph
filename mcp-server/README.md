@@ -66,14 +66,20 @@ npm install
 npm run build
 ```
 
+Install `vibegraph-mcp` globally or run via `npx`:
+
+```bash
+npm install -g vibegraph-mcp
+```
+
 Add `vibegraph` to your AI coding client (`~/.gemini/antigravity/mcp_config.json`, `~/.cursor/mcp.json`, or `~/.claude/claude_desktop_config.json`):
 
 ```json
 {
   "mcpServers": {
     "vibegraph": {
-      "command": "node",
-      "args": ["C:/Users/rehan/.gemini/antigravity/scratch/vibegraph/mcp-server/dist/index.js"]
+      "command": "npx",
+      "args": ["-y", "vibegraph-mcp"]
     }
   }
 }
