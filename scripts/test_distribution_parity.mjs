@@ -5,6 +5,10 @@ import { StdioClientTransport } from '../mcp-server/node_modules/@modelcontextpr
 
 const root = resolve(import.meta.dirname, '..');
 const inventory = JSON.parse(readFileSync(resolve(root, 'mcp-server/tool-inventory.json'), 'utf8'));
+const mcpPkg = JSON.parse(readFileSync(resolve(root, 'mcp-server/package.json'), 'utf8'));
+if (mcpPkg.version !== inventory.packageVersion) {
+  throw new Error(`Version mismatch: mcp-server/package.json (${mcpPkg.version}) !== tool-inventory.json (${inventory.packageVersion})`);
+}
 const expectedTools = new Map(inventory.tools.map((t) => [t.name, t]));
 const allowedExceptions = new Set(inventory.exceptions || []);
 
@@ -32,6 +36,7 @@ async function verifyTarget(label, command, args, cwd) {
     const duplicates = [];
     const unexpected = [];
     const schemaMismatches = [];
+    const descriptionMismatches = [];
 
     for (const tool of tools) {
       if (seen.has(tool.name)) {
@@ -46,6 +51,10 @@ async function verifyTarget(label, command, args, cwd) {
           unexpected.push(tool.name);
         }
         continue;
+      }
+
+      if ((tool.description || '') !== (expected.description || '')) {
+        descriptionMismatches.push(tool.name);
       }
 
       const actualSchema = JSON.stringify(canonicalize(tool.inputSchema || {}));
@@ -75,16 +84,23 @@ async function verifyTarget(label, command, args, cwd) {
       throw new Error(`${label}: get_pipeline(hexagon) did not return Hexagon Pipeline (16 Nodes)`);
     }
 
-    const ok = duplicates.length === 0 && unexpected.length === 0 && missing.length === 0 && schemaMismatches.length === 0;
+    const ok =
+      duplicates.length === 0 &&
+      unexpected.length === 0 &&
+      missing.length === 0 &&
+      schemaMismatches.length === 0 &&
+      descriptionMismatches.length === 0;
     return {
       label,
       ok,
+      packageVersion: mcpPkg.version,
       toolCount: tools.length,
       expectedCount: inventory.toolCount,
       duplicates,
       unexpected,
       missing,
       schemaMismatches,
+      descriptionMismatches,
       representativeCheck: { presetsCount: presetsParsed.presets.length, hexagonVerified: true },
     };
   } finally {
@@ -98,12 +114,24 @@ const targets = [
 ];
 
 if (process.env.VIBEGRAPH_EXTRA_TARGET_CMD) {
+  const extraCwd = process.env.VIBEGRAPH_EXTRA_TARGET_CWD || root;
+  const installedPkgPath = resolve(extraCwd, 'node_modules/vibegraph-mcp/package.json');
+  try {
+    const installedPkg = JSON.parse(readFileSync(installedPkgPath, 'utf8'));
+    if (installedPkg.version !== inventory.packageVersion) {
+      throw new Error(`Installed tarball version (${installedPkg.version}) !== expected (${inventory.packageVersion})`);
+    }
+  } catch (err) {
+    if (process.env.VIBEGRAPH_REQUIRE_TARBALL_PARITY === '1') throw err;
+  }
   targets.push({
     label: process.env.VIBEGRAPH_EXTRA_TARGET_LABEL || 'extra-target',
     command: process.env.VIBEGRAPH_EXTRA_TARGET_CMD,
     args: JSON.parse(process.env.VIBEGRAPH_EXTRA_TARGET_ARGS || '[]'),
-    cwd: process.env.VIBEGRAPH_EXTRA_TARGET_CWD || root,
+    cwd: extraCwd,
   });
+} else if (process.env.VIBEGRAPH_REQUIRE_TARBALL_PARITY === '1') {
+  throw new Error('VIBEGRAPH_REQUIRE_TARBALL_PARITY=1 requires VIBEGRAPH_EXTRA_TARGET_CMD');
 }
 
 const results = [];
