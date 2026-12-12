@@ -61,11 +61,12 @@ await assert.rejects(() => adapter.proposeDecomposition({ rawIntent: 'Build a we
 // 8. Dependency-aware recovery (defer unresolved dep, continue independent work, restore & reintegrate)
 const depGraph = createGraph('Build an agency website', {
   nodes: [
-    { nodeId: 'req-objective', type: 'OBJECTIVE', value: 'Build an agency website', status: 'CONFIRMED', blocking: true, dependsOn: [], uncertainty: { level: 'LOW' } },
+    { nodeId: 'req-objective', type: 'OBJECTIVE', value: 'Build an agency website', status: 'INFERRED', blocking: true, dependsOn: [], uncertainty: { level: 'LOW' } },
     { nodeId: 'q-brand', type: 'QUESTION', value: null, status: 'OPEN', blocking: false, dependsOn: [], uncertainty: { level: 'LOW' } },
     { nodeId: 'q-site-type', type: 'QUESTION', value: null, status: 'OPEN', blocking: true, dependsOn: ['req-objective'], uncertainty: { level: 'MEDIUM' } },
   ],
 });
+confirmNode(depGraph, 'req-objective', 'Build an agency website');
 saveSessionCheckpoint(rt, cpPath, { graph: depGraph, pendingActions: ['defer:q-site-type'] });
 const rec = restoreSessionCheckpoint(cpPath);
 confirmNode(rec.graph, 'q-brand', 'Minimalist');
