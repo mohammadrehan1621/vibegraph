@@ -42,6 +42,36 @@ export function createEvaluationHooks() {
   };
 }
 
+export function normalizeUsageAccounting(usage) {
+  if (usage === undefined || usage === null) {
+    return {
+      promptTokens: 0,
+      completionTokens: 0,
+      reasoningTokens: 0,
+      totalTokens: 0,
+      reportedCost: null,
+      estimatedCost: null,
+      accountingSource: 'UNAVAILABLE',
+      accountingVerificationStatus: 'UNAVAILABLE',
+    };
+  }
+  if (typeof usage !== 'object' || Array.isArray(usage)) throw new Error('Malformed accounting record: usage must be an object');
+  const num = (v, name) => {
+    if (v === undefined || v === null) return 0;
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) throw new Error(`Malformed accounting record: invalid ${name}`);
+    return v;
+  };
+  const promptTokens = num(usage.promptTokens, 'promptTokens');
+  const completionTokens = num(usage.completionTokens, 'completionTokens');
+  const reasoningTokens = num(usage.reasoningTokens, 'reasoningTokens');
+  const totalTokens = usage.totalTokens !== undefined ? num(usage.totalTokens, 'totalTokens') : (promptTokens + completionTokens + (usage.reasoningTokensIncludedInCompletion === false ? reasoningTokens : 0));
+  const reportedCost = usage.reportedCost !== undefined && usage.reportedCost !== null ? num(usage.reportedCost, 'reportedCost') : null;
+  const estimatedCost = usage.estimatedCost !== undefined && usage.estimatedCost !== null ? num(usage.estimatedCost, 'estimatedCost') : null;
+  const accountingSource = usage.accountingSource || (reportedCost !== null || promptTokens > 0 || completionTokens > 0 ? 'PROVIDER_REPORTED' : 'UNAVAILABLE');
+  const accountingVerificationStatus = accountingSource === 'PROVIDER_REPORTED' ? 'UNVERIFIED_PROVIDER_REPORTED' : (accountingSource === 'ESTIMATED' ? 'ESTIMATED_LOCAL' : 'UNAVAILABLE');
+  return { promptTokens, completionTokens, reasoningTokens, totalTokens, reportedCost, estimatedCost, accountingSource, accountingVerificationStatus };
+}
+
 export function createExperimentalRuntime({
   experimentId,
   sessionId,
@@ -62,13 +92,15 @@ export function createExperimentalRuntime({
     maxCumulativeNodes: limits.maxCumulativeNodes ?? 50,
     maxCumulativePayloadBytes: limits.maxCumulativePayloadBytes ?? 131072,
     maxTranscriptEntries: limits.maxTranscriptEntries ?? 20,
+    maxCumulativeTokens: limits.maxCumulativeTokens ?? 1000000,
   };
 
   let active = false;
   const transcript = [];
-  const accounting = { invocations: 0, cumulativeNodes: 0, cumulativePayloadBytes: 0, failures: 0, terminatedProcesses: 0 };
+  const accounting = { invocations: 0, cumulativeNodes: 0, cumulativePayloadBytes: 0, promptTokens: 0, completionTokens: 0, reasoningTokens: 0, totalTokens: 0, reportedCost: 0, estimatedCost: 0, failures: 0, terminatedProcesses: 0 };
 
-  async function invokeIsolated({ method, input, behavior = 'normal', delayMs = 0, errorMessage = '', signal = null }) {
+  async function invokeIsolated({ method, input, caseId = null, usage = null, behavior = 'normal', delayMs = 0, errorMessage = '', signal = null }) {
+    if (caseId !== null && (typeof caseId !== 'string' || !caseId.trim())) throw new Error('Invalid blinded caseId');
     if (active) throw new Error('Concurrent invocation rejected');
     if (accounting.invocations >= budget.maxInvocations) throw new Error('Resource budget exhausted: maxInvocations');
     if (transcript.length >= budget.maxTranscriptEntries) throw new Error('Resource budget exhausted: maxTranscriptEntries');
@@ -135,14 +167,25 @@ export function createExperimentalRuntime({
         throw new Error('Resource budget exhausted: maxCumulativeNodes');
       }
 
+      const normUsage = normalizeUsageAccounting(usage);
+      if (accounting.totalTokens + normUsage.totalTokens > budget.maxCumulativeTokens) {
+        throw new Error('Resource budget exhausted: maxCumulativeTokens');
+      }
+
       accounting.cumulativePayloadBytes += payloadBytes;
       accounting.cumulativeNodes += validated.nodes.length;
+      accounting.promptTokens += normUsage.promptTokens;
+      accounting.completionTokens += normUsage.completionTokens;
+      accounting.reasoningTokens += normUsage.reasoningTokens;
+      accounting.totalTokens += normUsage.totalTokens;
+      if (normUsage.reportedCost !== null) accounting.reportedCost += normUsage.reportedCost;
+      if (normUsage.estimatedCost !== null) accounting.estimatedCost += normUsage.estimatedCost;
       const outputHash = sha256Hex(JSON.stringify(validated));
-      transcript.push({ step: transcript.length + 1, method, outcome: 'SUCCESS', inputHash, outputHash, latencyMs: Date.now() - start });
+      transcript.push({ step: transcript.length + 1, caseId, method, outcome: 'SUCCESS', inputHash, outputHash, usage: normUsage, latencyMs: Date.now() - start });
       return validated;
     } catch (err) {
       accounting.failures += 1;
-      transcript.push({ step: transcript.length + 1, method, outcome: 'ERROR', inputHash, error: err.message, latencyMs: Date.now() - start });
+      transcript.push({ step: transcript.length + 1, caseId, method, outcome: 'ERROR', inputHash, error: err.message, latencyMs: Date.now() - start });
       throw err;
     } finally {
       active = false;
