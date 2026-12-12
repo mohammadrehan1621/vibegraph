@@ -4,14 +4,21 @@ import { DiscoveryProvider, assessReadiness, detectCycle, sha256Hex } from './cy
 import { createExperimentalRuntime } from './m3-experimental-runtime.mjs';
 
 export const CHECKPOINT_VERSION = '1.0.0';
+const sessionGenerations = new Map();
 
 export function saveSessionCheckpoint(runtime, filePath, { graph = null, pendingActions = [] } = {}) {
   if (!runtime || typeof runtime.exportManifest !== 'function') {
     throw new Error('Valid experimental runtime required');
   }
   const manifest = runtime.exportManifest();
+  if (manifest.activeInvocation) {
+    throw new Error(`Cannot save checkpoint while invocation is active (inFlightActionId: ${manifest.inFlightActionId ?? 'unknown'})`);
+  }
+  const nextGen = (sessionGenerations.get(manifest.sessionId) || 0) + 1;
+  sessionGenerations.set(manifest.sessionId, nextGen);
   const payload = {
     checkpointVersion: CHECKPOINT_VERSION,
+    checkpointGeneration: nextGen,
     experimentId: manifest.experimentId,
     sessionId: manifest.sessionId,
     methodologyId: manifest.methodologyId,
@@ -34,7 +41,7 @@ export function saveSessionCheckpoint(runtime, filePath, { graph = null, pending
   return { filePath, checkpointHash, checkpointVersion: CHECKPOINT_VERSION };
 }
 
-export function restoreSessionCheckpoint(filePath, { expectedSessionId = null, expectedDigest = null } = {}) {
+export function restoreSessionCheckpoint(filePath, { expectedSessionId = null, expectedDigest = null, allowHistoricalRollback = false } = {}) {
   let parsed;
   try {
     parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
@@ -56,6 +63,12 @@ export function restoreSessionCheckpoint(filePath, { expectedSessionId = null, e
   if (expectedSessionId && payload.sessionId !== expectedSessionId) {
     throw new Error(`Session identity mismatch: expected ${expectedSessionId}, got ${payload.sessionId}`);
   }
+  const currentGen = sessionGenerations.get(payload.sessionId) || 0;
+  const cpGen = typeof payload.checkpointGeneration === 'number' ? payload.checkpointGeneration : 0;
+  if (!allowHistoricalRollback && cpGen < currentGen) {
+    throw new Error(`Stale checkpoint generation: ${cpGen} < ${currentGen}`);
+  }
+  if (cpGen > currentGen) sessionGenerations.set(payload.sessionId, cpGen);
   if (!payload.accounting || typeof payload.accounting !== 'object' || typeof payload.accounting.invocations !== 'number' || payload.accounting.invocations < 0) {
     throw new Error('Invalid checkpoint accounting state');
   }
@@ -117,6 +130,7 @@ export function diffManifests(manifestA, manifestB) {
     manifestA.methodologyId !== manifestB.methodologyId ||
     manifestA.executionMode !== manifestB.executionMode ||
     JSON.stringify(manifestA.modelIdentity || {}) !== JSON.stringify(manifestB.modelIdentity || {}) ||
+    JSON.stringify(manifestA.completedActions || []) !== JSON.stringify(manifestB.completedActions || []) ||
     (manifestA.graph?.rawIntent ?? null) !== (manifestB.graph?.rawIntent ?? null) ||
     (manifestA.graph?.domain ?? null) !== (manifestB.graph?.domain ?? null) ||
     JSON.stringify(manifestA.pendingActions || []) !== JSON.stringify(manifestB.pendingActions || []);
@@ -152,7 +166,6 @@ export class OfflineAdapterProvider extends DiscoveryProvider {
       }
       return this.replayFixtures[rawIntent];
     }
-    if (this.replayFixtures[rawIntent]) return this.replayFixtures[rawIntent];
     return {
       providerId: this.providerId,
       methodologyId: this.methodologyId,

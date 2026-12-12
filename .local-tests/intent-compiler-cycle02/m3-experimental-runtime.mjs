@@ -99,6 +99,7 @@ export function createExperimentalRuntime({
   };
 
   let active = false;
+  let inFlightActionId = null;
   const transcript = Array.isArray(initialTranscript) ? [...initialTranscript] : [];
   const completedActions = new Set(Array.isArray(initialCompletedActions) ? initialCompletedActions : []);
   const accounting = initialAccounting
@@ -115,6 +116,7 @@ export function createExperimentalRuntime({
     if (transcript.length >= budget.maxTranscriptEntries) throw new Error('Resource budget exhausted: maxTranscriptEntries');
 
     active = true;
+    inFlightActionId = actionId;
     accounting.invocations += 1;
     const start = Date.now();
     const inputHash = sha256Hex(JSON.stringify({ method, input }));
@@ -199,11 +201,12 @@ export function createExperimentalRuntime({
       throw err;
     } finally {
       active = false;
+      inFlightActionId = null;
     }
   }
 
   function exportManifest() {
-    const manifest = { experimentId, sessionId, methodologyId, modelIdentity, executionMode, budget, accounting: { ...accounting }, completedActions: [...completedActions], transcript: [...transcript] };
+    const manifest = { experimentId, sessionId, methodologyId, modelIdentity, executionMode, budget, accounting: { ...accounting }, completedActions: [...completedActions], inFlightActionId, activeInvocation: active, transcript: [...transcript] };
     return { ...manifest, manifestHash: sha256Hex(JSON.stringify(manifest)) };
   }
 
