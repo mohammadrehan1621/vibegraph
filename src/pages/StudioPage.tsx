@@ -1,10 +1,9 @@
 export function StudioPage() {
   return (
     <div
-      className="min-h-screen pt-24 pb-12 text-[#0F172A]"
+      className="min-h-screen bg-cover bg-center bg-no-repeat pt-24 pb-12 text-[#0F172A]"
       style={{
-        background:
-          'radial-gradient(circle at 20% 15%, rgba(255,255,255,0.95) 0%, transparent 45%), radial-gradient(circle at 80% 25%, rgba(255,255,255,0.85) 0%, transparent 50%), linear-gradient(180deg, #93C5FD 0%, #DBEAFE 42%, #F8FAFC 100%)',
+        backgroundImage: "url('/studio/sky-hero.webp')",
       }}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
