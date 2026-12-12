@@ -1,0 +1,16 @@
+{
+  "name": "vibegraph",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [
+    {
+      "pattern": "vibegraph.rehanquantlab.com",
+      "custom_domain": true
+    }
+  ],
+  "preview_urls": true,
+  "previews": {}
+}
