@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 
 export const NODE_STATUSES = ['OPEN', 'INFERRED', 'RECOMMENDED', 'CONFIRMED', 'REJECTED', 'STALE'];
 export const UNCERTAINTY_LEVELS = ['LOW', 'MEDIUM', 'HIGH'];
-export const DEFAULT_LIMITS = { maxQuestions: 10, maxProposedNodesPerTurn: 8, providerTimeoutMs: 5000 };
+export const DEFAULT_LIMITS = { maxQuestions: 10, maxProposedNodesPerTurn: 8, providerTimeoutMs: 5000, maxExcerptLength: 4096, maxPayloadBytes: 65536, maxTotalGraphNodes: 50 };
 
 export function isUnsupportedDomain(intent) {
   const lower = String(intent || '').toLowerCase();
@@ -81,27 +81,34 @@ export class MockDiscoveryProvider extends DiscoveryProvider {
   }
 }
 
-export function validateProvenance(prov) {
+export function validateProvenance(prov, { maxExcerptLength = DEFAULT_LIMITS.maxExcerptLength } = {}) {
   if (!prov || typeof prov !== 'object') throw new Error('Provenance must be an object');
   if (typeof prov.sourceId !== 'string' || !prov.sourceId.trim()) throw new Error('Provenance missing sourceId');
   if (!['URL', 'DOC', 'STANDARD'].includes(prov.sourceType)) throw new Error('Invalid provenance sourceType');
   if (typeof prov.uri !== 'string' || !prov.uri.trim()) throw new Error('Provenance missing uri');
   if (typeof prov.excerpt !== 'string' || !prov.excerpt.trim()) throw new Error('Provenance missing excerpt');
+  if (prov.excerpt.length > maxExcerptLength) throw new Error(`Provenance excerpt exceeds ${maxExcerptLength} chars`);
   if (typeof prov.excerptHash !== 'string' || prov.excerptHash.toUpperCase() !== sha256Hex(prov.excerpt)) {
     throw new Error('Fabricated or mismatched provenance excerptHash');
   }
   return true;
 }
 
-export function validateProposedDelta(delta, { maxProposedNodes = DEFAULT_LIMITS.maxProposedNodesPerTurn } = {}) {
+export function validateProposedDelta(delta, { maxProposedNodes = DEFAULT_LIMITS.maxProposedNodesPerTurn, maxPayloadBytes = DEFAULT_LIMITS.maxPayloadBytes } = {}) {
   if (!delta || typeof delta !== 'object' || !Array.isArray(delta.nodes)) {
     throw new Error('Malformed provider response: nodes array required');
+  }
+  if (Buffer.byteLength(JSON.stringify(delta), 'utf8') > maxPayloadBytes) {
+    throw new Error(`Provider payload exceeds maxPayloadBytes (${maxPayloadBytes})`);
   }
   if (delta.nodes.length > maxProposedNodes) {
     throw new Error(`Provider exceeded maxProposedNodesPerTurn (${maxProposedNodes})`);
   }
+  const seen = new Set();
   for (const n of delta.nodes) {
     if (!n || typeof n.nodeId !== 'string' || !n.nodeId.trim()) throw new Error('Proposed node missing nodeId');
+    if (seen.has(n.nodeId)) throw new Error(`Duplicate nodeId in proposal: ${n.nodeId}`);
+    seen.add(n.nodeId);
     if (n.status === 'CONFIRMED') throw new Error(`Unauthorized state transition: provider cannot set CONFIRMED on '${n.nodeId}'`);
     if (n.status && !NODE_STATUSES.includes(n.status)) throw new Error(`Invalid node status '${n.status}'`);
     if (n.uncertainty) {
@@ -220,10 +227,18 @@ export function recalibrateOnChange(graph, nodeId, newValue) {
 }
 
 export function assessReadiness(graph, { maxQuestions = DEFAULT_LIMITS.maxQuestions } = {}) {
-  if (!graph || !Array.isArray(graph.nodes) || graph.nodes.length === 0) {
-    return { engineeringReady: false, classification: 'BLOCKED_EMPTY_GRAPH', blockingOpen: [], stoppingReason: 'EMPTY_GRAPH' };
+  if (!graph || !Array.isArray(graph.nodes) || graph.nodes.length === 0 || graph.nodes.some((n) => !n || typeof n.nodeId !== 'string' || !n.nodeId.trim())) {
+    return { engineeringReady: false, classification: 'BLOCKED_EMPTY_OR_CORRUPT_GRAPH', blockingOpen: [], stoppingReason: 'EMPTY_OR_CORRUPT_GRAPH' };
   }
-  const ids = new Set(graph.nodes.map((n) => n.nodeId));
+  const ids = new Set();
+  for (const n of graph.nodes) {
+    if (ids.has(n.nodeId)) return { engineeringReady: false, classification: 'BLOCKED_DUPLICATE_NODE_ID', blockingOpen: [n.nodeId], stoppingReason: `DUPLICATE_NODE:${n.nodeId}` };
+    ids.add(n.nodeId);
+    if (Array.isArray(n.provenance)) {
+      if (n.provenance.some((p) => p?.stale === true)) return { engineeringReady: false, classification: 'BLOCKED_STALE_PROVENANCE', blockingOpen: [n.nodeId], stoppingReason: 'STALE_PROVENANCE' };
+      if (n.provenance.some((p) => p?.conflictsWith)) return { engineeringReady: false, classification: 'BLOCKED_CONFLICTING_EVIDENCE', blockingOpen: [n.nodeId], stoppingReason: 'CONFLICTING_EVIDENCE' };
+    }
+  }
   for (const n of graph.nodes) {
     for (const d of n.dependsOn || []) {
       if (!ids.has(d)) return { engineeringReady: false, classification: 'BLOCKED_MISSING_DEPENDENCY', blockingOpen: [n.nodeId], stoppingReason: `UNKNOWN_DEP:${d}` };
