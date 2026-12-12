@@ -24,4 +24,4 @@ jobs:
       - run: node --version && npm --version
       - run: npm ci
       - run: npm run build
-      - run: npm publish --provenance --access public
+      - run: npm stage publish --provenance --access public
