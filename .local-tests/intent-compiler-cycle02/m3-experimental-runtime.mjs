@@ -79,6 +79,9 @@ export function createExperimentalRuntime({
   modelIdentity = { name: 'mock-replay', version: '1.0.0', providerId: 'mock-worker' },
   executionMode = 'DETERMINISTIC_REPLAY',
   limits = {},
+  initialAccounting = null,
+  initialTranscript = null,
+  initialCompletedActions = null,
 } = {}) {
   if (!experimentId || !sessionId || !methodologyId) {
     throw new Error('experimentId, sessionId, and methodologyId are required');
@@ -96,11 +99,17 @@ export function createExperimentalRuntime({
   };
 
   let active = false;
-  const transcript = [];
-  const accounting = { invocations: 0, cumulativeNodes: 0, cumulativePayloadBytes: 0, promptTokens: 0, completionTokens: 0, reasoningTokens: 0, totalTokens: 0, reportedCost: 0, estimatedCost: 0, failures: 0, terminatedProcesses: 0 };
+  const transcript = Array.isArray(initialTranscript) ? [...initialTranscript] : [];
+  const completedActions = new Set(Array.isArray(initialCompletedActions) ? initialCompletedActions : []);
+  const accounting = initialAccounting
+    ? { ...initialAccounting }
+    : { invocations: 0, cumulativeNodes: 0, cumulativePayloadBytes: 0, promptTokens: 0, completionTokens: 0, reasoningTokens: 0, totalTokens: 0, reportedCost: 0, estimatedCost: 0, failures: 0, terminatedProcesses: 0 };
 
-  async function invokeIsolated({ method, input, caseId = null, usage = null, behavior = 'normal', delayMs = 0, errorMessage = '', signal = null }) {
+  async function invokeIsolated({ method, input, caseId = null, actionId = null, allowReplay = false, usage = null, behavior = 'normal', delayMs = 0, errorMessage = '', signal = null }) {
     if (caseId !== null && (typeof caseId !== 'string' || !caseId.trim())) throw new Error('Invalid blinded caseId');
+    if (actionId && !allowReplay && completedActions.has(actionId)) {
+      throw new Error(`Duplicate completed actionId: ${actionId}`);
+    }
     if (active) throw new Error('Concurrent invocation rejected');
     if (accounting.invocations >= budget.maxInvocations) throw new Error('Resource budget exhausted: maxInvocations');
     if (transcript.length >= budget.maxTranscriptEntries) throw new Error('Resource budget exhausted: maxTranscriptEntries');
@@ -180,8 +189,9 @@ export function createExperimentalRuntime({
       accounting.totalTokens += normUsage.totalTokens;
       if (normUsage.reportedCost !== null) accounting.reportedCost += normUsage.reportedCost;
       if (normUsage.estimatedCost !== null) accounting.estimatedCost += normUsage.estimatedCost;
+      if (actionId) completedActions.add(actionId);
       const outputHash = sha256Hex(JSON.stringify(validated));
-      transcript.push({ step: transcript.length + 1, caseId, method, outcome: 'SUCCESS', inputHash, outputHash, usage: normUsage, latencyMs: Date.now() - start });
+      transcript.push({ step: transcript.length + 1, caseId, actionId, method, outcome: 'SUCCESS', inputHash, outputHash, usage: normUsage, latencyMs: Date.now() - start });
       return validated;
     } catch (err) {
       accounting.failures += 1;
@@ -193,7 +203,7 @@ export function createExperimentalRuntime({
   }
 
   function exportManifest() {
-    const manifest = { experimentId, sessionId, methodologyId, modelIdentity, executionMode, budget, accounting: { ...accounting }, transcript: [...transcript] };
+    const manifest = { experimentId, sessionId, methodologyId, modelIdentity, executionMode, budget, accounting: { ...accounting }, completedActions: [...completedActions], transcript: [...transcript] };
     return { ...manifest, manifestHash: sha256Hex(JSON.stringify(manifest)) };
   }
 

@@ -19,6 +19,7 @@ export function saveSessionCheckpoint(runtime, filePath, { graph = null, pending
     executionMode: manifest.executionMode,
     budget: manifest.budget,
     accounting: manifest.accounting,
+    completedActions: manifest.completedActions || [],
     transcript: manifest.transcript,
     graph,
     pendingActions: Array.isArray(pendingActions) ? pendingActions : [],
@@ -55,9 +56,26 @@ export function restoreSessionCheckpoint(filePath, { expectedSessionId = null, e
   if (expectedSessionId && payload.sessionId !== expectedSessionId) {
     throw new Error(`Session identity mismatch: expected ${expectedSessionId}, got ${payload.sessionId}`);
   }
+  if (!payload.accounting || typeof payload.accounting !== 'object' || typeof payload.accounting.invocations !== 'number' || payload.accounting.invocations < 0) {
+    throw new Error('Invalid checkpoint accounting state');
+  }
+  if (!Array.isArray(payload.transcript)) {
+    throw new Error('Invalid checkpoint transcript');
+  }
   if (payload.graph) {
     if (!Array.isArray(payload.graph.nodes) || detectCycle(payload.graph.nodes)) {
       throw new Error('Corrupted or cyclic graph in checkpoint');
+    }
+    const ids = new Set();
+    for (const n of payload.graph.nodes) {
+      if (!n || typeof n.nodeId !== 'string' || !n.nodeId.trim()) throw new Error('Invalid node in checkpoint graph');
+      if (ids.has(n.nodeId)) throw new Error(`Duplicate nodeId in checkpoint graph: ${n.nodeId}`);
+      ids.add(n.nodeId);
+    }
+    for (const n of payload.graph.nodes) {
+      for (const d of n.dependsOn || []) {
+        if (!ids.has(d)) throw new Error(`Missing dependency '${d}' in checkpoint graph`);
+      }
     }
   }
   const runtime = createExperimentalRuntime({
@@ -67,6 +85,9 @@ export function restoreSessionCheckpoint(filePath, { expectedSessionId = null, e
     modelIdentity: payload.modelIdentity,
     executionMode: payload.executionMode,
     limits: payload.budget,
+    initialAccounting: payload.accounting,
+    initialTranscript: payload.transcript,
+    initialCompletedActions: payload.completedActions || [],
   });
   return {
     runtime,
@@ -89,6 +110,16 @@ export function diffManifests(manifestA, manifestB) {
   const readinessChanged = JSON.stringify(readinessA?.classification) !== JSON.stringify(readinessB?.classification);
   const transcriptChanged = JSON.stringify(manifestA.transcript || []) !== JSON.stringify(manifestB.transcript || []);
   const accountingChanged = JSON.stringify(manifestA.accounting || {}) !== JSON.stringify(manifestB.accounting || {});
+  const budgetChanged = JSON.stringify(manifestA.budget || {}) !== JSON.stringify(manifestB.budget || {});
+  const metadataChanged =
+    manifestA.experimentId !== manifestB.experimentId ||
+    manifestA.sessionId !== manifestB.sessionId ||
+    manifestA.methodologyId !== manifestB.methodologyId ||
+    manifestA.executionMode !== manifestB.executionMode ||
+    JSON.stringify(manifestA.modelIdentity || {}) !== JSON.stringify(manifestB.modelIdentity || {}) ||
+    (manifestA.graph?.rawIntent ?? null) !== (manifestB.graph?.rawIntent ?? null) ||
+    (manifestA.graph?.domain ?? null) !== (manifestB.graph?.domain ?? null) ||
+    JSON.stringify(manifestA.pendingActions || []) !== JSON.stringify(manifestB.pendingActions || []);
   return {
     addedNodes,
     removedNodes,
@@ -96,7 +127,9 @@ export function diffManifests(manifestA, manifestB) {
     readinessChanged,
     transcriptChanged,
     accountingChanged,
-    identical: !addedNodes.length && !removedNodes.length && !modifiedNodes.length && !readinessChanged && !transcriptChanged && !accountingChanged,
+    budgetChanged,
+    metadataChanged,
+    identical: !addedNodes.length && !removedNodes.length && !modifiedNodes.length && !readinessChanged && !transcriptChanged && !accountingChanged && !budgetChanged && !metadataChanged,
   };
 }
 
@@ -112,6 +145,12 @@ export class OfflineAdapterProvider extends DiscoveryProvider {
   async proposeDecomposition({ rawIntent, requiredCapability = 'synthetic' }) {
     if (!this.supportsCapability(requiredCapability)) {
       throw new Error(`Unsupported provider capability: ${requiredCapability}`);
+    }
+    if (requiredCapability === 'replay') {
+      if (!Object.prototype.hasOwnProperty.call(this.replayFixtures, rawIntent)) {
+        throw new Error(`Missing replay fixture for intent: ${rawIntent}`);
+      }
+      return this.replayFixtures[rawIntent];
     }
     if (this.replayFixtures[rawIntent]) return this.replayFixtures[rawIntent];
     return {
