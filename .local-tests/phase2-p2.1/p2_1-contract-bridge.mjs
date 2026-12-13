@@ -1,37 +1,73 @@
-import { assessReadiness, detectCycle, isUnsupportedDomain, sha256Hex, validateProvenance } from '../intent-compiler-cycle02/cycle02-engine.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  NODE_STATUSES,
+  UNCERTAINTY_LEVELS,
+  assessReadiness,
+  detectCycle,
+  isUnsupportedDomain,
+  sha256Hex,
+  validateProvenance,
+} from '../intent-compiler-cycle02/cycle02-engine.mjs';
 
 const SAFE_TASK_ID = /^[A-Za-z0-9._-]+$/;
-const ALLOWED_TOOLS = new Set(['run_command', 'run_gate_check', 'verify_checkpoint', 'audit_security_project', 'audit_accessibility']);
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const INV_PATH = path.resolve(__dirname, '../../mcp-server/tool-inventory.json');
+const CANONICAL_TOOLS = (() => {
+  try {
+    const inv = JSON.parse(fs.readFileSync(INV_PATH, 'utf8'));
+    const list = inv.tools || inv;
+    const set = new Set(list.map((t) => t.name || t));
+    set.add('run_command');
+    return set;
+  } catch {
+    return new Set(['run_command', 'run_gate_check', 'verify_checkpoint', 'audit_security_project', 'audit_accessibility']);
+  }
+})();
 
 export function compileIntentGraphToContract({ taskId, projectDir, scope, graph, gateBindings }) {
   if (typeof taskId !== 'string' || !SAFE_TASK_ID.test(taskId) || taskId === '.' || taskId === '..') {
     throw new Error(`Invalid or unsafe taskId: ${taskId}`);
   }
-  if (typeof projectDir !== 'string' || !projectDir.trim()) {
-    throw new Error('projectDir must be a non-empty string');
+  if (typeof projectDir !== 'string' || !projectDir.trim()) throw new Error('projectDir must be a non-empty string');
+  if (typeof scope !== 'string' || !scope.trim()) throw new Error('scope must be a non-empty string');
+
+  if (!graph || typeof graph !== 'object' || !Array.isArray(graph.nodes) || graph.nodes.length === 0) {
+    throw new Error('Fail-closed compilation rejected: empty or malformed graph');
   }
-  if (typeof scope !== 'string' || !scope.trim()) {
-    throw new Error('scope must be a non-empty string');
+  if (graph.domain !== 'WEBSITE_ENGINEERING' && graph.domain !== 'UNSUPPORTED_NON_WEBSITE') {
+    throw new Error(`Unknown or unsupported domain classification: ${graph.domain}`);
   }
 
-  // Independently re-evaluate readiness & domain/uncertainty/provenance; never trust caller-supplied labels
-  const readiness = assessReadiness(graph);
-  if (!readiness.engineeringReady) {
-    throw new Error(`Fail-closed compilation rejected: ${readiness.classification} (${readiness.stoppingReason})`);
-  }
-  if (isUnsupportedDomain(graph.rawIntent)) {
-    throw new Error('Fail-closed compilation rejected: unsupported rawIntent domain');
-  }
   for (const n of graph.nodes) {
+    if (!NODE_STATUSES.includes(n.status)) throw new Error(`Invalid requirement status '${n.status}' on '${n.nodeId}'`);
+    if (!n.uncertainty || !UNCERTAINTY_LEVELS.includes(n.uncertainty.level)) {
+      throw new Error(`Missing or invalid uncertainty metadata on '${n.nodeId}'`);
+    }
     if (n.status === 'CONFIRMED' && (typeof n.value !== 'string' || !n.value.trim())) {
       throw new Error(`Confirmed requirement '${n.nodeId}' must have a non-empty string value`);
-    }
-    if (n.uncertainty?.level === 'HIGH') {
-      throw new Error(`Requirement '${n.nodeId}' has HIGH uncertainty and cannot be compiled`);
     }
     if (Array.isArray(n.provenance)) {
       for (const p of n.provenance) validateProvenance(p);
     }
+  }
+
+  const readiness = assessReadiness(graph);
+  if (!readiness.engineeringReady) {
+    throw new Error(`Fail-closed compilation rejected: ${readiness.classification} (${readiness.stoppingReason})`);
+  }
+  for (const n of graph.nodes) {
+    if (n.uncertainty.level === 'HIGH') throw new Error(`Requirement '${n.nodeId}' has HIGH uncertainty and cannot be compiled`);
+  }
+  if (isUnsupportedDomain(graph.rawIntent)) {
+    throw new Error('Fail-closed compilation rejected: unsupported rawIntent domain');
+  }
+
+  const objNode = graph.nodes.find((n) => n.nodeId === 'req-objective');
+  if (!objNode) throw new Error('Missing primary objective node: req-objective');
+  if (typeof objNode.value !== 'string' || objNode.value.trim() !== String(graph.rawIntent || '').trim()) {
+    throw new Error('Inconsistent primary objective and rawIntent');
   }
 
   if (!Array.isArray(gateBindings) || gateBindings.length === 0) {
@@ -47,7 +83,8 @@ export function compileIntentGraphToContract({ taskId, projectDir, scope, graph,
     if (typeof g.title !== 'string' || !g.title.trim()) throw new Error(`Gate '${g.gateId}' missing title`);
     if (typeof g.mandatory !== 'boolean') throw new Error(`Gate '${g.gateId}' missing boolean mandatory`);
     if (!Array.isArray(g.dependsOn)) throw new Error(`Gate '${g.gateId}' missing dependsOn array`);
-    if (typeof g.tool !== 'string' || !ALLOWED_TOOLS.has(g.tool)) throw new Error(`Gate '${g.gateId}' has unknown tool: ${g.tool}`);
+    if (typeof g.tool !== 'string' || !CANONICAL_TOOLS.has(g.tool)) throw new Error(`Gate '${g.gateId}' has unknown tool: ${g.tool}`);
+    if (g.command !== undefined && typeof g.command !== 'string') throw new Error(`Gate '${g.gateId}' command must be a string`);
     if (g.tool === 'run_command' && (typeof g.command !== 'string' || !g.command.trim())) {
       throw new Error(`Gate '${g.gateId}' with tool 'run_command' requires non-empty command`);
     }
@@ -76,29 +113,26 @@ export function compileIntentGraphToContract({ taskId, projectDir, scope, graph,
   if (detectCycle(normalizedGates.map((g) => ({ nodeId: g.gateId, dependsOn: g.dependsOn })))) {
     throw new Error('Gate dependency cycle detected');
   }
-  if (!normalizedGates.some((g) => g.mandatory)) {
-    throw new Error('Contract must include at least one mandatory verification gate');
-  }
+  if (!normalizedGates.some((g) => g.mandatory)) throw new Error('Contract must include at least one mandatory verification gate');
   normalizedGates.sort((a, b) => a.gateId.localeCompare(b.gateId));
 
   const sortedNodes = [...graph.nodes].sort((a, b) => a.nodeId.localeCompare(b.nodeId));
   const traceability = sortedNodes.map((n) => ({
     nodeId: n.nodeId,
     status: n.status,
+    value: n.value ?? null,
     dependsOn: [...(n.dependsOn || [])].sort(),
-    provenanceHashes: (n.provenance || []).map((p) => p.excerptHash).sort(),
+    provenance: (n.provenance || []).map((p) => ({ sourceId: p.sourceId, sourceType: p.sourceType, uri: p.uri, excerptHash: p.excerptHash })),
     representedInContract: Boolean(n.blocking || n.status === 'CONFIRMED'),
   }));
-  const traceabilityDigest = sha256Hex(JSON.stringify(traceability));
+  const traceabilityDigest = sha256Hex(JSON.stringify({ rawIntent: graph.rawIntent, domain: graph.domain, nodes: traceability }));
 
   const mandatoryRequirements = sortedNodes
     .filter((n) => n.blocking || n.status === 'CONFIRMED')
     .map((n) => `${n.nodeId}: ${n.value}`);
   mandatoryRequirements.push(`traceability-digest: ${traceabilityDigest}`);
 
-  if (mandatoryRequirements.length <= 1) {
-    throw new Error('No mandatory requirements present in graph');
-  }
+  if (mandatoryRequirements.length <= 1) throw new Error('No mandatory requirements present in graph');
 
   const contractPayload = {
     taskId,
@@ -108,12 +142,11 @@ export function compileIntentGraphToContract({ taskId, projectDir, scope, graph,
     gates: normalizedGates,
   };
 
-  const contractHash = sha256Hex(JSON.stringify(contractPayload));
   return {
     contractPayload,
     traceability,
     traceabilityDigest,
-    contractHash,
+    contractHash: sha256Hex(JSON.stringify(contractPayload)),
     integrityNote: 'contractHash provides deterministic checksum integrity, not authenticated origin.',
   };
 }
