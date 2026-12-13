@@ -14,17 +14,20 @@ import {
 const SAFE_TASK_ID = /^[A-Za-z0-9._-]+$/;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const INV_PATH = path.resolve(__dirname, '../../mcp-server/tool-inventory.json');
+let CANONICAL_TOOLS_LOADED_FROM_INVENTORY = false;
 const CANONICAL_TOOLS = (() => {
   try {
     const inv = JSON.parse(fs.readFileSync(INV_PATH, 'utf8'));
     const list = inv.tools || inv;
     const set = new Set(list.map((t) => t.name || t));
     set.add('run_command');
+    CANONICAL_TOOLS_LOADED_FROM_INVENTORY = true;
     return set;
   } catch {
     return new Set(['run_command', 'run_gate_check', 'verify_checkpoint', 'audit_security_project', 'audit_accessibility']);
   }
 })();
+export { CANONICAL_TOOLS_LOADED_FROM_INVENTORY };
 
 export function compileIntentGraphToContract({ taskId, projectDir, scope, graph, gateBindings }) {
   if (typeof taskId !== 'string' || !SAFE_TASK_ID.test(taskId) || taskId === '.' || taskId === '..') {
@@ -42,6 +45,10 @@ export function compileIntentGraphToContract({ taskId, projectDir, scope, graph,
 
   for (const n of graph.nodes) {
     if (!NODE_STATUSES.includes(n.status)) throw new Error(`Invalid requirement status '${n.status}' on '${n.nodeId}'`);
+    if (typeof n.blocking !== 'boolean') throw new Error(`Missing or invalid blocking metadata on '${n.nodeId}'`);
+    if (n.dependsOn !== undefined && (!Array.isArray(n.dependsOn) || n.dependsOn.some((d) => typeof d !== 'string' || !d.trim()))) {
+      throw new Error(`Invalid dependsOn entry on '${n.nodeId}': must be non-empty strings`);
+    }
     if (!n.uncertainty || !UNCERTAINTY_LEVELS.includes(n.uncertainty.level)) {
       throw new Error(`Missing or invalid uncertainty metadata on '${n.nodeId}'`);
     }
@@ -66,6 +73,9 @@ export function compileIntentGraphToContract({ taskId, projectDir, scope, graph,
 
   const objNode = graph.nodes.find((n) => n.nodeId === 'req-objective');
   if (!objNode) throw new Error('Missing primary objective node: req-objective');
+  if (!objNode.blocking || objNode.status !== 'CONFIRMED') {
+    throw new Error('Primary objective req-objective must be blocking and CONFIRMED');
+  }
   if (typeof objNode.value !== 'string' || objNode.value.trim() !== String(graph.rawIntent || '').trim()) {
     throw new Error('Inconsistent primary objective and rawIntent');
   }
@@ -120,9 +130,13 @@ export function compileIntentGraphToContract({ taskId, projectDir, scope, graph,
   const traceability = sortedNodes.map((n) => ({
     nodeId: n.nodeId,
     status: n.status,
+    blocking: n.blocking,
+    uncertainty: n.uncertainty,
     value: n.value ?? null,
     dependsOn: [...(n.dependsOn || [])].sort(),
-    provenance: (n.provenance || []).map((p) => ({ sourceId: p.sourceId, sourceType: p.sourceType, uri: p.uri, excerptHash: p.excerptHash })),
+    provenance: (n.provenance || [])
+      .map((p) => ({ sourceId: p.sourceId, sourceType: p.sourceType, uri: p.uri, excerptHash: p.excerptHash }))
+      .sort((a, b) => `${a.sourceId}|${a.uri}|${a.excerptHash}`.localeCompare(`${b.sourceId}|${b.uri}|${b.excerptHash}`)),
     representedInContract: Boolean(n.blocking || n.status === 'CONFIRMED'),
   }));
   const traceabilityDigest = sha256Hex(JSON.stringify({ rawIntent: graph.rawIntent, domain: graph.domain, nodes: traceability }));
