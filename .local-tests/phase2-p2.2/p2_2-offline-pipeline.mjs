@@ -50,6 +50,9 @@ export function ingestCompiledContract(compiled) {
     throw new Error('Missing required traceability or traceabilityDigest');
   }
   for (const t of compiled.traceability) {
+    if (t.provenance !== undefined && !Array.isArray(t.provenance)) {
+      throw new Error(`Invalid or empty provenance metadata on node '${t.nodeId}'`);
+    }
     for (const p of t.provenance || []) {
       if (!p || typeof p !== 'object' || !p.sourceId?.trim() || !p.uri?.trim() || !p.excerptHash?.trim()) {
         throw new Error(`Invalid or empty provenance metadata on node '${t.nodeId}'`);

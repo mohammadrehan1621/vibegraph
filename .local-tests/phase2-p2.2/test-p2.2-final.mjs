@@ -46,4 +46,15 @@ badProv.contractPayload.mandatoryRequirements = badProv.contractPayload.mandator
 badProv.contractHash = sha256Hex(JSON.stringify(badProv.contractPayload));
 assert.throws(() => ingestCompiledContract(badProv), /Invalid or empty provenance/);
 
-console.log(JSON.stringify({ ok: true, p22FinalChecksPassed: 3 }));
+// 4. Non-array provenance ("" and false) rejected
+for (const nonArr of ['', false]) {
+  const np = structuredClone(compiled);
+  np.traceability[0].provenance = nonArr;
+  const td2 = sha256Hex(JSON.stringify({ rawIntent: graph.rawIntent, domain: graph.domain, nodes: np.traceability }));
+  np.traceabilityDigest = td2;
+  np.contractPayload.mandatoryRequirements = np.contractPayload.mandatoryRequirements.map((r) => r.startsWith('traceability-digest:') ? `traceability-digest: ${td2}` : r);
+  np.contractHash = sha256Hex(JSON.stringify(np.contractPayload));
+  assert.throws(() => ingestCompiledContract(np), /Invalid or empty provenance/);
+}
+
+console.log(JSON.stringify({ ok: true, p22FinalChecksPassed: 5 }));
