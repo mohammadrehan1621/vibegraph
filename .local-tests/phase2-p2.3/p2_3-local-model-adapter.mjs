@@ -27,7 +27,12 @@ export class LocalHttpModelAdapter extends DiscoveryProvider {
     }
     this.accounting.invocations += 1;
     const start = Date.now();
-    const requestBody = JSON.stringify({ model: this.modelName, prompt: rawIntent, stream: false });
+    const requestBody = JSON.stringify({
+      model: this.modelName,
+      prompt: `Decompose this intent into JSON {"nodes":[{"nodeId":"req-objective","type":"OBJECTIVE","value":"...","status":"INFERRED","blocking":true,"dependsOn":[],"uncertainty":{"level":"LOW","reason":"..."}}]}. Intent: ${rawIntent}`,
+      format: 'json',
+      stream: false,
+    });
     const requestHash = sha256Hex(requestBody);
 
     const ac = new AbortController();
@@ -49,6 +54,7 @@ export class LocalHttpModelAdapter extends DiscoveryProvider {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: requestBody,
+          redirect: 'error',
           signal: ac.signal,
         });
       } catch (err) {
@@ -80,7 +86,21 @@ export class LocalHttpModelAdapter extends DiscoveryProvider {
         throw new Error('MALFORMED_JSON: invalid JSON from local model');
       }
 
-      const delta = parsed.delta || parsed;
+      let delta = parsed.delta || parsed;
+      let usage = { promptTokens: 0, completionTokens: 0, accountingSource: 'UNAVAILABLE' };
+      if (typeof parsed.response === 'string') {
+        if (parsed.done === false) throw new Error('INCOMPLETE_OLLAMA_RESPONSE: done is false');
+        try {
+          delta = JSON.parse(parsed.response);
+        } catch {
+          throw new Error('MALFORMED_OLLAMA_RESPONSE_JSON: invalid JSON inside response field');
+        }
+        usage = {
+          promptTokens: typeof parsed.prompt_eval_count === 'number' ? parsed.prompt_eval_count : 0,
+          completionTokens: typeof parsed.eval_count === 'number' ? parsed.eval_count : 0,
+          accountingSource: (parsed.prompt_eval_count !== undefined || parsed.eval_count !== undefined) ? 'PROVIDER_REPORTED' : 'UNAVAILABLE',
+        };
+      }
       const validated = validateProposedDelta(delta);
       const responseHash = sha256Hex(rawText);
       const latencyMs = Date.now() - start;
@@ -91,7 +111,8 @@ export class LocalHttpModelAdapter extends DiscoveryProvider {
         ...validated,
         providerId: this.providerId,
         methodologyId: this.methodologyId,
-        modelName: this.modelName,
+        modelName: parsed.model || this.modelName,
+        usage,
         provenance: { requestHash, responseHash, latencyMs, bytesReceived: totalBytes },
       };
     } catch (err) {
