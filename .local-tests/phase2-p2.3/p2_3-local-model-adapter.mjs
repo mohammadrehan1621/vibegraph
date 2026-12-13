@@ -89,7 +89,8 @@ export class LocalHttpModelAdapter extends DiscoveryProvider {
       let delta = parsed.delta || parsed;
       let usage = { promptTokens: 0, completionTokens: 0, accountingSource: 'UNAVAILABLE' };
       if (typeof parsed.response === 'string') {
-        if (parsed.done === false) throw new Error('INCOMPLETE_OLLAMA_RESPONSE: done is false');
+        if (parsed.done !== true) throw new Error('INCOMPLETE_OLLAMA_RESPONSE: done must be true');
+        if (typeof parsed.model !== 'string' || !parsed.model.trim()) throw new Error('MISSING_OLLAMA_MODEL: model identity required');
         try {
           delta = JSON.parse(parsed.response);
         } catch {
