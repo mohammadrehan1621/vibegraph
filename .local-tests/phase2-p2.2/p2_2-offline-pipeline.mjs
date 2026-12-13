@@ -46,14 +46,21 @@ export function ingestCompiledContract(compiled) {
   if (detectCycle(gates.map((g) => ({ nodeId: g.gateId, dependsOn: g.dependsOn })))) {
     throw new Error('Gate dependency cycle detected');
   }
-  if (Array.isArray(compiled.traceability)) {
-    for (const t of compiled.traceability) {
-      for (const p of t.provenance || []) {
-        if (!p.sourceId?.trim() || !p.uri?.trim() || !p.excerptHash?.trim()) {
-          throw new Error(`Empty-string provenance metadata on node '${t.nodeId}'`);
-        }
+  if (!Array.isArray(compiled.traceability) || compiled.traceability.length === 0 || typeof compiled.traceabilityDigest !== 'string') {
+    throw new Error('Missing required traceability or traceabilityDigest');
+  }
+  for (const t of compiled.traceability) {
+    for (const p of t.provenance || []) {
+      if (!p || typeof p !== 'object' || !p.sourceId?.trim() || !p.uri?.trim() || !p.excerptHash?.trim()) {
+        throw new Error(`Invalid or empty provenance metadata on node '${t.nodeId}'`);
       }
     }
+  }
+  const objReq = compiled.contractPayload.mandatoryRequirements.find((r) => r.startsWith('req-objective: '));
+  const rawIntent = objReq ? objReq.slice('req-objective: '.length) : '';
+  const actualTraceDigest = sha256Hex(JSON.stringify({ rawIntent, domain: 'WEBSITE_ENGINEERING', nodes: compiled.traceability }));
+  if (actualTraceDigest !== compiled.traceabilityDigest || !compiled.contractPayload.mandatoryRequirements.includes(`traceability-digest: ${compiled.traceabilityDigest}`)) {
+    throw new Error('Traceability digest verification failed');
   }
   return { contractHash: actualHash, contractPayload: structuredClone(compiled.contractPayload) };
 }
@@ -95,11 +102,11 @@ export function createOfflinePipelineDryRun(compiled) {
     if (typeof receiptId !== 'string' || !receiptId.trim()) throw new Error('receiptId is required');
     if (seenReceipts.has(receiptId)) throw new Error(`Duplicate or replayed synthetic receipt: ${receiptId}`);
     if (!['PASS', 'FAIL', 'STALE'].includes(status)) throw new Error(`Invalid receipt status: ${status}`);
-    if (recSimId !== undefined && recSimId !== simulationId) throw new Error('Receipt simulationId mismatch');
-    if (recHash !== undefined && recHash !== contractHash) throw new Error('Receipt contractHash mismatch');
+    if (recSimId !== simulationId) throw new Error('Receipt simulationId mismatch or missing');
+    if (recHash !== contractHash) throw new Error('Receipt contractHash mismatch or missing');
 
     const gate = gateStates.get(gateId);
-    if (tool !== undefined && tool !== gate.tool) throw new Error(`Receipt tool mismatch: expected ${gate.tool}, got ${tool}`);
+    if (tool !== gate.tool) throw new Error(`Receipt tool mismatch or missing: expected ${gate.tool}, got ${tool}`);
     if (command !== undefined && command !== (gate.command ?? null)) throw new Error('Receipt command binding mismatch');
 
     const depsMet = (gate.dependsOn || []).every((d) => gateStates.get(d)?.status === 'PASS');
@@ -108,7 +115,7 @@ export function createOfflinePipelineDryRun(compiled) {
     seenReceipts.add(receiptId);
     gate.status = status;
     gate.generation += 1;
-    if (status === 'FAIL' || status === 'STALE') invalidateDependents(gateId);
+    invalidateDependents(gateId);
     history.push({ event: 'SYNTHETIC_RECEIPT', simulationId, gateId, receiptId, status, generation: gate.generation, synthetic: true });
     return { simulationId, gateId, status, generation: gate.generation, synthetic: true };
   }

@@ -12,7 +12,7 @@ const graph = {
   ],
 };
 
-// 1. Transitive invalidation & no auto-restore after upstream recovery (including optional prerequisite)
+// 1. Transitive invalidation & no auto-restore after upstream recovery
 const compiled = compileIntentGraphToContract({
   taskId: 't-int',
   projectDir: '.',
@@ -25,23 +25,21 @@ const compiled = compileIntentGraphToContract({
   ],
 });
 const sim = createOfflinePipelineDryRun(compiled);
-sim.recordSyntheticReceipt({ gateId: 'g1-opt', receiptId: 'r1', status: 'PASS' });
-sim.recordSyntheticReceipt({ gateId: 'g2-mid', receiptId: 'r2', status: 'PASS' });
-sim.recordSyntheticReceipt({ gateId: 'g3-leaf', receiptId: 'r3', status: 'PASS' });
+const b = { simulationId: sim.simulationId, contractHash: compiled.contractHash };
+sim.recordSyntheticReceipt({ ...b, gateId: 'g1-opt', receiptId: 'r1', status: 'PASS', tool: 'run_command' });
+sim.recordSyntheticReceipt({ ...b, gateId: 'g2-mid', receiptId: 'r2', status: 'PASS', tool: 'run_command' });
+sim.recordSyntheticReceipt({ ...b, gateId: 'g3-leaf', receiptId: 'r3', status: 'PASS', tool: 'run_gate_check' });
 assert.equal(sim.assessDryRunCompletion().classification, 'DRY_RUN_COMPLETE_SIMULATED');
 
-// Upstream optional gate becomes STALE -> transitively invalidates g2-mid and g3-leaf
-sim.recordSyntheticReceipt({ gateId: 'g1-opt', receiptId: 'r4', status: 'STALE' });
+sim.recordSyntheticReceipt({ ...b, gateId: 'g1-opt', receiptId: 'r4', status: 'STALE', tool: 'run_command' });
 assert.equal(sim.assessDryRunCompletion().classification, 'DRY_RUN_INCOMPLETE_OR_FAILED');
-
-// Upstream recovers to PASS -> g2-mid and g3-leaf must NOT auto-restore
-sim.recordSyntheticReceipt({ gateId: 'g1-opt', receiptId: 'r5', status: 'PASS' });
+sim.recordSyntheticReceipt({ ...b, gateId: 'g1-opt', receiptId: 'r5', status: 'PASS', tool: 'run_command' });
 assert.equal(sim.assessDryRunCompletion().classification, 'DRY_RUN_INCOMPLETE_OR_FAILED');
 
 // 2. Complete contract ingestion rejections
 const makeBad = (gates) => {
   const payload = { taskId: 't', projectDir: '.', scope: 's', mandatoryRequirements: ['req-objective: x'], gates };
-  return { contractPayload: payload, contractHash: sha256Hex(JSON.stringify(payload)) };
+  return { contractPayload: payload, contractHash: sha256Hex(JSON.stringify(payload)), traceability: [{ nodeId: 'req-objective', provenance: [] }], traceabilityDigest: 'X' };
 };
 assert.throws(() => ingestCompiledContract(makeBad([
   { gateId: 'g1', mandatory: true, dependsOn: [], tool: 'run_command', command: 'a' },
@@ -57,8 +55,9 @@ assert.throws(() => ingestCompiledContract(makeBad([
 
 // 3. Synthetic receipt binding mismatches & session isolation
 const sim2 = createOfflinePipelineDryRun(compiled);
-assert.throws(() => sim2.recordSyntheticReceipt({ gateId: 'g1-opt', receiptId: 'x1', status: 'PASS', simulationId: sim.simulationId }), /simulationId mismatch/);
-assert.throws(() => sim2.recordSyntheticReceipt({ gateId: 'g1-opt', receiptId: 'x2', status: 'PASS', tool: 'run_gate_check' }), /tool mismatch/);
-assert.throws(() => sim2.recordSyntheticReceipt({ gateId: 'g1-opt', receiptId: 'x3', status: 'PASS', command: 'wrong' }), /command binding mismatch/);
+const b2 = { simulationId: sim2.simulationId, contractHash: compiled.contractHash };
+assert.throws(() => sim2.recordSyntheticReceipt({ ...b2, gateId: 'g1-opt', receiptId: 'x1', status: 'PASS', simulationId: sim.simulationId, tool: 'run_command' }), /simulationId mismatch/);
+assert.throws(() => sim2.recordSyntheticReceipt({ ...b2, gateId: 'g1-opt', receiptId: 'x2', status: 'PASS', tool: 'run_gate_check' }), /tool mismatch/);
+assert.throws(() => sim2.recordSyntheticReceipt({ ...b2, gateId: 'g1-opt', receiptId: 'x3', status: 'PASS', tool: 'run_command', command: 'wrong' }), /command binding mismatch/);
 
 console.log(JSON.stringify({ ok: true, p22StateIntegrityChecksPassed: 3 }));
