@@ -26,14 +26,14 @@ const compiled = compileIntentGraphToContract({
 });
 const sim = createOfflinePipelineDryRun(compiled);
 const b = { simulationId: sim.simulationId, contractHash: compiled.contractHash };
-sim.recordSyntheticReceipt({ ...b, gateId: 'g1-opt', receiptId: 'r1', status: 'PASS', tool: 'run_command' });
-sim.recordSyntheticReceipt({ ...b, gateId: 'g2-mid', receiptId: 'r2', status: 'PASS', tool: 'run_command' });
-sim.recordSyntheticReceipt({ ...b, gateId: 'g3-leaf', receiptId: 'r3', status: 'PASS', tool: 'run_gate_check' });
+sim.recordSyntheticReceipt({ ...b, gateId: 'g1-opt', receiptId: 'r1', status: 'PASS', tool: 'run_command', command: 'echo pre' });
+sim.recordSyntheticReceipt({ ...b, gateId: 'g2-mid', receiptId: 'r2', status: 'PASS', tool: 'run_command', command: 'echo mid', dependencyGenerations: { 'g1-opt': 1 } });
+sim.recordSyntheticReceipt({ ...b, gateId: 'g3-leaf', receiptId: 'r3', status: 'PASS', tool: 'run_gate_check', command: 'echo leaf', dependencyGenerations: { 'g2-mid': 1 } });
 assert.equal(sim.assessDryRunCompletion().classification, 'DRY_RUN_COMPLETE_SIMULATED');
 
-sim.recordSyntheticReceipt({ ...b, gateId: 'g1-opt', receiptId: 'r4', status: 'STALE', tool: 'run_command' });
+sim.recordSyntheticReceipt({ ...b, gateId: 'g1-opt', receiptId: 'r4', status: 'STALE', tool: 'run_command', command: 'echo pre' });
 assert.equal(sim.assessDryRunCompletion().classification, 'DRY_RUN_INCOMPLETE_OR_FAILED');
-sim.recordSyntheticReceipt({ ...b, gateId: 'g1-opt', receiptId: 'r5', status: 'PASS', tool: 'run_command' });
+sim.recordSyntheticReceipt({ ...b, gateId: 'g1-opt', receiptId: 'r5', status: 'PASS', tool: 'run_command', command: 'echo pre' });
 assert.equal(sim.assessDryRunCompletion().classification, 'DRY_RUN_INCOMPLETE_OR_FAILED');
 
 // 2. Complete contract ingestion rejections

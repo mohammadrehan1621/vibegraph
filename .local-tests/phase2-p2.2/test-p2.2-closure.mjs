@@ -42,10 +42,10 @@ assert.throws(() => sim.recordSyntheticReceipt({ gateId: 'g1', receiptId: 'r1', 
 
 // 5. New upstream PASS generation invalidates old downstream PASS
 const b = { simulationId: sim.simulationId, contractHash: compiled.contractHash };
-sim.recordSyntheticReceipt({ ...b, gateId: 'g1', receiptId: 'r1', status: 'PASS', tool: 'run_command' });
-sim.recordSyntheticReceipt({ ...b, gateId: 'g2', receiptId: 'r2', status: 'PASS', tool: 'run_gate_check' });
+sim.recordSyntheticReceipt({ ...b, gateId: 'g1', receiptId: 'r1', status: 'PASS', tool: 'run_command', command: 'echo 1' });
+sim.recordSyntheticReceipt({ ...b, gateId: 'g2', receiptId: 'r2', status: 'PASS', tool: 'run_gate_check', command: 'echo 2', dependencyGenerations: { g1: 1 } });
 assert.equal(sim.assessDryRunCompletion().classification, 'DRY_RUN_COMPLETE_SIMULATED');
-sim.recordSyntheticReceipt({ ...b, gateId: 'g1', receiptId: 'r3', status: 'PASS', tool: 'run_command' });
+sim.recordSyntheticReceipt({ ...b, gateId: 'g1', receiptId: 'r3', status: 'PASS', tool: 'run_command', command: 'echo 1' });
 assert.equal(sim.assessDryRunCompletion().classification, 'DRY_RUN_INCOMPLETE_OR_FAILED');
 
 console.log(JSON.stringify({ ok: true, p22ClosureChecksPassed: 5 }));

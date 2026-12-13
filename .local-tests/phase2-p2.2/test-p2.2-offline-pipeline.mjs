@@ -41,14 +41,14 @@ assert.throws(() => ingestCompiledContract(mutated), /contractHash mismatch/);
 const sim = createOfflinePipelineDryRun(validCompiled);
 const b = { simulationId: sim.simulationId, contractHash: validCompiled.contractHash };
 assert.equal(sim.getNextAuthorizedAction().gateId, 'g1-build');
-assert.throws(() => sim.recordSyntheticReceipt({ ...b, gateId: 'g2-test', receiptId: 'r1', status: 'PASS', tool: 'run_gate_check' }), /Dependency bypass blocked/);
-sim.recordSyntheticReceipt({ ...b, gateId: 'g1-build', receiptId: 'r1', status: 'PASS', tool: 'run_command' });
-assert.throws(() => sim.recordSyntheticReceipt({ ...b, gateId: 'g2-test', receiptId: 'r1', status: 'PASS', tool: 'run_gate_check' }), /Duplicate or replayed/);
+assert.throws(() => sim.recordSyntheticReceipt({ ...b, gateId: 'g2-test', receiptId: 'r1', status: 'PASS', tool: 'run_gate_check', command: 'npm test', dependencyGenerations: { 'g1-build': 0 } }), /Dependency bypass blocked/);
+sim.recordSyntheticReceipt({ ...b, gateId: 'g1-build', receiptId: 'r1', status: 'PASS', tool: 'run_command', command: 'npm run build' });
+assert.throws(() => sim.recordSyntheticReceipt({ ...b, gateId: 'g2-test', receiptId: 'r1', status: 'PASS', tool: 'run_gate_check', command: 'npm test', dependencyGenerations: { 'g1-build': 1 } }), /Duplicate or replayed/);
 
 // 4. Mandatory gate failure & premature completion blocked; optional gate does not block
-sim.recordSyntheticReceipt({ ...b, gateId: 'g2-test', receiptId: 'r2', status: 'FAIL', tool: 'run_gate_check' });
+sim.recordSyntheticReceipt({ ...b, gateId: 'g2-test', receiptId: 'r2', status: 'FAIL', tool: 'run_gate_check', command: 'npm test', dependencyGenerations: { 'g1-build': 1 } });
 assert.equal(sim.assessDryRunCompletion().classification, 'DRY_RUN_INCOMPLETE_OR_FAILED');
-sim.recordSyntheticReceipt({ ...b, gateId: 'g2-test', receiptId: 'r3', status: 'PASS', tool: 'run_gate_check' });
+sim.recordSyntheticReceipt({ ...b, gateId: 'g2-test', receiptId: 'r3', status: 'PASS', tool: 'run_gate_check', command: 'npm test', dependencyGenerations: { 'g1-build': 1 } });
 const done = sim.assessDryRunCompletion();
 assert.equal(done.classification, 'DRY_RUN_COMPLETE_SIMULATED');
 assert.equal(done.actualVerifiedComplete, false);

@@ -97,7 +97,7 @@ export function createOfflinePipelineDryRun(compiled) {
     return null;
   }
 
-  function recordSyntheticReceipt({ gateId, receiptId, status, simulationId: recSimId, contractHash: recHash, tool, command }) {
+  function recordSyntheticReceipt({ gateId, receiptId, status, simulationId: recSimId, contractHash: recHash, tool, command, requiredArtifacts, dependencyGenerations }) {
     if (!gateStates.has(gateId)) throw new Error(`Unknown gateId: ${gateId}`);
     if (typeof receiptId !== 'string' || !receiptId.trim()) throw new Error('receiptId is required');
     if (seenReceipts.has(receiptId)) throw new Error(`Duplicate or replayed synthetic receipt: ${receiptId}`);
@@ -107,7 +107,24 @@ export function createOfflinePipelineDryRun(compiled) {
 
     const gate = gateStates.get(gateId);
     if (tool !== gate.tool) throw new Error(`Receipt tool mismatch or missing: expected ${gate.tool}, got ${tool}`);
-    if (command !== undefined && command !== (gate.command ?? null)) throw new Error('Receipt command binding mismatch');
+    if (gate.command !== undefined && command !== gate.command) throw new Error('Receipt command binding mismatch or missing');
+    if (Array.isArray(gate.requiredArtifacts) && gate.requiredArtifacts.length > 0) {
+      const exp = [...gate.requiredArtifacts].sort();
+      const got = Array.isArray(requiredArtifacts) ? [...requiredArtifacts].sort() : null;
+      if (!got || JSON.stringify(exp) !== JSON.stringify(got)) {
+        throw new Error('Receipt requiredArtifacts binding mismatch or missing');
+      }
+    }
+    if (gate.dependsOn && gate.dependsOn.length > 0) {
+      if (!dependencyGenerations || typeof dependencyGenerations !== 'object') {
+        throw new Error('Receipt dependencyGenerations binding required');
+      }
+      for (const d of gate.dependsOn) {
+        if (dependencyGenerations[d] !== gateStates.get(d)?.generation) {
+          throw new Error(`Obsolete or mismatched upstream generation for dependency '${d}'`);
+        }
+      }
+    }
 
     const depsMet = (gate.dependsOn || []).every((d) => gateStates.get(d)?.status === 'PASS');
     if (!depsMet) throw new Error(`Dependency bypass blocked for gate '${gateId}'`);
