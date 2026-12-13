@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "experimentType": "UNSCORED_SMOKE_TEST",
+  "gpu": "Tesla T4",
+  "results": [
+    {
+      "caseIndex": 1,
+      "rawIntent": "Build a personal portfolio website",
+      "modelId": "Qwen/Qwen2.5-1.5B-Instruct",
+      "modelRevision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "timestampUTC": "2026-12-13T09:43:45.321102+00:00",
+      "prompt": "<|im_start|>system\nYou are an untrusted engineering proposal generator. Return only valid JSON with a nodes array. Do not mark requirements CONFIRMED.<|im_end|>\n<|im_start|>user\nIntent: Build a personal portfolio website\nPropose one objective node with these fields: nodeId: req-objective, type: OBJECTIVE, value: the original intent, status: INFERRED, blocking: true, dependsOn: [], uncertainty: {level: LOW, reason: explanation}.<|im_end|>\n<|im_start|>assistant\n",
+      "rawResponse": "{\n  \"nodes\": [\n    {\n      \"nodeId\": \"req-objective\",\n      \"type\": \"OBJECTIVE\",\n      \"value\": \"Build a personal portfolio website\",\n      \"status\": \"INFERRED\",\n      \"blocking\": true,\n      \"dependsOn\": [],\n      \"uncertainty\": {\n        \"level\": \"LOW\",\n        \"reason\": \"The intention is clear and straightforward.\"\n      }\n    }\n  ]\n}",
+      "responseSHA256": "4ff32bdc63df908e38aa3e1e42ebb304eeb0118ad4fa9f3966bb186012905926",
+      "promptTokens": 98,
+      "completionTokens": 91,
+      "latencyMs": 5445,
+      "peakVRAM_GiB": 2.892,
+      "generationSettings": {
+        "max_new_tokens": 256,
+        "do_sample": false
+      }
+    }
+  ]
+}
