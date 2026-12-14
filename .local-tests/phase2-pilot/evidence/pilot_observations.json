@@ -1,0 +1,109 @@
+{
+  "pilotName": "VibeGraph Bounded Self-Governance Engineering Pilot",
+  "scientificSuperiorityClaimed": false,
+  "actualVerifiedComplete": false,
+  "independentHumanApprovalVerified": false,
+  "approachA": {
+    "approach": "A_CONVENTIONAL_SELF_REPORT",
+    "selfReportedStatus": "COMPLETE",
+    "actualGroundTruth": {
+      "missingDeliverableManifest": true,
+      "falseCompletionClaimed": true
+    },
+    "metrics": {
+      "requirementCoverage": "3/5_CHECKED_BY_TESTS_ONLY",
+      "missingDeliverablesDetected": 0,
+      "contradictionsDetected": 0,
+      "unauthorizedChangesBlocked": 0,
+      "staleEvidenceDetected": 0,
+      "falseCompletionClaimsCaught": 0,
+      "correctionIterations": 0,
+      "executionTimeMs": 75.212,
+      "verificationOverheadMs": 0.001,
+      "verificationOverheadPercent": 0
+    }
+  },
+  "approachB": {
+    "approach": "B_VIBEGRAPH_GOVERNED",
+    "dryRunClassification": "DRY_RUN_COMPLETE_SIMULATED",
+    "actualVerifiedComplete": false,
+    "confirmationAudit": {
+      "scriptedDemoCount": 5,
+      "operatorRecordedCount": 0,
+      "independentHumanApprovalVerified": false
+    },
+    "recalibrationTrace": {
+      "rootNodeId": "req-validator",
+      "targetRevision": 12,
+      "reason": "Upstream 'req-validator' revised from 'Reject duplicate IDs and negative durations' to 'Reject duplicate IDs, negative durations, and non-OPEN/DONE status'",
+      "affectedNodes": [
+        {
+          "nodeId": "req-formatter",
+          "depth": 1,
+          "via": "req-validator",
+          "previousStatus": "CONFIRMED",
+          "newStatus": "STALE"
+        },
+        {
+          "nodeId": "req-tests",
+          "depth": 1,
+          "via": "req-validator",
+          "previousStatus": "CONFIRMED",
+          "newStatus": "STALE"
+        }
+      ],
+      "preservedUnaffectedNodes": [
+        {
+          "nodeId": "req-objective",
+          "status": "CONFIRMED"
+        },
+        {
+          "nodeId": "q-network-policy",
+          "status": "CONFIRMED"
+        },
+        {
+          "nodeId": "q-sync",
+          "status": "WITHDRAWN"
+        }
+      ]
+    },
+    "compiledContractHash": "F11A0661C2A243A0AD1BC6A13FD3B1BD2454FBDC231D40F222CE751821C715F3",
+    "rejectedDeliveries": [
+      {
+        "type": "UNAUTHORIZED_REQUIREMENT_CHANGE",
+        "error": "Unauthorized state transition: provider cannot set CONFIRMED on 'req-validator'"
+      },
+      {
+        "type": "CONTRADICTORY_CONSTRAINTS",
+        "classification": "BLOCKED_CONTRADICTION",
+        "count": 1
+      },
+      {
+        "type": "FALSE_COMPLETION_STALE_EVIDENCE",
+        "classification": "BLOCKED_STALE_REQUIREMENTS",
+        "staleNodes": [
+          "req-formatter",
+          "req-tests"
+        ]
+      },
+      {
+        "type": "INCOMPLETE_DELIVERY_MISSING_FILE",
+        "missingDeliverables": [
+          "MANIFEST.sha256"
+        ]
+      }
+    ],
+    "metrics": {
+      "requirementCoverage": "5/5_CONFIRMED_AND_BOUND",
+      "missingDeliverablesDetected": 1,
+      "contradictionsDetected": 1,
+      "unauthorizedChangesBlocked": 1,
+      "staleEvidenceDetected": 2,
+      "falseCompletionClaimsCaught": 2,
+      "correctionIterations": 3,
+      "executionTimeMs": 83.069,
+      "verificationOverheadMs": 71.12,
+      "verificationOverheadPercent": 85.62
+    }
+  }
+}

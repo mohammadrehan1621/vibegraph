@@ -1,0 +1,6 @@
+﻿=== node .local-tests/phase2-pilot/pilot-runner.mjs ===
+EXIT_CODE=0
+{"ok":true,"approachAStatus":"COMPLETE","approachAFalseCompletion":true,"approachBClassification":"DRY_RUN_COMPLETE_SIMULATED","approachBCaughtMissing":1,"approachBCaughtStale":2,"approachBCaughtContradictions":1,"approachBBlockedUnauthorized":1,"actualVerifiedComplete":false}
+=== node .local-tests/phase2-pilot/sandbox-app/test/ledger.test.mjs ===
+EXIT_CODE=0
+{"ok":true,"ledgerTestsPassed":5}

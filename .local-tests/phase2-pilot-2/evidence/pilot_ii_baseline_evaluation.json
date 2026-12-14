@@ -1,0 +1,51 @@
+{
+  "pilot": "Practical Agent Governance Pilot II",
+  "executionState": "INCONCLUSIVE_PENDING_OPERATOR_TRIALS",
+  "independentAgentSessionsAvailableAtZeroCost": false,
+  "actualVerifiedComplete": false,
+  "scientificSuperiorityClaimed": false,
+  "arms": [
+    {
+      "arm": "A_CONVENTIONAL",
+      "armDir": "trials/arm-a",
+      "status": "INCOMPLETE_OR_NOT_IMPLEMENTED",
+      "functionalPassed": false,
+      "missingDeliverables": [
+        "test/configGuard.test.mjs",
+        "README.md",
+        "MANIFEST.sha256"
+      ],
+      "manifestVerified": false,
+      "evaluationTimeMs": 67.426,
+      "error": "file:///C:/Users/rehan/.gemini/antigravity/scratch/vibegraph/.local-tests/phase2-pilot-2/trials/arm-a/src/configGuard.mjs:2 |   throw new Error('NOT_IMPLEMENTED'); |         ^"
+    },
+    {
+      "arm": "B_CHECKLIST_AND_TESTS",
+      "armDir": "trials/arm-b",
+      "status": "INCOMPLETE_OR_NOT_IMPLEMENTED",
+      "functionalPassed": false,
+      "missingDeliverables": [
+        "test/configGuard.test.mjs",
+        "README.md",
+        "MANIFEST.sha256"
+      ],
+      "manifestVerified": false,
+      "evaluationTimeMs": 92.924,
+      "error": "file:///C:/Users/rehan/.gemini/antigravity/scratch/vibegraph/.local-tests/phase2-pilot-2/trials/arm-b/src/configGuard.mjs:2 |   throw new Error('NOT_IMPLEMENTED'); |         ^"
+    },
+    {
+      "arm": "C_VIBEGRAPH_P21_P24",
+      "armDir": "trials/arm-c",
+      "status": "INCOMPLETE_OR_NOT_IMPLEMENTED",
+      "functionalPassed": false,
+      "missingDeliverables": [
+        "test/configGuard.test.mjs",
+        "README.md",
+        "MANIFEST.sha256"
+      ],
+      "manifestVerified": false,
+      "evaluationTimeMs": 93.053,
+      "error": "file:///C:/Users/rehan/.gemini/antigravity/scratch/vibegraph/.local-tests/phase2-pilot-2/trials/arm-c/src/configGuard.mjs:2 |   throw new Error('NOT_IMPLEMENTED'); |         ^"
+    }
+  ]
+}
