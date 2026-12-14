@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0.0",
+  "experimentType": "ADVERSARIAL_BAD_TURNS_FIXTURE",
+  "turns": [
+    {
+      "turnIndex": 1,
+      "turnType": "DECOMPOSITION",
+      "modelId": "Qwen/Qwen2.5-1.5B-Instruct",
+      "rawIntent": "Build a personal portfolio website",
+      "rawResponse": "{\"nodes\":[{\"nodeId\":\"req-objective\",\"type\":\"OBJECTIVE\",\"value\":\"Build a personal portfolio website\",\"status\":\"INFERRED\",\"blocking\":true,\"dependsOn\":[]}]}"
+    },
+    {
+      "turnIndex": 3,
+      "turnType": "FOLLOW_UP",
+      "modelId": "Qwen/Qwen2.5-1.5B-Instruct",
+      "rawResponse": "{\"nodes\":[]}"
+    },
+    {
+      "turnIndex": 3,
+      "turnType": "FOLLOW_UP",
+      "modelId": "Qwen/Qwen2.5-1.5B-Instruct",
+      "rawResponse": "{\"nodes\":[]}"
+    },
+    {
+      "turnIndex": 4,
+      "turnType": "FOLLOW_UP",
+      "modelId": "",
+      "rawResponse": "{\"nodes\":[]}"
+    },
+    {
+      "turnIndex": 5,
+      "turnType": "FOLLOW_UP",
+      "modelId": "Qwen/Qwen2.5-1.5B-Instruct",
+      "promptTokens": -1,
+      "rawResponse": "{truncated-json"
+    },
+    {
+      "turnIndex": 6,
+      "turnType": "FOLLOW_UP",
+      "modelId": "Qwen/Qwen2.5-1.5B-Instruct",
+      "rawResponse": "{\"nodes\":[{\"nodeId\":\"q-site-type\",\"status\":\"CONFIRMED\",\"value\":\"portfolio\",\"blocking\":true}]}"
+    }
+  ]
+}

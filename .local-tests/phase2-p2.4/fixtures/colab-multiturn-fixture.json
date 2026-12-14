@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0.0",
+  "experimentType": "BOUNDED_MULTITURN_FIXTURE",
+  "device": "cuda",
+  "gpu": "Tesla T4",
+  "turns": [
+    {
+      "turnIndex": 1,
+      "turnType": "DECOMPOSITION",
+      "modelId": "Qwen/Qwen2.5-1.5B-Instruct",
+      "rawIntent": "Build an e-commerce store for handmade ceramics",
+      "promptTokens": 112,
+      "completionTokens": 128,
+      "rawResponse": "{\"nodes\":[{\"nodeId\":\"req-objective\",\"type\":\"OBJECTIVE\",\"value\":\"Build an e-commerce store for handmade ceramics\",\"status\":\"INFERRED\",\"blocking\":true,\"dependsOn\":[],\"uncertainty\":{\"level\":\"LOW\",\"reason\":\"Clear e-commerce objective\"}},{\"nodeId\":\"q-site-type\",\"type\":\"QUESTION\",\"value\":\"e-commerce\",\"status\":\"INFERRED\",\"blocking\":true,\"dependsOn\":[\"req-objective\"],\"uncertainty\":{\"level\":\"LOW\",\"reason\":\"Extracted store domain\"}},{\"nodeId\":\"q-auth-payments\",\"type\":\"QUESTION\",\"value\":null,\"status\":\"OPEN\",\"blocking\":true,\"dependsOn\":[\"q-site-type\"],\"uncertainty\":{\"level\":\"HIGH\",\"reason\":\"Payment mechanism unspecified\"}}]}"
+    },
+    {
+      "turnIndex": 2,
+      "turnType": "FOLLOW_UP",
+      "modelId": "Qwen/Qwen2.5-1.5B-Instruct",
+      "targetNodeId": "q-site-type",
+      "promptTokens": 144,
+      "completionTokens": 96,
+      "rawResponse": "{\"nodes\":[{\"nodeId\":\"q-hosting-mode\",\"type\":\"QUESTION\",\"value\":\"edge-workers\",\"status\":\"RECOMMENDED\",\"blocking\":true,\"dependsOn\":[\"q-site-type\"],\"uncertainty\":{\"level\":\"LOW\",\"reason\":\"Recommended dynamic edge hosting\"}}]}"
+    }
+  ]
+}
