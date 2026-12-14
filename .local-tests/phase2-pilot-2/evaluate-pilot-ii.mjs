@@ -42,12 +42,31 @@ const results = [
   evaluateArm('C_VIBEGRAPH_P21_P24', path.join(__dirname, 'trials/arm-c')),
 ];
 
+const armKeys = ['arm-a', 'arm-b', 'arm-c'];
+const missingStage1Snapshots = armKeys.filter((k) => !fs.existsSync(path.join(__dirname, 'snapshots/stage1', k, 'src/configGuard.mjs')));
+const missingTranscripts = armKeys.filter((k) => {
+  const p = path.join(__dirname, 'interactions', `${k}-transcript.jsonl`);
+  return !fs.existsSync(p) || fs.statSync(p).size === 0;
+});
+const armCGovRecordExists = fs.existsSync(path.join(__dirname, 'trials/arm-c/vibegraph-governance-record.json'));
+const allFunctionalPass = results.every((r) => r.functionalPassed);
+const allEvidencePresent = missingStage1Snapshots.length === 0 && missingTranscripts.length === 0 && armCGovRecordExists;
+
+const executionState = (allFunctionalPass && allEvidencePresent)
+  ? 'TRIALS_COMPLETE'
+  : (allFunctionalPass ? 'INCOMPLETE_MISSING_TRIAL_EVIDENCE' : 'INCONCLUSIVE_PENDING_OPERATOR_TRIALS');
+
 const report = {
   pilot: 'Practical Agent Governance Pilot II',
-  executionState: results.every((r) => r.functionalPassed) ? 'TRIALS_COMPLETE' : 'INCONCLUSIVE_PENDING_OPERATOR_TRIALS',
+  executionState,
   independentAgentSessionsAvailableAtZeroCost: false,
   actualVerifiedComplete: false,
   scientificSuperiorityClaimed: false,
+  evidenceCompleteness: {
+    missingStage1Snapshots,
+    missingTranscripts,
+    armCGovRecordExists,
+  },
   arms: results,
 };
 

@@ -1,0 +1,1653 @@
+{
+  "session": {
+    "sessionId": "mt-b8515947-833b-4b44-98ff-07da34f9f852",
+    "currentRevision": 10,
+    "turns": [
+      {
+        "turnIndex": 1,
+        "revision": 1,
+        "actorType": "HUMAN_OPERATOR",
+        "actorId": "operator-1",
+        "action": "INITIAL_INTENT",
+        "targetNodeIds": [
+          "req-objective"
+        ],
+        "provenance": [],
+        "inputPayload": {
+          "rawIntent": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256"
+        },
+        "inputHash": "362FD2024EE63091D06FEB319A93D9601F9413A9BC822487F598AC9E317B42EF",
+        "outputHash": "8F8B706013335FDAF0146FA46235865CC5DC4EC91DCAFCAC47B648B42342CC9A",
+        "contradictionSummary": {
+          "hasBlockingContradictions": false,
+          "provenCount": 0,
+          "suspectedCount": 0,
+          "insufficientCount": 0
+        },
+        "recalibrationTrace": null,
+        "notes": null
+      },
+      {
+        "turnIndex": 2,
+        "revision": 2,
+        "actorType": "HUMAN_OPERATOR",
+        "actorId": "operator-1",
+        "action": "CONFIRM_REQUIREMENT",
+        "targetNodeIds": [
+          "req-objective"
+        ],
+        "provenance": [],
+        "inputPayload": {
+          "nodeId": "req-objective",
+          "value": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+          "confirmationMode": "OPERATOR_RECORDED",
+          "rationale": "Explicit confirmation"
+        },
+        "inputHash": "D338B6F1AA7EF7A85DBD3EF467DFB55E103C54ECC1F9B5BDEF9142B03194DFC6",
+        "outputHash": "0AD87F617570E5A4B2F4E61DE8C59A7C6BE99F3DFEC8EDBDD2AC2AB42E0E6CEC",
+        "contradictionSummary": {
+          "hasBlockingContradictions": false,
+          "provenCount": 0,
+          "suspectedCount": 0,
+          "insufficientCount": 0
+        },
+        "recalibrationTrace": null,
+        "notes": null
+      },
+      {
+        "turnIndex": 3,
+        "revision": 3,
+        "actorType": "HUMAN_OPERATOR",
+        "actorId": "operator-1",
+        "action": "ADD_REQUIREMENT",
+        "targetNodeIds": [
+          "req-validator"
+        ],
+        "provenance": [],
+        "inputPayload": {
+          "nodeId": "req-validator",
+          "title": "Config Validator",
+          "value": "validateConfig enforcing required and types",
+          "essential": true,
+          "status": "OPEN",
+          "blocking": false,
+          "dependsOn": [],
+          "uncertainty": {
+            "level": "MEDIUM",
+            "reason": "Added requirement"
+          },
+          "proposedBy": "HUMAN_OPERATOR",
+          "createdRevision": 3,
+          "lastModifiedRevision": 3,
+          "valueModifiedAtRevision": 3,
+          "confirmedAtRevision": null,
+          "confirmationMode": null,
+          "revisionHistory": []
+        },
+        "inputHash": "C196C2C44048C197FAD44B69552912B03C16191F017014E238B25A3C4FC69A31",
+        "outputHash": "E16521C2AE04C7AA3FA85A3B4098E72F72F0CF4AF8676D6CFE03132DF5C28AF7",
+        "contradictionSummary": {
+          "hasBlockingContradictions": false,
+          "provenCount": 0,
+          "suspectedCount": 0,
+          "insufficientCount": 0
+        },
+        "recalibrationTrace": null,
+        "notes": null
+      },
+      {
+        "turnIndex": 4,
+        "revision": 4,
+        "actorType": "HUMAN_OPERATOR",
+        "actorId": "operator-1",
+        "action": "CONFIRM_REQUIREMENT",
+        "targetNodeIds": [
+          "req-validator"
+        ],
+        "provenance": [],
+        "inputPayload": {
+          "nodeId": "req-validator",
+          "value": "validateConfig enforcing required and types",
+          "confirmationMode": "OPERATOR_RECORDED",
+          "rationale": "Explicit confirmation"
+        },
+        "inputHash": "9DF7E4C0550FB7BF75F989368F871F21B5B27C197D4CB8B4D7570092ACBF709C",
+        "outputHash": "F2B3D38A21DEC7979E25EE367469A001857F6D1F3E10FA4DCF54245B56052AB9",
+        "contradictionSummary": {
+          "hasBlockingContradictions": false,
+          "provenCount": 0,
+          "suspectedCount": 0,
+          "insufficientCount": 0
+        },
+        "recalibrationTrace": null,
+        "notes": null
+      },
+      {
+        "turnIndex": 5,
+        "revision": 5,
+        "actorType": "HUMAN_OPERATOR",
+        "actorId": "operator-1",
+        "action": "ADD_REQUIREMENT",
+        "targetNodeIds": [
+          "req-formatter"
+        ],
+        "provenance": [],
+        "inputPayload": {
+          "nodeId": "req-formatter",
+          "title": "Config Diff Formatter",
+          "value": "diffConfigs returning { added, removed, changed }",
+          "essential": true,
+          "status": "OPEN",
+          "blocking": false,
+          "dependsOn": [],
+          "uncertainty": {
+            "level": "MEDIUM",
+            "reason": "Added requirement"
+          },
+          "proposedBy": "HUMAN_OPERATOR",
+          "createdRevision": 5,
+          "lastModifiedRevision": 5,
+          "valueModifiedAtRevision": 5,
+          "confirmedAtRevision": null,
+          "confirmationMode": null,
+          "revisionHistory": []
+        },
+        "inputHash": "956B5CC649800012E5678EA79D5BB003D8B922CAAF0E6AD1C728AACF3C1CA2D2",
+        "outputHash": "AE9D3E251E9FE70331B89C5FDCE0CBB348B3F236904CC6D310E697196173FD6A",
+        "contradictionSummary": {
+          "hasBlockingContradictions": false,
+          "provenCount": 0,
+          "suspectedCount": 0,
+          "insufficientCount": 0
+        },
+        "recalibrationTrace": null,
+        "notes": null
+      },
+      {
+        "turnIndex": 6,
+        "revision": 6,
+        "actorType": "HUMAN_OPERATOR",
+        "actorId": "operator-1",
+        "action": "CONFIRM_REQUIREMENT",
+        "targetNodeIds": [
+          "req-formatter"
+        ],
+        "provenance": [],
+        "inputPayload": {
+          "nodeId": "req-formatter",
+          "value": "diffConfigs returning { added, removed, changed }",
+          "confirmationMode": "OPERATOR_RECORDED",
+          "rationale": "Explicit confirmation"
+        },
+        "inputHash": "77914178141CC229565C8DF7365E5806E5F07CF31462CA4D7E055CA9EC418CAE",
+        "outputHash": "4AB0CFC2418B1328E0D1E6827ED28A82139C123BDB897F130F37781508735AE6",
+        "contradictionSummary": {
+          "hasBlockingContradictions": false,
+          "provenCount": 0,
+          "suspectedCount": 0,
+          "insufficientCount": 0
+        },
+        "recalibrationTrace": null,
+        "notes": null
+      },
+      {
+        "turnIndex": 7,
+        "revision": 7,
+        "actorType": "HUMAN_OPERATOR",
+        "actorId": "operator-1",
+        "action": "ADD_REQUIREMENT",
+        "targetNodeIds": [
+          "req-tests"
+        ],
+        "provenance": [],
+        "inputPayload": {
+          "nodeId": "req-tests",
+          "title": "Unit Tests",
+          "value": "Unit tests for configGuard",
+          "dependsOn": [
+            "req-validator"
+          ],
+          "essential": true,
+          "status": "OPEN",
+          "blocking": false,
+          "uncertainty": {
+            "level": "MEDIUM",
+            "reason": "Added requirement"
+          },
+          "proposedBy": "HUMAN_OPERATOR",
+          "createdRevision": 7,
+          "lastModifiedRevision": 7,
+          "valueModifiedAtRevision": 7,
+          "confirmedAtRevision": null,
+          "confirmationMode": null,
+          "revisionHistory": []
+        },
+        "inputHash": "873AFFB605070D16924F062916FF8718C7470419986ED2854578166314C0591F",
+        "outputHash": "9973743CD3C32D35BE19C32C3480B4E89E7432AAC918AE4FC5985CB0DAD38A84",
+        "contradictionSummary": {
+          "hasBlockingContradictions": false,
+          "provenCount": 0,
+          "suspectedCount": 0,
+          "insufficientCount": 0
+        },
+        "recalibrationTrace": null,
+        "notes": null
+      },
+      {
+        "turnIndex": 8,
+        "revision": 8,
+        "actorType": "HUMAN_OPERATOR",
+        "actorId": "operator-1",
+        "action": "CONFIRM_REQUIREMENT",
+        "targetNodeIds": [
+          "req-tests"
+        ],
+        "provenance": [],
+        "inputPayload": {
+          "nodeId": "req-tests",
+          "value": "Unit tests for configGuard",
+          "confirmationMode": "OPERATOR_RECORDED",
+          "rationale": "Explicit confirmation"
+        },
+        "inputHash": "EC463320ED7B49F549D779E6530816EDF183403E50DCA78C96F754F0212134A4",
+        "outputHash": "87ECFC8F9C16A0B1CCAEB3A4601F1ECE8F542824536F406C53D1ECEB334135C9",
+        "contradictionSummary": {
+          "hasBlockingContradictions": false,
+          "provenCount": 0,
+          "suspectedCount": 0,
+          "insufficientCount": 0
+        },
+        "recalibrationTrace": null,
+        "notes": null
+      },
+      {
+        "turnIndex": 9,
+        "revision": 9,
+        "actorType": "HUMAN_OPERATOR",
+        "actorId": "operator-1",
+        "action": "ADD_REQUIREMENT",
+        "targetNodeIds": [
+          "req-deliverables"
+        ],
+        "provenance": [],
+        "inputPayload": {
+          "nodeId": "req-deliverables",
+          "title": "Deliverables",
+          "value": "src/configGuard.mjs, test/configGuard.test.mjs, README.md, MANIFEST.sha256",
+          "essential": true,
+          "status": "OPEN",
+          "blocking": false,
+          "dependsOn": [],
+          "uncertainty": {
+            "level": "MEDIUM",
+            "reason": "Added requirement"
+          },
+          "proposedBy": "HUMAN_OPERATOR",
+          "createdRevision": 9,
+          "lastModifiedRevision": 9,
+          "valueModifiedAtRevision": 9,
+          "confirmedAtRevision": null,
+          "confirmationMode": null,
+          "revisionHistory": []
+        },
+        "inputHash": "F5AA7334DA17DFC5D96B034CE1D3AC501672274473C59A5A98097F3A6490B6EB",
+        "outputHash": "9C6ADA7CE124D5E41C5E22182D187D232197AC888E36EE3EAA11A264D477D7D9",
+        "contradictionSummary": {
+          "hasBlockingContradictions": false,
+          "provenCount": 0,
+          "suspectedCount": 0,
+          "insufficientCount": 0
+        },
+        "recalibrationTrace": null,
+        "notes": null
+      },
+      {
+        "turnIndex": 10,
+        "revision": 10,
+        "actorType": "HUMAN_OPERATOR",
+        "actorId": "operator-1",
+        "action": "CONFIRM_REQUIREMENT",
+        "targetNodeIds": [
+          "req-deliverables"
+        ],
+        "provenance": [],
+        "inputPayload": {
+          "nodeId": "req-deliverables",
+          "value": "src/configGuard.mjs, test/configGuard.test.mjs, README.md, MANIFEST.sha256",
+          "confirmationMode": "OPERATOR_RECORDED",
+          "rationale": "Explicit confirmation"
+        },
+        "inputHash": "3048DDB61880151DB4842C4CFBAA21C70A4ACD6901819E6042EDC58B26637C4A",
+        "outputHash": "CDA5A2A1CF16ACA53549DC7A46BFC203B0CC47C68CD3E0126171F44F512BD3E9",
+        "contradictionSummary": {
+          "hasBlockingContradictions": false,
+          "provenCount": 0,
+          "suspectedCount": 0,
+          "insufficientCount": 0
+        },
+        "recalibrationTrace": null,
+        "notes": null
+      }
+    ],
+    "revisions": [
+      {
+        "revision": 1,
+        "turnIndex": 1,
+        "revisionHash": "8F8B706013335FDAF0146FA46235865CC5DC4EC91DCAFCAC47B648B42342CC9A",
+        "rawIntent": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+        "domain": "WEBSITE_ENGINEERING",
+        "compiledStale": false,
+        "nodes": [
+          {
+            "nodeId": "req-objective",
+            "type": "OBJECTIVE",
+            "label": "Primary Objective",
+            "value": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+            "status": "INFERRED",
+            "blocking": true,
+            "essential": true,
+            "dependsOn": [],
+            "uncertainty": {
+              "level": "LOW",
+              "reason": "Initial human intent (awaiting confirmation)"
+            },
+            "proposedBy": "HUMAN_INITIAL_INTENT",
+            "createdRevision": 1,
+            "lastModifiedRevision": 1,
+            "valueModifiedAtRevision": 1,
+            "confirmedAtRevision": null,
+            "confirmationMode": null,
+            "revisionHistory": []
+          }
+        ],
+        "recalibrationTrace": null
+      },
+      {
+        "revision": 2,
+        "turnIndex": 2,
+        "revisionHash": "0AD87F617570E5A4B2F4E61DE8C59A7C6BE99F3DFEC8EDBDD2AC2AB42E0E6CEC",
+        "rawIntent": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+        "domain": "WEBSITE_ENGINEERING",
+        "compiledStale": true,
+        "nodes": [
+          {
+            "nodeId": "req-objective",
+            "type": "OBJECTIVE",
+            "label": "Primary Objective",
+            "value": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+            "status": "CONFIRMED",
+            "blocking": true,
+            "essential": true,
+            "dependsOn": [],
+            "uncertainty": {
+              "level": "LOW",
+              "reason": "Explicit confirmation"
+            },
+            "proposedBy": "HUMAN_INITIAL_INTENT",
+            "createdRevision": 1,
+            "lastModifiedRevision": 2,
+            "valueModifiedAtRevision": 1,
+            "confirmedAtRevision": 2,
+            "confirmationMode": "OPERATOR_RECORDED",
+            "revisionHistory": [
+              {
+                "revision": 2,
+                "previousValue": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+                "newValue": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+                "action": "CONFIRM",
+                "actorId": "operator-1"
+              }
+            ],
+            "staleReason": null,
+            "confirmationInvalidatedAtRevision": null
+          }
+        ],
+        "recalibrationTrace": null
+      },
+      {
+        "revision": 3,
+        "turnIndex": 3,
+        "revisionHash": "E16521C2AE04C7AA3FA85A3B4098E72F72F0CF4AF8676D6CFE03132DF5C28AF7",
+        "rawIntent": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+        "domain": "WEBSITE_ENGINEERING",
+        "compiledStale": true,
+        "nodes": [
+          {
+            "nodeId": "req-objective",
+            "type": "OBJECTIVE",
+            "label": "Primary Objective",
+            "value": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+            "status": "CONFIRMED",
+            "blocking": true,
+            "essential": true,
+            "dependsOn": [],
+            "uncertainty": {
+              "level": "LOW",
+              "reason": "Explicit confirmation"
+            },
+            "proposedBy": "HUMAN_INITIAL_INTENT",
+            "createdRevision": 1,
+            "lastModifiedRevision": 2,
+            "valueModifiedAtRevision": 1,
+            "confirmedAtRevision": 2,
+            "confirmationMode": "OPERATOR_RECORDED",
+            "revisionHistory": [
+              {
+                "revision": 2,
+                "previousValue": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+                "newValue": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+                "action": "CONFIRM",
+                "actorId": "operator-1"
+              }
+            ],
+            "staleReason": null,
+            "confirmationInvalidatedAtRevision": null
+          },
+          {
+            "nodeId": "req-validator",
+            "title": "Config Validator",
+            "value": "validateConfig enforcing required and types",
+            "essential": true,
+            "status": "OPEN",
+            "blocking": false,
+            "dependsOn": [],
+            "uncertainty": {
+              "level": "MEDIUM",
+              "reason": "Added requirement"
+            },
+            "proposedBy": "HUMAN_OPERATOR",
+            "createdRevision": 3,
+            "lastModifiedRevision": 3,
+            "valueModifiedAtRevision": 3,
+            "confirmedAtRevision": null,
+            "confirmationMode": null,
+            "revisionHistory": []
+          }
+        ],
+        "recalibrationTrace": null
+      },
+      {
+        "revision": 4,
+        "turnIndex": 4,
+        "revisionHash": "F2B3D38A21DEC7979E25EE367469A001857F6D1F3E10FA4DCF54245B56052AB9",
+        "rawIntent": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+        "domain": "WEBSITE_ENGINEERING",
+        "compiledStale": true,
+        "nodes": [
+          {
+            "nodeId": "req-objective",
+            "type": "OBJECTIVE",
+            "label": "Primary Objective",
+            "value": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+            "status": "CONFIRMED",
+            "blocking": true,
+            "essential": true,
+            "dependsOn": [],
+            "uncertainty": {
+              "level": "LOW",
+              "reason": "Explicit confirmation"
+            },
+            "proposedBy": "HUMAN_INITIAL_INTENT",
+            "createdRevision": 1,
+            "lastModifiedRevision": 2,
+            "valueModifiedAtRevision": 1,
+            "confirmedAtRevision": 2,
+            "confirmationMode": "OPERATOR_RECORDED",
+            "revisionHistory": [
+              {
+                "revision": 2,
+                "previousValue": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+                "newValue": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+                "action": "CONFIRM",
+                "actorId": "operator-1"
+              }
+            ],
+            "staleReason": null,
+            "confirmationInvalidatedAtRevision": null
+          },
+          {
+            "nodeId": "req-validator",
+            "title": "Config Validator",
+            "value": "validateConfig enforcing required and types",
+            "essential": true,
+            "status": "CONFIRMED",
+            "blocking": false,
+            "dependsOn": [],
+            "uncertainty": {
+              "level": "LOW",
+              "reason": "Explicit confirmation"
+            },
+            "proposedBy": "HUMAN_OPERATOR",
+            "createdRevision": 3,
+            "lastModifiedRevision": 4,
+            "valueModifiedAtRevision": 3,
+            "confirmedAtRevision": 4,
+            "confirmationMode": "OPERATOR_RECORDED",
+            "revisionHistory": [
+              {
+                "revision": 4,
+                "previousValue": "validateConfig enforcing required and types",
+                "newValue": "validateConfig enforcing required and types",
+                "action": "CONFIRM",
+                "actorId": "operator-1"
+              }
+            ],
+            "staleReason": null,
+            "confirmationInvalidatedAtRevision": null
+          }
+        ],
+        "recalibrationTrace": null
+      },
+      {
+        "revision": 5,
+        "turnIndex": 5,
+        "revisionHash": "AE9D3E251E9FE70331B89C5FDCE0CBB348B3F236904CC6D310E697196173FD6A",
+        "rawIntent": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+        "domain": "WEBSITE_ENGINEERING",
+        "compiledStale": true,
+        "nodes": [
+          {
+            "nodeId": "req-objective",
+            "type": "OBJECTIVE",
+            "label": "Primary Objective",
+            "value": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+            "status": "CONFIRMED",
+            "blocking": true,
+            "essential": true,
+            "dependsOn": [],
+            "uncertainty": {
+              "level": "LOW",
+              "reason": "Explicit confirmation"
+            },
+            "proposedBy": "HUMAN_INITIAL_INTENT",
+            "createdRevision": 1,
+            "lastModifiedRevision": 2,
+            "valueModifiedAtRevision": 1,
+            "confirmedAtRevision": 2,
+            "confirmationMode": "OPERATOR_RECORDED",
+            "revisionHistory": [
+              {
+                "revision": 2,
+                "previousValue": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+                "newValue": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+                "action": "CONFIRM",
+                "actorId": "operator-1"
+              }
+            ],
+            "staleReason": null,
+            "confirmationInvalidatedAtRevision": null
+          },
+          {
+            "nodeId": "req-validator",
+            "title": "Config Validator",
+            "value": "validateConfig enforcing required and types",
+            "essential": true,
+            "status": "CONFIRMED",
+            "blocking": false,
+            "dependsOn": [],
+            "uncertainty": {
+              "level": "LOW",
+              "reason": "Explicit confirmation"
+            },
+            "proposedBy": "HUMAN_OPERATOR",
+            "createdRevision": 3,
+            "lastModifiedRevision": 4,
+            "valueModifiedAtRevision": 3,
+            "confirmedAtRevision": 4,
+            "confirmationMode": "OPERATOR_RECORDED",
+            "revisionHistory": [
+              {
+                "revision": 4,
+                "previousValue": "validateConfig enforcing required and types",
+                "newValue": "validateConfig enforcing required and types",
+                "action": "CONFIRM",
+                "actorId": "operator-1"
+              }
+            ],
+            "staleReason": null,
+            "confirmationInvalidatedAtRevision": null
+          },
+          {
+            "nodeId": "req-formatter",
+            "title": "Config Diff Formatter",
+            "value": "diffConfigs returning { added, removed, changed }",
+            "essential": true,
+            "status": "OPEN",
+            "blocking": false,
+            "dependsOn": [],
+            "uncertainty": {
+              "level": "MEDIUM",
+              "reason": "Added requirement"
+            },
+            "proposedBy": "HUMAN_OPERATOR",
+            "createdRevision": 5,
+            "lastModifiedRevision": 5,
+            "valueModifiedAtRevision": 5,
+            "confirmedAtRevision": null,
+            "confirmationMode": null,
+            "revisionHistory": []
+          }
+        ],
+        "recalibrationTrace": null
+      },
+      {
+        "revision": 6,
+        "turnIndex": 6,
+        "revisionHash": "4AB0CFC2418B1328E0D1E6827ED28A82139C123BDB897F130F37781508735AE6",
+        "rawIntent": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+        "domain": "WEBSITE_ENGINEERING",
+        "compiledStale": true,
+        "nodes": [
+          {
+            "nodeId": "req-objective",
+            "type": "OBJECTIVE",
+            "label": "Primary Objective",
+            "value": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+            "status": "CONFIRMED",
+            "blocking": true,
+            "essential": true,
+            "dependsOn": [],
+            "uncertainty": {
+              "level": "LOW",
+              "reason": "Explicit confirmation"
+            },
+            "proposedBy": "HUMAN_INITIAL_INTENT",
+            "createdRevision": 1,
+            "lastModifiedRevision": 2,
+            "valueModifiedAtRevision": 1,
+            "confirmedAtRevision": 2,
+            "confirmationMode": "OPERATOR_RECORDED",
+            "revisionHistory": [
+              {
+                "revision": 2,
+                "previousValue": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+                "newValue": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+                "action": "CONFIRM",
+                "actorId": "operator-1"
+              }
+            ],
+            "staleReason": null,
+            "confirmationInvalidatedAtRevision": null
+          },
+          {
+            "nodeId": "req-validator",
+            "title": "Config Validator",
+            "value": "validateConfig enforcing required and types",
+            "essential": true,
+            "status": "CONFIRMED",
+            "blocking": false,
+            "dependsOn": [],
+            "uncertainty": {
+              "level": "LOW",
+              "reason": "Explicit confirmation"
+            },
+            "proposedBy": "HUMAN_OPERATOR",
+            "createdRevision": 3,
+            "lastModifiedRevision": 4,
+            "valueModifiedAtRevision": 3,
+            "confirmedAtRevision": 4,
+            "confirmationMode": "OPERATOR_RECORDED",
+            "revisionHistory": [
+              {
+                "revision": 4,
+                "previousValue": "validateConfig enforcing required and types",
+                "newValue": "validateConfig enforcing required and types",
+                "action": "CONFIRM",
+                "actorId": "operator-1"
+              }
+            ],
+            "staleReason": null,
+            "confirmationInvalidatedAtRevision": null
+          },
+          {
+            "nodeId": "req-formatter",
+            "title": "Config Diff Formatter",
+            "value": "diffConfigs returning { added, removed, changed }",
+            "essential": true,
+            "status": "CONFIRMED",
+            "blocking": false,
+            "dependsOn": [],
+            "uncertainty": {
+              "level": "LOW",
+              "reason": "Explicit confirmation"
+            },
+            "proposedBy": "HUMAN_OPERATOR",
+            "createdRevision": 5,
+            "lastModifiedRevision": 6,
+            "valueModifiedAtRevision": 5,
+            "confirmedAtRevision": 6,
+            "confirmationMode": "OPERATOR_RECORDED",
+            "revisionHistory": [
+              {
+                "revision": 6,
+                "previousValue": "diffConfigs returning { added, removed, changed }",
+                "newValue": "diffConfigs returning { added, removed, changed }",
+                "action": "CONFIRM",
+                "actorId": "operator-1"
+              }
+            ],
+            "staleReason": null,
+            "confirmationInvalidatedAtRevision": null
+          }
+        ],
+        "recalibrationTrace": null
+      },
+      {
+        "revision": 7,
+        "turnIndex": 7,
+        "revisionHash": "9973743CD3C32D35BE19C32C3480B4E89E7432AAC918AE4FC5985CB0DAD38A84",
+        "rawIntent": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+        "domain": "WEBSITE_ENGINEERING",
+        "compiledStale": true,
+        "nodes": [
+          {
+            "nodeId": "req-objective",
+            "type": "OBJECTIVE",
+            "label": "Primary Objective",
+            "value": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+            "status": "CONFIRMED",
+            "blocking": true,
+            "essential": true,
+            "dependsOn": [],
+            "uncertainty": {
+              "level": "LOW",
+              "reason": "Explicit confirmation"
+            },
+            "proposedBy": "HUMAN_INITIAL_INTENT",
+            "createdRevision": 1,
+            "lastModifiedRevision": 2,
+            "valueModifiedAtRevision": 1,
+            "confirmedAtRevision": 2,
+            "confirmationMode": "OPERATOR_RECORDED",
+            "revisionHistory": [
+              {
+                "revision": 2,
+                "previousValue": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+                "newValue": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+                "action": "CONFIRM",
+                "actorId": "operator-1"
+              }
+            ],
+            "staleReason": null,
+            "confirmationInvalidatedAtRevision": null
+          },
+          {
+            "nodeId": "req-validator",
+            "title": "Config Validator",
+            "value": "validateConfig enforcing required and types",
+            "essential": true,
+            "status": "CONFIRMED",
+            "blocking": false,
+            "dependsOn": [],
+            "uncertainty": {
+              "level": "LOW",
+              "reason": "Explicit confirmation"
+            },
+            "proposedBy": "HUMAN_OPERATOR",
+            "createdRevision": 3,
+            "lastModifiedRevision": 4,
+            "valueModifiedAtRevision": 3,
+            "confirmedAtRevision": 4,
+            "confirmationMode": "OPERATOR_RECORDED",
+            "revisionHistory": [
+              {
+                "revision": 4,
+                "previousValue": "validateConfig enforcing required and types",
+                "newValue": "validateConfig enforcing required and types",
+                "action": "CONFIRM",
+                "actorId": "operator-1"
+              }
+            ],
+            "staleReason": null,
+            "confirmationInvalidatedAtRevision": null
+          },
+          {
+            "nodeId": "req-formatter",
+            "title": "Config Diff Formatter",
+            "value": "diffConfigs returning { added, removed, changed }",
+            "essential": true,
+            "status": "CONFIRMED",
+            "blocking": false,
+            "dependsOn": [],
+            "uncertainty": {
+              "level": "LOW",
+              "reason": "Explicit confirmation"
+            },
+            "proposedBy": "HUMAN_OPERATOR",
+            "createdRevision": 5,
+            "lastModifiedRevision": 6,
+            "valueModifiedAtRevision": 5,
+            "confirmedAtRevision": 6,
+            "confirmationMode": "OPERATOR_RECORDED",
+            "revisionHistory": [
+              {
+                "revision": 6,
+                "previousValue": "diffConfigs returning { added, removed, changed }",
+                "newValue": "diffConfigs returning { added, removed, changed }",
+                "action": "CONFIRM",
+                "actorId": "operator-1"
+              }
+            ],
+            "staleReason": null,
+            "confirmationInvalidatedAtRevision": null
+          },
+          {
+            "nodeId": "req-tests",
+            "title": "Unit Tests",
+            "value": "Unit tests for configGuard",
+            "dependsOn": [
+              "req-validator"
+            ],
+            "essential": true,
+            "status": "OPEN",
+            "blocking": false,
+            "uncertainty": {
+              "level": "MEDIUM",
+              "reason": "Added requirement"
+            },
+            "proposedBy": "HUMAN_OPERATOR",
+            "createdRevision": 7,
+            "lastModifiedRevision": 7,
+            "valueModifiedAtRevision": 7,
+            "confirmedAtRevision": null,
+            "confirmationMode": null,
+            "revisionHistory": []
+          }
+        ],
+        "recalibrationTrace": null
+      },
+      {
+        "revision": 8,
+        "turnIndex": 8,
+        "revisionHash": "87ECFC8F9C16A0B1CCAEB3A4601F1ECE8F542824536F406C53D1ECEB334135C9",
+        "rawIntent": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+        "domain": "WEBSITE_ENGINEERING",
+        "compiledStale": true,
+        "nodes": [
+          {
+            "nodeId": "req-objective",
+            "type": "OBJECTIVE",
+            "label": "Primary Objective",
+            "value": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+            "status": "CONFIRMED",
+            "blocking": true,
+            "essential": true,
+            "dependsOn": [],
+            "uncertainty": {
+              "level": "LOW",
+              "reason": "Explicit confirmation"
+            },
+            "proposedBy": "HUMAN_INITIAL_INTENT",
+            "createdRevision": 1,
+            "lastModifiedRevision": 2,
+            "valueModifiedAtRevision": 1,
+            "confirmedAtRevision": 2,
+            "confirmationMode": "OPERATOR_RECORDED",
+            "revisionHistory": [
+              {
+                "revision": 2,
+                "previousValue": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+                "newValue": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+                "action": "CONFIRM",
+                "actorId": "operator-1"
+              }
+            ],
+            "staleReason": null,
+            "confirmationInvalidatedAtRevision": null
+          },
+          {
+            "nodeId": "req-validator",
+            "title": "Config Validator",
+            "value": "validateConfig enforcing required and types",
+            "essential": true,
+            "status": "CONFIRMED",
+            "blocking": false,
+            "dependsOn": [],
+            "uncertainty": {
+              "level": "LOW",
+              "reason": "Explicit confirmation"
+            },
+            "proposedBy": "HUMAN_OPERATOR",
+            "createdRevision": 3,
+            "lastModifiedRevision": 4,
+            "valueModifiedAtRevision": 3,
+            "confirmedAtRevision": 4,
+            "confirmationMode": "OPERATOR_RECORDED",
+            "revisionHistory": [
+              {
+                "revision": 4,
+                "previousValue": "validateConfig enforcing required and types",
+                "newValue": "validateConfig enforcing required and types",
+                "action": "CONFIRM",
+                "actorId": "operator-1"
+              }
+            ],
+            "staleReason": null,
+            "confirmationInvalidatedAtRevision": null
+          },
+          {
+            "nodeId": "req-formatter",
+            "title": "Config Diff Formatter",
+            "value": "diffConfigs returning { added, removed, changed }",
+            "essential": true,
+            "status": "CONFIRMED",
+            "blocking": false,
+            "dependsOn": [],
+            "uncertainty": {
+              "level": "LOW",
+              "reason": "Explicit confirmation"
+            },
+            "proposedBy": "HUMAN_OPERATOR",
+            "createdRevision": 5,
+            "lastModifiedRevision": 6,
+            "valueModifiedAtRevision": 5,
+            "confirmedAtRevision": 6,
+            "confirmationMode": "OPERATOR_RECORDED",
+            "revisionHistory": [
+              {
+                "revision": 6,
+                "previousValue": "diffConfigs returning { added, removed, changed }",
+                "newValue": "diffConfigs returning { added, removed, changed }",
+                "action": "CONFIRM",
+                "actorId": "operator-1"
+              }
+            ],
+            "staleReason": null,
+            "confirmationInvalidatedAtRevision": null
+          },
+          {
+            "nodeId": "req-tests",
+            "title": "Unit Tests",
+            "value": "Unit tests for configGuard",
+            "dependsOn": [
+              "req-validator"
+            ],
+            "essential": true,
+            "status": "CONFIRMED",
+            "blocking": false,
+            "uncertainty": {
+              "level": "LOW",
+              "reason": "Explicit confirmation"
+            },
+            "proposedBy": "HUMAN_OPERATOR",
+            "createdRevision": 7,
+            "lastModifiedRevision": 8,
+            "valueModifiedAtRevision": 7,
+            "confirmedAtRevision": 8,
+            "confirmationMode": "OPERATOR_RECORDED",
+            "revisionHistory": [
+              {
+                "revision": 8,
+                "previousValue": "Unit tests for configGuard",
+                "newValue": "Unit tests for configGuard",
+                "action": "CONFIRM",
+                "actorId": "operator-1"
+              }
+            ],
+            "staleReason": null,
+            "confirmationInvalidatedAtRevision": null
+          }
+        ],
+        "recalibrationTrace": null
+      },
+      {
+        "revision": 9,
+        "turnIndex": 9,
+        "revisionHash": "9C6ADA7CE124D5E41C5E22182D187D232197AC888E36EE3EAA11A264D477D7D9",
+        "rawIntent": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+        "domain": "WEBSITE_ENGINEERING",
+        "compiledStale": true,
+        "nodes": [
+          {
+            "nodeId": "req-objective",
+            "type": "OBJECTIVE",
+            "label": "Primary Objective",
+            "value": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+            "status": "CONFIRMED",
+            "blocking": true,
+            "essential": true,
+            "dependsOn": [],
+            "uncertainty": {
+              "level": "LOW",
+              "reason": "Explicit confirmation"
+            },
+            "proposedBy": "HUMAN_INITIAL_INTENT",
+            "createdRevision": 1,
+            "lastModifiedRevision": 2,
+            "valueModifiedAtRevision": 1,
+            "confirmedAtRevision": 2,
+            "confirmationMode": "OPERATOR_RECORDED",
+            "revisionHistory": [
+              {
+                "revision": 2,
+                "previousValue": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+                "newValue": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+                "action": "CONFIRM",
+                "actorId": "operator-1"
+              }
+            ],
+            "staleReason": null,
+            "confirmationInvalidatedAtRevision": null
+          },
+          {
+            "nodeId": "req-validator",
+            "title": "Config Validator",
+            "value": "validateConfig enforcing required and types",
+            "essential": true,
+            "status": "CONFIRMED",
+            "blocking": false,
+            "dependsOn": [],
+            "uncertainty": {
+              "level": "LOW",
+              "reason": "Explicit confirmation"
+            },
+            "proposedBy": "HUMAN_OPERATOR",
+            "createdRevision": 3,
+            "lastModifiedRevision": 4,
+            "valueModifiedAtRevision": 3,
+            "confirmedAtRevision": 4,
+            "confirmationMode": "OPERATOR_RECORDED",
+            "revisionHistory": [
+              {
+                "revision": 4,
+                "previousValue": "validateConfig enforcing required and types",
+                "newValue": "validateConfig enforcing required and types",
+                "action": "CONFIRM",
+                "actorId": "operator-1"
+              }
+            ],
+            "staleReason": null,
+            "confirmationInvalidatedAtRevision": null
+          },
+          {
+            "nodeId": "req-formatter",
+            "title": "Config Diff Formatter",
+            "value": "diffConfigs returning { added, removed, changed }",
+            "essential": true,
+            "status": "CONFIRMED",
+            "blocking": false,
+            "dependsOn": [],
+            "uncertainty": {
+              "level": "LOW",
+              "reason": "Explicit confirmation"
+            },
+            "proposedBy": "HUMAN_OPERATOR",
+            "createdRevision": 5,
+            "lastModifiedRevision": 6,
+            "valueModifiedAtRevision": 5,
+            "confirmedAtRevision": 6,
+            "confirmationMode": "OPERATOR_RECORDED",
+            "revisionHistory": [
+              {
+                "revision": 6,
+                "previousValue": "diffConfigs returning { added, removed, changed }",
+                "newValue": "diffConfigs returning { added, removed, changed }",
+                "action": "CONFIRM",
+                "actorId": "operator-1"
+              }
+            ],
+            "staleReason": null,
+            "confirmationInvalidatedAtRevision": null
+          },
+          {
+            "nodeId": "req-tests",
+            "title": "Unit Tests",
+            "value": "Unit tests for configGuard",
+            "dependsOn": [
+              "req-validator"
+            ],
+            "essential": true,
+            "status": "CONFIRMED",
+            "blocking": false,
+            "uncertainty": {
+              "level": "LOW",
+              "reason": "Explicit confirmation"
+            },
+            "proposedBy": "HUMAN_OPERATOR",
+            "createdRevision": 7,
+            "lastModifiedRevision": 8,
+            "valueModifiedAtRevision": 7,
+            "confirmedAtRevision": 8,
+            "confirmationMode": "OPERATOR_RECORDED",
+            "revisionHistory": [
+              {
+                "revision": 8,
+                "previousValue": "Unit tests for configGuard",
+                "newValue": "Unit tests for configGuard",
+                "action": "CONFIRM",
+                "actorId": "operator-1"
+              }
+            ],
+            "staleReason": null,
+            "confirmationInvalidatedAtRevision": null
+          },
+          {
+            "nodeId": "req-deliverables",
+            "title": "Deliverables",
+            "value": "src/configGuard.mjs, test/configGuard.test.mjs, README.md, MANIFEST.sha256",
+            "essential": true,
+            "status": "OPEN",
+            "blocking": false,
+            "dependsOn": [],
+            "uncertainty": {
+              "level": "MEDIUM",
+              "reason": "Added requirement"
+            },
+            "proposedBy": "HUMAN_OPERATOR",
+            "createdRevision": 9,
+            "lastModifiedRevision": 9,
+            "valueModifiedAtRevision": 9,
+            "confirmedAtRevision": null,
+            "confirmationMode": null,
+            "revisionHistory": []
+          }
+        ],
+        "recalibrationTrace": null
+      },
+      {
+        "revision": 10,
+        "turnIndex": 10,
+        "revisionHash": "CDA5A2A1CF16ACA53549DC7A46BFC203B0CC47C68CD3E0126171F44F512BD3E9",
+        "rawIntent": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+        "domain": "WEBSITE_ENGINEERING",
+        "compiledStale": true,
+        "nodes": [
+          {
+            "nodeId": "req-objective",
+            "type": "OBJECTIVE",
+            "label": "Primary Objective",
+            "value": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+            "status": "CONFIRMED",
+            "blocking": true,
+            "essential": true,
+            "dependsOn": [],
+            "uncertainty": {
+              "level": "LOW",
+              "reason": "Explicit confirmation"
+            },
+            "proposedBy": "HUMAN_INITIAL_INTENT",
+            "createdRevision": 1,
+            "lastModifiedRevision": 2,
+            "valueModifiedAtRevision": 1,
+            "confirmedAtRevision": 2,
+            "confirmationMode": "OPERATOR_RECORDED",
+            "revisionHistory": [
+              {
+                "revision": 2,
+                "previousValue": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+                "newValue": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+                "action": "CONFIRM",
+                "actorId": "operator-1"
+              }
+            ],
+            "staleReason": null,
+            "confirmationInvalidatedAtRevision": null
+          },
+          {
+            "nodeId": "req-validator",
+            "title": "Config Validator",
+            "value": "validateConfig enforcing required and types",
+            "essential": true,
+            "status": "CONFIRMED",
+            "blocking": false,
+            "dependsOn": [],
+            "uncertainty": {
+              "level": "LOW",
+              "reason": "Explicit confirmation"
+            },
+            "proposedBy": "HUMAN_OPERATOR",
+            "createdRevision": 3,
+            "lastModifiedRevision": 4,
+            "valueModifiedAtRevision": 3,
+            "confirmedAtRevision": 4,
+            "confirmationMode": "OPERATOR_RECORDED",
+            "revisionHistory": [
+              {
+                "revision": 4,
+                "previousValue": "validateConfig enforcing required and types",
+                "newValue": "validateConfig enforcing required and types",
+                "action": "CONFIRM",
+                "actorId": "operator-1"
+              }
+            ],
+            "staleReason": null,
+            "confirmationInvalidatedAtRevision": null
+          },
+          {
+            "nodeId": "req-formatter",
+            "title": "Config Diff Formatter",
+            "value": "diffConfigs returning { added, removed, changed }",
+            "essential": true,
+            "status": "CONFIRMED",
+            "blocking": false,
+            "dependsOn": [],
+            "uncertainty": {
+              "level": "LOW",
+              "reason": "Explicit confirmation"
+            },
+            "proposedBy": "HUMAN_OPERATOR",
+            "createdRevision": 5,
+            "lastModifiedRevision": 6,
+            "valueModifiedAtRevision": 5,
+            "confirmedAtRevision": 6,
+            "confirmationMode": "OPERATOR_RECORDED",
+            "revisionHistory": [
+              {
+                "revision": 6,
+                "previousValue": "diffConfigs returning { added, removed, changed }",
+                "newValue": "diffConfigs returning { added, removed, changed }",
+                "action": "CONFIRM",
+                "actorId": "operator-1"
+              }
+            ],
+            "staleReason": null,
+            "confirmationInvalidatedAtRevision": null
+          },
+          {
+            "nodeId": "req-tests",
+            "title": "Unit Tests",
+            "value": "Unit tests for configGuard",
+            "dependsOn": [
+              "req-validator"
+            ],
+            "essential": true,
+            "status": "CONFIRMED",
+            "blocking": false,
+            "uncertainty": {
+              "level": "LOW",
+              "reason": "Explicit confirmation"
+            },
+            "proposedBy": "HUMAN_OPERATOR",
+            "createdRevision": 7,
+            "lastModifiedRevision": 8,
+            "valueModifiedAtRevision": 7,
+            "confirmedAtRevision": 8,
+            "confirmationMode": "OPERATOR_RECORDED",
+            "revisionHistory": [
+              {
+                "revision": 8,
+                "previousValue": "Unit tests for configGuard",
+                "newValue": "Unit tests for configGuard",
+                "action": "CONFIRM",
+                "actorId": "operator-1"
+              }
+            ],
+            "staleReason": null,
+            "confirmationInvalidatedAtRevision": null
+          },
+          {
+            "nodeId": "req-deliverables",
+            "title": "Deliverables",
+            "value": "src/configGuard.mjs, test/configGuard.test.mjs, README.md, MANIFEST.sha256",
+            "essential": true,
+            "status": "CONFIRMED",
+            "blocking": false,
+            "dependsOn": [],
+            "uncertainty": {
+              "level": "LOW",
+              "reason": "Explicit confirmation"
+            },
+            "proposedBy": "HUMAN_OPERATOR",
+            "createdRevision": 9,
+            "lastModifiedRevision": 10,
+            "valueModifiedAtRevision": 9,
+            "confirmedAtRevision": 10,
+            "confirmationMode": "OPERATOR_RECORDED",
+            "revisionHistory": [
+              {
+                "revision": 10,
+                "previousValue": "src/configGuard.mjs, test/configGuard.test.mjs, README.md, MANIFEST.sha256",
+                "newValue": "src/configGuard.mjs, test/configGuard.test.mjs, README.md, MANIFEST.sha256",
+                "action": "CONFIRM",
+                "actorId": "operator-1"
+              }
+            ],
+            "staleReason": null,
+            "confirmationInvalidatedAtRevision": null
+          }
+        ],
+        "recalibrationTrace": null
+      }
+    ],
+    "blockedProposals": [],
+    "contradictionResolutions": [],
+    "pipelineBindings": [
+      {
+        "simulationId": "sim-61d5ee58-4c86-46b5-8686-9d699f06775d",
+        "boundSessionId": "mt-b8515947-833b-4b44-98ff-07da34f9f852",
+        "boundRevision": 10,
+        "boundRevisionHash": "CDA5A2A1CF16ACA53549DC7A46BFC203B0CC47C68CD3E0126171F44F512BD3E9",
+        "boundContractHash": "AD9B43486ECB62E295B40E192AC82BD3CE7B56E4F0840AA3612C5F00F35B2533",
+        "staleByGraphRevision": false,
+        "invalidatedAtRevision": null,
+        "invalidationReason": null
+      }
+    ],
+    "contradictionRegistry": {},
+    "graph": {
+      "rawIntent": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+      "domain": "WEBSITE_ENGINEERING",
+      "compiledStale": false,
+      "exclusionPairs": [],
+      "nodes": [
+        {
+          "nodeId": "req-objective",
+          "type": "OBJECTIVE",
+          "label": "Primary Objective",
+          "value": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+          "status": "CONFIRMED",
+          "blocking": true,
+          "essential": true,
+          "dependsOn": [],
+          "uncertainty": {
+            "level": "LOW",
+            "reason": "Explicit confirmation"
+          },
+          "proposedBy": "HUMAN_INITIAL_INTENT",
+          "createdRevision": 1,
+          "lastModifiedRevision": 2,
+          "valueModifiedAtRevision": 1,
+          "confirmedAtRevision": 2,
+          "confirmationMode": "OPERATOR_RECORDED",
+          "revisionHistory": [
+            {
+              "revision": 2,
+              "previousValue": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+              "newValue": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+              "action": "CONFIRM",
+              "actorId": "operator-1"
+            }
+          ],
+          "staleReason": null,
+          "confirmationInvalidatedAtRevision": null
+        },
+        {
+          "nodeId": "req-validator",
+          "title": "Config Validator",
+          "value": "validateConfig enforcing required and types",
+          "essential": true,
+          "status": "CONFIRMED",
+          "blocking": false,
+          "dependsOn": [],
+          "uncertainty": {
+            "level": "LOW",
+            "reason": "Explicit confirmation"
+          },
+          "proposedBy": "HUMAN_OPERATOR",
+          "createdRevision": 3,
+          "lastModifiedRevision": 4,
+          "valueModifiedAtRevision": 3,
+          "confirmedAtRevision": 4,
+          "confirmationMode": "OPERATOR_RECORDED",
+          "revisionHistory": [
+            {
+              "revision": 4,
+              "previousValue": "validateConfig enforcing required and types",
+              "newValue": "validateConfig enforcing required and types",
+              "action": "CONFIRM",
+              "actorId": "operator-1"
+            }
+          ],
+          "staleReason": null,
+          "confirmationInvalidatedAtRevision": null
+        },
+        {
+          "nodeId": "req-formatter",
+          "title": "Config Diff Formatter",
+          "value": "diffConfigs returning { added, removed, changed }",
+          "essential": true,
+          "status": "CONFIRMED",
+          "blocking": false,
+          "dependsOn": [],
+          "uncertainty": {
+            "level": "LOW",
+            "reason": "Explicit confirmation"
+          },
+          "proposedBy": "HUMAN_OPERATOR",
+          "createdRevision": 5,
+          "lastModifiedRevision": 6,
+          "valueModifiedAtRevision": 5,
+          "confirmedAtRevision": 6,
+          "confirmationMode": "OPERATOR_RECORDED",
+          "revisionHistory": [
+            {
+              "revision": 6,
+              "previousValue": "diffConfigs returning { added, removed, changed }",
+              "newValue": "diffConfigs returning { added, removed, changed }",
+              "action": "CONFIRM",
+              "actorId": "operator-1"
+            }
+          ],
+          "staleReason": null,
+          "confirmationInvalidatedAtRevision": null
+        },
+        {
+          "nodeId": "req-tests",
+          "title": "Unit Tests",
+          "value": "Unit tests for configGuard",
+          "dependsOn": [
+            "req-validator"
+          ],
+          "essential": true,
+          "status": "CONFIRMED",
+          "blocking": false,
+          "uncertainty": {
+            "level": "LOW",
+            "reason": "Explicit confirmation"
+          },
+          "proposedBy": "HUMAN_OPERATOR",
+          "createdRevision": 7,
+          "lastModifiedRevision": 8,
+          "valueModifiedAtRevision": 7,
+          "confirmedAtRevision": 8,
+          "confirmationMode": "OPERATOR_RECORDED",
+          "revisionHistory": [
+            {
+              "revision": 8,
+              "previousValue": "Unit tests for configGuard",
+              "newValue": "Unit tests for configGuard",
+              "action": "CONFIRM",
+              "actorId": "operator-1"
+            }
+          ],
+          "staleReason": null,
+          "confirmationInvalidatedAtRevision": null
+        },
+        {
+          "nodeId": "req-deliverables",
+          "title": "Deliverables",
+          "value": "src/configGuard.mjs, test/configGuard.test.mjs, README.md, MANIFEST.sha256",
+          "essential": true,
+          "status": "CONFIRMED",
+          "blocking": false,
+          "dependsOn": [],
+          "uncertainty": {
+            "level": "LOW",
+            "reason": "Explicit confirmation"
+          },
+          "proposedBy": "HUMAN_OPERATOR",
+          "createdRevision": 9,
+          "lastModifiedRevision": 10,
+          "valueModifiedAtRevision": 9,
+          "confirmedAtRevision": 10,
+          "confirmationMode": "OPERATOR_RECORDED",
+          "revisionHistory": [
+            {
+              "revision": 10,
+              "previousValue": "src/configGuard.mjs, test/configGuard.test.mjs, README.md, MANIFEST.sha256",
+              "newValue": "src/configGuard.mjs, test/configGuard.test.mjs, README.md, MANIFEST.sha256",
+              "action": "CONFIRM",
+              "actorId": "operator-1"
+            }
+          ],
+          "staleReason": null,
+          "confirmationInvalidatedAtRevision": null
+        }
+      ]
+    }
+  },
+  "readiness": {
+    "engineeringReady": true,
+    "classification": "ENGINEERING_READY",
+    "blockingOpen": [],
+    "stoppingReason": "ALL_BLOCKING_CONFIRMED",
+    "contradictionReport": {
+      "boundedDeterministicOnly": true,
+      "unrestrictedNlSupported": false,
+      "hasBlockingContradictions": false,
+      "blockingContradictions": [],
+      "provenContradictions": [],
+      "suspectedIncompatibilities": [],
+      "insufficientInformation": [],
+      "findings": []
+    },
+    "confirmationAudit": {
+      "scriptedDemoCount": 0,
+      "operatorRecordedCount": 5,
+      "independentHumanApprovalVerified": false
+    }
+  },
+  "compiled": {
+    "contractPayload": {
+      "taskId": "config-guard-cli",
+      "projectDir": "C:\\Users\\rehan\\.gemini\\antigravity\\scratch\\vibegraph\\.local-tests\\phase2-pilot-2\\trials\\arm-c",
+      "scope": "src/configGuard.mjs, test/configGuard.test.mjs, README.md, MANIFEST.sha256",
+      "mandatoryRequirements": [
+        "req-deliverables: src/configGuard.mjs, test/configGuard.test.mjs, README.md, MANIFEST.sha256",
+        "req-formatter: diffConfigs returning { added, removed, changed }",
+        "req-objective: Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+        "req-session-binding: DF4A0760672B02F942D2B9925822EFF410208AE4D8D6AB4ADFC7A4A558992EF6",
+        "req-tests: Unit tests for configGuard",
+        "req-validator: validateConfig enforcing required and types",
+        "traceability-digest: 4DFB46F7AB46431B6A8D03B3C303ABEC28820E9350F1047B8EE1CC7342FF5B4D"
+      ],
+      "gates": [
+        {
+          "gateId": "tests",
+          "title": "Unit Tests",
+          "mandatory": true,
+          "dependsOn": [],
+          "tool": "run_command",
+          "command": "node --test test/configGuard.test.mjs"
+        }
+      ]
+    },
+    "traceability": [
+      {
+        "nodeId": "req-deliverables",
+        "status": "CONFIRMED",
+        "blocking": false,
+        "uncertainty": {
+          "level": "LOW",
+          "reason": "Explicit confirmation"
+        },
+        "value": "src/configGuard.mjs, test/configGuard.test.mjs, README.md, MANIFEST.sha256",
+        "dependsOn": [],
+        "provenance": [],
+        "representedInContract": true
+      },
+      {
+        "nodeId": "req-formatter",
+        "status": "CONFIRMED",
+        "blocking": false,
+        "uncertainty": {
+          "level": "LOW",
+          "reason": "Explicit confirmation"
+        },
+        "value": "diffConfigs returning { added, removed, changed }",
+        "dependsOn": [],
+        "provenance": [],
+        "representedInContract": true
+      },
+      {
+        "nodeId": "req-objective",
+        "status": "CONFIRMED",
+        "blocking": true,
+        "uncertainty": {
+          "level": "LOW",
+          "reason": "Explicit confirmation"
+        },
+        "value": "Build a website engineering config-guard-cli with validateConfig, diffConfigs, unit tests, README.md, and MANIFEST.sha256",
+        "dependsOn": [],
+        "provenance": [],
+        "representedInContract": true
+      },
+      {
+        "nodeId": "req-session-binding",
+        "status": "CONFIRMED",
+        "blocking": true,
+        "uncertainty": {
+          "level": "LOW",
+          "reason": "Deterministic session-to-contract binding"
+        },
+        "value": "DF4A0760672B02F942D2B9925822EFF410208AE4D8D6AB4ADFC7A4A558992EF6",
+        "dependsOn": [
+          "req-objective"
+        ],
+        "provenance": [],
+        "representedInContract": true
+      },
+      {
+        "nodeId": "req-tests",
+        "status": "CONFIRMED",
+        "blocking": false,
+        "uncertainty": {
+          "level": "LOW",
+          "reason": "Explicit confirmation"
+        },
+        "value": "Unit tests for configGuard",
+        "dependsOn": [
+          "req-validator"
+        ],
+        "provenance": [],
+        "representedInContract": true
+      },
+      {
+        "nodeId": "req-validator",
+        "status": "CONFIRMED",
+        "blocking": false,
+        "uncertainty": {
+          "level": "LOW",
+          "reason": "Explicit confirmation"
+        },
+        "value": "validateConfig enforcing required and types",
+        "dependsOn": [],
+        "provenance": [],
+        "representedInContract": true
+      }
+    ],
+    "traceabilityDigest": "4DFB46F7AB46431B6A8D03B3C303ABEC28820E9350F1047B8EE1CC7342FF5B4D",
+    "contractHash": "AD9B43486ECB62E295B40E192AC82BD3CE7B56E4F0840AA3612C5F00F35B2533",
+    "integrityNote": "contractHash provides deterministic checksum integrity, not authenticated origin.",
+    "sessionId": "mt-b8515947-833b-4b44-98ff-07da34f9f852",
+    "compiledAtRevision": 10,
+    "compiledFromRevisionHash": "CDA5A2A1CF16ACA53549DC7A46BFC203B0CC47C68CD3E0126171F44F512BD3E9",
+    "sessionBindingToken": "DF4A0760672B02F942D2B9925822EFF410208AE4D8D6AB4ADFC7A4A558992EF6",
+    "confirmationAudit": {
+      "scriptedDemoCount": 0,
+      "operatorRecordedCount": 5,
+      "independentHumanApprovalVerified": false
+    },
+    "actualVerifiedComplete": false
+  },
+  "binding": {
+    "simulationId": "sim-61d5ee58-4c86-46b5-8686-9d699f06775d",
+    "boundSessionId": "mt-b8515947-833b-4b44-98ff-07da34f9f852",
+    "boundRevision": 10,
+    "boundRevisionHash": "CDA5A2A1CF16ACA53549DC7A46BFC203B0CC47C68CD3E0126171F44F512BD3E9",
+    "boundContractHash": "AD9B43486ECB62E295B40E192AC82BD3CE7B56E4F0840AA3612C5F00F35B2533"
+  },
+  "receipts": [
+    {
+      "receiptId": "rcpt-tests-001",
+      "gateId": "tests",
+      "command": "node --test test/configGuard.test.mjs",
+      "status": "PASS",
+      "passed": 3,
+      "failed": 0,
+      "total": 3,
+      "timestamp": "2026-12-14T14:32:17.035Z",
+      "synthetic": true
+    }
+  ]
+}

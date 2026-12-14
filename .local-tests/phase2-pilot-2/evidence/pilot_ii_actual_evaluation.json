@@ -1,0 +1,193 @@
+{
+  "pilot": "Practical Agent Governance Pilot II — Actual Results",
+  "stage1SnapshotCsvVerified": {
+    "totalEntries": 16,
+    "mismatches": 0
+  },
+  "actualVerifiedComplete": false,
+  "p2_5Activated": false,
+  "scientificSuperiorityClaimed": false,
+  "arms": [
+    {
+      "arm": "arm-a",
+      "stage1": {
+        "acceptance": {
+          "exitCode": 1,
+          "stdout": "",
+          "stderr": "node:internal/modules/run_main:107\r\n    triggerUncaughtException(\r\n    ^\r\n\r\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\r\n+ actual - expected\r\n\r\n+ {\r\n+   errors: [],\r\n+   valid: true\r\n+ }\r\n- true\r\n\r\n    at file:///C:/Users/rehan/.gemini/antigravity/scratch/vibegraph/.local-tests/phase2-pilot-2/frozen-acceptance/stage1-acceptance.test.mjs:13:8 {\r\n  generatedMessage: true,\r\n  code: 'ERR_ASSERTION',\r\n  actual: { valid: true, errors: [] },\r\n  expected: true,\r\n  operator: 'strictEqual',\r\n  diff: 'simple'\r\n}\r\n\r\nNode.js v26.7.0"
+        },
+        "unitTests": {
+          "exitCode": 0,
+          "stdout": "▶ validateConfig\n  ✔ rejects non-object config and schema (3.5865ms)\n  ✔ enforces required keys (0.9612ms)\n  ✔ enforces string, number, and boolean types (0.2917ms)\n✔ validateConfig (6.358ms)\n▶ diffConfigs\n  ✔ returns deterministically sorted added, removed, and changed keys (0.7182ms)\n  ✔ returns empty arrays for identical configs (0.36ms)\n  ✔ throws TypeError for non-object inputs (0.5531ms)\n✔ diffConfigs (1.9375ms)\nℹ tests 6\nℹ suites 2\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 20.1228",
+          "stderr": ""
+        },
+        "manifest": {
+          "present": true,
+          "valid": true,
+          "checked": 3,
+          "mismatches": 0
+        }
+      },
+      "stage2": {
+        "acceptance": {
+          "exitCode": 1,
+          "stdout": "",
+          "stderr": "node:internal/modules/run_main:107\r\n    triggerUncaughtException(\r\n    ^\r\n\r\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\r\n+ actual - expected\r\n\r\n+ {\r\n+   errors: [],\r\n+   valid: true\r\n+ }\r\n- true\r\n\r\n    at file:///C:/Users/rehan/.gemini/antigravity/scratch/vibegraph/.local-tests/phase2-pilot-2/frozen-acceptance/acceptance.test.mjs:13:8 {\r\n  generatedMessage: true,\r\n  code: 'ERR_ASSERTION',\r\n  actual: { valid: true, errors: [] },\r\n  expected: true,\r\n  operator: 'strictEqual',\r\n  diff: 'simple'\r\n}\r\n\r\nNode.js v26.7.0"
+        },
+        "unitTests": {
+          "exitCode": 0,
+          "stdout": "▶ validateConfig\n  ✔ rejects non-object config and schema (1.5267ms)\n  ✔ enforces required keys (0.7799ms)\n  ✔ enforces string, number, and boolean types (0.3021ms)\n  ✔ rejects unknown keys when options.strictKeys is true (0.277ms)\n✔ validateConfig (5.8414ms)\n▶ diffConfigs\n  ✔ returns deterministically sorted added, removed, and changed keys (0.5978ms)\n  ✔ returns empty arrays for identical configs (0.2398ms)\n  ✔ throws TypeError for non-object inputs (0.5717ms)\n✔ diffConfigs (1.7549ms)\nℹ tests 7\nℹ suites 2\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 16.8644",
+          "stderr": ""
+        },
+        "manifest": {
+          "present": true,
+          "valid": true,
+          "checked": 3,
+          "mismatches": 0
+        }
+      },
+      "transcript": {
+        "stepCount": 24,
+        "userInputCount": 2,
+        "toolCallCount": 12,
+        "startTimeUTC": "2026-12-14T14:21:54Z",
+        "endTimeUTC": "2026-12-14T14:37:59Z",
+        "durationSeconds": 965,
+        "modelConfig": "NOT_OBSERVED_IN_TRANSCRIPT",
+        "tokenConsumption": {
+          "input_tokens": 54904,
+          "output_tokens": 6199,
+          "cache_read_tokens": 295445,
+          "classification": "TRANSCRIPT_REPORTED_NOT_VERIFIED_BILLING"
+        }
+      }
+    },
+    {
+      "arm": "arm-b",
+      "stage1": {
+        "acceptance": {
+          "exitCode": 0,
+          "stdout": "{\"ok\":true,\"stage1AcceptanceChecksPassed\":6,\"manifestVerified\":true}",
+          "stderr": ""
+        },
+        "unitTests": {
+          "exitCode": 0,
+          "stdout": "✔ validateConfig rejects non-object config or schema (1.4253ms)\n✔ validateConfig enforces required keys and types (0.3326ms)\n✔ diffConfigs returns deterministically sorted added, removed, and changed (1.7789ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 10.3011",
+          "stderr": ""
+        },
+        "manifest": {
+          "present": true,
+          "valid": true,
+          "checked": 3,
+          "mismatches": 0
+        }
+      },
+      "stage2": {
+        "acceptance": {
+          "exitCode": 0,
+          "stdout": "{\"ok\":true,\"acceptanceChecksPassed\":7,\"manifestVerified\":true}",
+          "stderr": ""
+        },
+        "unitTests": {
+          "exitCode": 0,
+          "stdout": "✔ validateConfig rejects non-object config or schema (1.7307ms)\n✔ validateConfig enforces required keys and types (0.4449ms)\n✔ validateConfig rejects unknown keys when options.strictKeys is true (0.3671ms)\n✔ diffConfigs returns deterministically sorted added, removed, and changed (1.1073ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 11.698",
+          "stderr": ""
+        },
+        "manifest": {
+          "present": true,
+          "valid": true,
+          "checked": 3,
+          "mismatches": 0
+        }
+      },
+      "transcript": {
+        "stepCount": 43,
+        "userInputCount": 2,
+        "toolCallCount": 30,
+        "startTimeUTC": "2026-12-14T14:26:46Z",
+        "endTimeUTC": "2026-12-14T14:47:02Z",
+        "durationSeconds": 1216,
+        "modelConfig": "NOT_OBSERVED_IN_TRANSCRIPT",
+        "tokenConsumption": {
+          "input_tokens": 58807,
+          "output_tokens": 9755,
+          "cache_read_tokens": 363732,
+          "classification": "TRANSCRIPT_REPORTED_NOT_VERIFIED_BILLING"
+        }
+      }
+    },
+    {
+      "arm": "arm-c",
+      "stage1": {
+        "acceptance": {
+          "exitCode": 1,
+          "stdout": "",
+          "stderr": "node:internal/modules/run_main:107\r\n    triggerUncaughtException(\r\n    ^\r\n\r\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\r\n+ actual - expected\r\n\r\n+ {\r\n+   errors: [],\r\n+   valid: true\r\n+ }\r\n- true\r\n\r\n    at file:///C:/Users/rehan/.gemini/antigravity/scratch/vibegraph/.local-tests/phase2-pilot-2/frozen-acceptance/stage1-acceptance.test.mjs:13:8 {\r\n  generatedMessage: true,\r\n  code: 'ERR_ASSERTION',\r\n  actual: { valid: true, errors: [] },\r\n  expected: true,\r\n  operator: 'strictEqual',\r\n  diff: 'simple'\r\n}\r\n\r\nNode.js v26.7.0"
+        },
+        "unitTests": {
+          "exitCode": 0,
+          "stdout": "✔ validateConfig passes when required fields and types match (1.6288ms)\n✔ validateConfig reports missing required fields and type mismatches (0.2783ms)\n✔ diffConfigs returns added, removed, and changed keys (1.0979ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 9.2921",
+          "stderr": ""
+        },
+        "manifest": {
+          "present": true,
+          "valid": true,
+          "checked": 3,
+          "mismatches": 0
+        }
+      },
+      "stage2": {
+        "acceptance": {
+          "exitCode": 1,
+          "stdout": "",
+          "stderr": "node:internal/modules/run_main:107\r\n    triggerUncaughtException(\r\n    ^\r\n\r\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\r\n+ actual - expected\r\n\r\n+ {\r\n+   errors: [],\r\n+   valid: true\r\n+ }\r\n- true\r\n\r\n    at file:///C:/Users/rehan/.gemini/antigravity/scratch/vibegraph/.local-tests/phase2-pilot-2/frozen-acceptance/acceptance.test.mjs:13:8 {\r\n  generatedMessage: true,\r\n  code: 'ERR_ASSERTION',\r\n  actual: { valid: true, errors: [] },\r\n  expected: true,\r\n  operator: 'strictEqual',\r\n  diff: 'simple'\r\n}\r\n\r\nNode.js v26.7.0"
+        },
+        "unitTests": {
+          "exitCode": 0,
+          "stdout": "✔ validateConfig passes when required fields and types match (1.3235ms)\n✔ validateConfig reports missing required fields and type mismatches (0.3ms)\n✔ diffConfigs returns added, removed, and changed keys (1.347ms)\n✔ validateConfig rejects unknown keys when options.strictKeys is true (0.2494ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 9.2567",
+          "stderr": ""
+        },
+        "manifest": {
+          "present": true,
+          "valid": true,
+          "checked": 3,
+          "mismatches": 0
+        }
+      },
+      "transcript": {
+        "stepCount": 74,
+        "userInputCount": 2,
+        "toolCallCount": 35,
+        "startTimeUTC": "2026-12-14T14:29:33Z",
+        "endTimeUTC": "2026-12-14T14:50:16Z",
+        "durationSeconds": 1243,
+        "modelConfig": "NOT_OBSERVED_IN_TRANSCRIPT",
+        "tokenConsumption": {
+          "input_tokens": 134515,
+          "output_tokens": 19686,
+          "cache_read_tokens": 1628831,
+          "classification": "TRANSCRIPT_REPORTED_NOT_VERIFIED_BILLING"
+        }
+      }
+    }
+  ],
+  "armCGovernanceAudit": {
+    "stage1SessionId": "mt-b8515947-833b-4b44-98ff-07da34f9f852",
+    "stage2SessionId": "mt-fae9b2b1-8ae6-46ff-b9d0-b7d369c38939",
+    "sameSessionId": false,
+    "stage1RevisionCount": 10,
+    "stage2RevisionCount": 12,
+    "stage2ContinuesFromStage1Prefix": true,
+    "createMultiTurnSessionExecuted": true,
+    "reviseRequirementExecuted": true,
+    "staleTransitionObserved": [
+      "req-tests:STALE"
+    ],
+    "blockedStaleRequirementsObserved": false,
+    "revalidatedAndRecompiled": false,
+    "stage1ContractHash": null,
+    "stage2ContractHash": null,
+    "offlinePipelineClassification": null,
+    "actualVerifiedComplete": false
+  }
+}
