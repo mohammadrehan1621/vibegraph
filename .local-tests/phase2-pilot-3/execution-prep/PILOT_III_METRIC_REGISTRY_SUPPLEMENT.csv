@@ -1,0 +1,6 @@
+metric_id,arm_a_value,arm_b_value,source,notes
+hook_derived_duration_sec,75.370,122.136,hook-events.jsonl,Hook-derived session activity duration (not operator wall-clock)
+hook_events_total,50,94,hook-events.jsonl,Total runtime hook events
+pre_invocation_events,10,21,hook-events.jsonl,PreInvocation hook events
+pre_tool_use_events,14,25,hook-events.jsonl,PreToolUse hook events
+raw_transcript_recovered,true,true,brain/<id>/logs/transcript.jsonl,Both raw transcripts present on disk

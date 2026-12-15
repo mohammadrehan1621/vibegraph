@@ -1,9 +1,9 @@
 {
-  "phase": "STAGE_1_SNAPSHOTS_VERIFIED",
+  "phase": "STAGE_2_ACTIVE",
   "modelConfig": "Gemini 4 Hydrogen",
   "thinkingConfig": "Medium",
   "stage1SnapshotsVerified": true,
-  "stage2Activated": false,
+  "stage2Activated": true,
   "finalEvaluationCompleted": false,
   "verifiedSnapshotManifest": {
     "snapshots/stage1/arm-a/.vibegraph/hook-events.jsonl": "3AD1F28CAFC588D6FE35F1C1396C50C6F9FA5A521DB1E0532250313DF6ED7EB2",
@@ -27,6 +27,10 @@
       "phase": "STAGE_1_SNAPSHOTS_VERIFIED",
       "csvEntriesVerified": 11,
       "at": "2026-12-15T07:29:06.692Z"
+    },
+    {
+      "phase": "STAGE_2_ACTIVE",
+      "at": "2026-12-15T07:32:38.680Z"
     }
   ],
   "operatorAuthorization": "AUTHORIZED_STAGE_1_2026-12-15T12:51:43+05:30"
