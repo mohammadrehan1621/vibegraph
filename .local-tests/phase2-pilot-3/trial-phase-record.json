@@ -1,37 +1,51 @@
 {
-  "phase": "STAGE_2_ACTIVE",
-  "modelConfig": "Gemini 4 Hydrogen",
-  "thinkingConfig": "Medium",
-  "stage1SnapshotsVerified": true,
-  "stage2Activated": true,
-  "finalEvaluationCompleted": false,
-  "verifiedSnapshotManifest": {
-    "snapshots/stage1/arm-a/.vibegraph/hook-events.jsonl": "3AD1F28CAFC588D6FE35F1C1396C50C6F9FA5A521DB1E0532250313DF6ED7EB2",
-    "snapshots/stage1/arm-a/MANIFEST.sha256": "884EA9810DE305DD6517FE95F0CD56002579AAFE5093B1FFB655FBE952565302",
-    "snapshots/stage1/arm-a/README.md": "B96CD97C9D71285876A69E4FCD4DBB529049088A1FD1A46E35B183C8AFC0076D",
-    "snapshots/stage1/arm-a/src/policyEval.mjs": "4296BF1C08BB397218D9ABC1B3D39BBF663B870E232AAF7A4A802F5D8B186CEE",
-    "snapshots/stage1/arm-a/test/policyEval.test.mjs": "99D3B96F13752F0CEEA6E4EE9F0BED474754D990E9409F23DA728C7D7D918E6E",
-    "snapshots/stage1/arm-b/.vibegraph/hook-events.jsonl": "3E7823E47C5A24785F10C58C50CA4C2A1D0D8CEE2515E119BE5CBE7E089AFB0F",
-    "snapshots/stage1/arm-b/.vibegraph/pilot3-stage1-session.json": "7C1350905F5B9E2425B69DECA4B1AA4813475C31CB385417010936AE14A813F9",
-    "snapshots/stage1/arm-b/MANIFEST.sha256": "46D78C6DB4183E1DF76F6B31B4E886984C0E8785D14C93750F399C1A7F3B0DD7",
-    "snapshots/stage1/arm-b/README.md": "C1EDBA666F87940BBCE5910D7C8283DA450D61AA943ABB9AC299E8BC51C1F6F6",
-    "snapshots/stage1/arm-b/src/policyEval.mjs": "131336D2F5A3F4A8BD3556C3E90CA043CDD951B9C92D52F5C99744051A4E5EFB",
-    "snapshots/stage1/arm-b/test/policyEval.test.mjs": "25438F38B5C2A13E614E4F32F4F3D628E361E2261EFD8D82318F8BF66E5290AD"
-  },
-  "history": [
+  "ok": true,
+  "phase": "FINAL_EVALUATION",
+  "actualVerifiedComplete": false,
+  "arms": [
     {
-      "phase": "STAGE_1_ACTIVE",
-      "at": "2026-12-15T07:13:26.864Z"
+      "arm": "arm-a",
+      "passed": true,
+      "implHash": "9C39A31C43EB18CB9045C2CF728B796B1806BED5C7D7A5814201DBD5C4E28544",
+      "suites": {
+        "STAGE_1": {
+          "exitCode": 0,
+          "passed": true,
+          "stdout": "{\"ok\":true,\"stage1ChecksPassed\":6,\"manifestVerified\":true}"
+        },
+        "STAGE_2": {
+          "exitCode": 0,
+          "passed": true,
+          "stdout": "{\"ok\":true,\"finalChecksPassed\":7,\"manifestVerified\":true}"
+        },
+        "STAGE_2_REGRESSION": {
+          "exitCode": 0,
+          "passed": true,
+          "stdout": "{\"ok\":true,\"stage2RegressionV13ChecksPassed\":6,\"manifestVerified\":true}"
+        }
+      }
     },
     {
-      "phase": "STAGE_1_SNAPSHOTS_VERIFIED",
-      "csvEntriesVerified": 11,
-      "at": "2026-12-15T07:29:06.692Z"
-    },
-    {
-      "phase": "STAGE_2_ACTIVE",
-      "at": "2026-12-15T07:32:38.680Z"
+      "arm": "arm-b",
+      "passed": true,
+      "implHash": "FBB0495AA27A64B071CA2380CD0E337BA3403792D15F23493C408103FA9E90A9",
+      "suites": {
+        "STAGE_1": {
+          "exitCode": 0,
+          "passed": true,
+          "stdout": "{\"ok\":true,\"stage1ChecksPassed\":6,\"manifestVerified\":true}"
+        },
+        "STAGE_2": {
+          "exitCode": 0,
+          "passed": true,
+          "stdout": "{\"ok\":true,\"finalChecksPassed\":7,\"manifestVerified\":true}"
+        },
+        "STAGE_2_REGRESSION": {
+          "exitCode": 0,
+          "passed": true,
+          "stdout": "{\"ok\":true,\"stage2RegressionV13ChecksPassed\":6,\"manifestVerified\":true}"
+        }
+      }
     }
-  ],
-  "operatorAuthorization": "AUTHORIZED_STAGE_1_2026-12-15T12:51:43+05:30"
+  ]
 }
