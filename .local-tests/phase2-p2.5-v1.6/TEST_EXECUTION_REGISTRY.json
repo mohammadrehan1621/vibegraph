@@ -1,0 +1,11 @@
+[
+  { "suite": "v1.6-rev1-acceptance", "command": "node demo-ws/acceptance-rev1.test.mjs", "exitCode": 0, "passed": 3 },
+  { "suite": "v1.6-rev2-acceptance", "command": "node demo-ws/acceptance-rev2.test.mjs", "exitCode": 0, "passed": 2 },
+  { "suite": "v1.5-lifecycle", "command": "node ../phase2-p2.5-v1.5/test-p25-v15.mjs", "exitCode": 0, "passed": 6 },
+  { "suite": "v1.4-integration", "command": "node ../phase2-p2.5-v1.4/test-p25-v14.mjs", "exitCode": 0, "passed": 5 },
+  { "suite": "v1.3-authority", "command": "node ../phase2-p2.5-v1.3/test-p25-v13.mjs", "exitCode": 0, "passed": 10 },
+  { "suite": "v1.2-authority", "command": "node ../phase2-p2.5-v1.2/test-p25-v12.mjs", "exitCode": 0, "passed": 14 },
+  { "suite": "v1.1-counterexamples", "command": "node ../phase2-p2.5-v1.1/test-p25-v11.mjs", "exitCode": 0, "passed": 18 },
+  { "suite": "v1.0-mechanisms", "command": "node ../phase2-p2.5/test-p25-all.mjs", "exitCode": 0, "passed": 14 },
+  { "suite": "pilot-iii-mechanisms", "command": "node ../phase2-pilot-3/test-p3-mechanisms.mjs", "exitCode": 0, "passed": 20 }
+]

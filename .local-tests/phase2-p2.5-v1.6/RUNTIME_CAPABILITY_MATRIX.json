@@ -1,0 +1,6 @@
+[
+  { "capability": "native_antigravity_tool_blocking", "classification": "UNSUPPORTED", "evidence": "Antigravity hooks operate in OBSERVATION mode only" },
+  { "capability": "cooperative_governance", "classification": "COOPERATIVE_GOVERNANCE", "evidence": "PersistentGovernanceAuthority + LifecycleGovernanceAuthority" },
+  { "capability": "observation_only_hooks", "classification": "OBSERVATION_ONLY", "evidence": ".vibegraph/hook-events.jsonl" },
+  { "capability": "manual_founder_approval", "classification": "NOT_OBSERVED", "evidence": "Awaiting founder authorization for Revision 1" }
+]

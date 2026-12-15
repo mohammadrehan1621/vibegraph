@@ -1,0 +1,4 @@
+[
+  { "file": "demo-ws/src/normalize.mjs", "change": "Stub -> Rev 1 (trim + newline) -> Rev 2 (collapse horizontal whitespace)" },
+  { "file": "authority-state.json", "change": "Registered Rev 1 -> Recorded Rev 1 acceptance -> Recalibrated STALE Rev 2 -> Reauthorized Rev 2 -> Recorded Rev 2 acceptance" }
+]

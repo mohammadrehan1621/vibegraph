@@ -1,0 +1,44 @@
+{
+  "data": {
+    "bindings": {
+      "conv-p25-v16-demo": {
+        "conversationId": "conv-p25-v16-demo",
+        "sessionId": "sess-p25-v16-demo",
+        "workspaceRoot": "C:\\Users\\rehan\\.gemini\\antigravity\\scratch\\vibegraph\\.local-tests\\phase2-p2.5-v1.6\\demo-ws",
+        "revision": 2,
+        "contractId": "contract-textnorm-rev2",
+        "phase": "AUTHORIZED",
+        "contractValid": true,
+        "createdAtMs": 1797324688734,
+        "expiresAtMs": 1797328288734,
+        "revoked": false
+      }
+    },
+    "evidenceStore": {
+      "sess-p25-v16-demo:1:contract-textnorm-rev1": {
+        "sessionId": "sess-p25-v16-demo",
+        "revision": 1,
+        "contractId": "contract-textnorm-rev1",
+        "scriptSha256": "24d9deb787e016e7d19de0162e8adbd4c4368dc88e192a7c912cb2c25ddbfba5",
+        "exitCode": 0,
+        "frozenAcceptancePassed": true,
+        "stdoutDigest": "c9ed3bb665ad9a746f498706e2728fda53c73653a186fdd8efbe9f15b9dca7c8",
+        "recordedAtMs": 1797325426184
+      },
+      "sess-p25-v16-demo:2:contract-textnorm-rev2": {
+        "sessionId": "sess-p25-v16-demo",
+        "revision": 2,
+        "contractId": "contract-textnorm-rev2",
+        "scriptSha256": "7db0acda4e755e89144965d9c985d453ff844fae0a46d6779ff5dd9a8d851d1f",
+        "exitCode": 0,
+        "frozenAcceptancePassed": true,
+        "stdoutDigest": "b05090c217f604e33dd9aab5c00479a0c5e3bc8e17ee2223c3cdca8c492d4a33",
+        "recordedAtMs": 1797325820107
+      }
+    },
+    "seenNonces": [
+      "founder-rev2-1797325820048"
+    ]
+  },
+  "hmac": "3381c87e9c8613958d206167e194dfeea407ce7755aca06db87005d57c92fe97"
+}

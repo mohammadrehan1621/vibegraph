@@ -1,0 +1,15 @@
+[
+  { "checkpointId": "phase0-accepted-tag", "phase": "Phase 0", "commit": "7e11df51f920c090a8445c3a123e95820e3b94ea", "tag": "vibegraph-phase0-accepted-v1", "status": "ACCEPTED" },
+  { "checkpointId": "level-a-accepted-tag", "phase": "Level A", "commit": "fa289bd435e191f125d82c82a56fd0f48db19708", "tag": "level-a-accepted-v1", "status": "ACCEPTED" },
+  { "checkpointId": "level-a-reintegration-branch", "phase": "Level A", "commit": "4e68a39f794a3610823ae438e03ef353340cb28d", "branch": "feat/level-a-accepted-reintegration", "status": "ACCEPTED" },
+  { "checkpointId": "phase1-accepted-tag", "phase": "Phase 1", "commit": "7253c5fc40c13474a56966bf7331dc917cc40e3e", "branch": "feat/phase1-integrated-candidate", "tag": "vibegraph-phase1-accepted-v1", "status": "ACCEPTED" },
+  { "checkpointId": "cycle02", "phase": "Cycle 02", "commit": "d92e0cdaa121fb12393502db07292bc562d4b598", "branch": "feat/intent-compiler-cycle02-m1-m2", "status": "ACCEPTED" },
+  { "checkpointId": "p2.1", "phase": "Phase 2.1", "commit": "f24271413b72326adce84b3d845584525ba7646c", "branch": "feat/phase2-p2.1-contract-bridge", "status": "ACCEPTED" },
+  { "checkpointId": "p2.2", "phase": "Phase 2.2", "commit": "ada6249d5d643afa066ee6e43322425d690fd346", "branch": "feat/phase2-p2.2-offline-pipeline", "status": "ACCEPTED" },
+  { "checkpointId": "p2.3-branch", "phase": "Phase 2.3", "commit": "2770a0629c0b146eab4190d45a44300327bb4cc4", "branch": "feat/phase2-p2.3-local-adapter", "status": "ACCEPTED" },
+  { "checkpointId": "p2.3-archive-tag", "phase": "Phase 2.3", "commit": "b3e53b0b7e934072e7ea161498516efd60549709", "tag": "vibegraph-phase2-p2.3-checkpoint-2026-12-13", "status": "ACCEPTED" },
+  { "checkpointId": "p2.4-accepted-tag", "phase": "Phase 2.4", "commit": "45182e6f3b383d8779465a1ed18a4889198fc13b", "branch": "feat/phase2-p2.4-multiturn-discovery", "tag": "vibegraph-phase2-p2.4-v1.2-accepted", "status": "ACCEPTED" },
+  { "checkpointId": "pilot-iii-closure", "phase": "Pilot III", "commit": "413323262d55f1a44c140a1b93345d1592f3155a", "branch": "feat/phase2-bounded-pilot", "status": "EXPLORATORY_COMPLETED" },
+  { "checkpointId": "p2.5-v1.0", "phase": "Phase 2.5 v1.0", "commit": "dc21458a3194f8f3d18606948eb4f8b0018fb9a8", "branch": "feat/phase2-bounded-pilot", "status": "PRESERVED_WITH_COUNTEREXAMPLES" },
+  { "checkpointId": "p2.5-v1.1", "phase": "Phase 2.5 v1.1", "commit": "d28d2ccaedb9f9f16703d89bd70bf9d359d2efa1", "branch": "feat/phase2-bounded-pilot", "status": "PRESERVED_WITH_COUNTEREXAMPLES" }
+]
