@@ -1,0 +1,10 @@
+[
+  { "component": "mcp-server", "path": "mcp-server/tool-inventory.json", "visibility": "PUBLIC", "status": "RELEASED" },
+  { "component": "cycle02-engine", "path": ".local-tests/intent-compiler-cycle02/cycle02-engine.mjs", "visibility": "PRIVATE", "status": "ACCEPTED_EXPERIMENTAL" },
+  { "component": "p2.1-contract-bridge", "path": ".local-tests/phase2-p2.1", "visibility": "PRIVATE", "status": "ACCEPTED_EXPERIMENTAL" },
+  { "component": "p2.2-offline-pipeline", "path": ".local-tests/phase2-p2.2", "visibility": "PRIVATE", "status": "ACCEPTED_EXPERIMENTAL" },
+  { "component": "p2.3-local-adapter", "path": ".local-tests/phase2-p2.3", "visibility": "PRIVATE", "status": "ACCEPTED_EXPERIMENTAL" },
+  { "component": "p2.4-multiturn-discovery", "path": ".local-tests/phase2-p2.4", "visibility": "PRIVATE", "status": "ACCEPTED_EXPERIMENTAL" },
+  { "component": "p2.5-persistent-authority", "path": ".local-tests/phase2-p2.5-v1.3/persistent-authority-v1.3.mjs", "visibility": "PRIVATE", "status": "ACCEPTED_BOUNDED_ENGINEERING_SCOPE" },
+  { "component": "p2.5-lifecycle-reauth", "path": ".local-tests/phase2-p2.5-v1.5/lifecycle-v1.5.mjs", "visibility": "PRIVATE", "status": "ACCEPTED_BOUNDED_ENGINEERING_SCOPE" }
+]

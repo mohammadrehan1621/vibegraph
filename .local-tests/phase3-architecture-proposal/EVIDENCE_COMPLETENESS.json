@@ -1,0 +1,10 @@
+{
+  "milestone": "Phase 2.5 v1.6",
+  "actualVerifiedComplete": false,
+  "categories": [
+    { "id": "practical_demo_rev1_rev2", "status": "VERIFIED", "path": "demo-ws/src/normalize.mjs" },
+    { "id": "founder_authorizations_rev1_rev2", "status": "VERIFIED", "notes": "Explicit operator approvals recorded for Rev 1 and Rev 2" },
+    { "id": "native_antigravity_tool_blocking", "status": "UNSUPPORTED", "notes": "Platform hooks operate in OBSERVATION mode only" },
+    { "id": "os_level_process_isolation", "status": "UNSUPPORTED", "notes": "Cooperative Windows user-level runtime" }
+  ]
+}

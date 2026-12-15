@@ -1,0 +1,24 @@
+{
+  "milestone": "Phase 2.5 v1.6 Bounded Practical Governance Demonstration",
+  "actualVerifiedComplete": false,
+  "scientificSuperiorityClaimed": false,
+  "phase3Activated": false,
+  "deliverables": [
+    "MASTER_EVIDENCE_INDEX.json",
+    "REQUIREMENT_EVIDENCE_LEDGER.json",
+    "EVIDENCE_COMPLETENESS.json",
+    "RUNTIME_CAPABILITY_MATRIX.json",
+    "LIVE_RUNTIME_QUALIFICATION_REPORT.md",
+    "PRACTICAL_GOVERNANCE_DEMONSTRATION_REPORT.md",
+    "TRUST_BOUNDARY_REPORT.md",
+    "IMPLEMENTATION_CHANGE_REGISTER.json",
+    "TEST_EXECUTION_REGISTRY.json",
+    "HISTORICAL_CHECKPOINT_REGISTRY.json",
+    "HUMAN_CONTRIBUTION_REGISTRY.json",
+    "MASTER_IP_REGISTRY.json",
+    "MISSING_EVIDENCE_REGISTRY.json",
+    "REPRODUCIBILITY_GUIDE.md",
+    "FINAL_PHASE_2_5_ACCEPTANCE_CANDIDATE.md",
+    "SHA256SUMS.txt"
+  ]
+}

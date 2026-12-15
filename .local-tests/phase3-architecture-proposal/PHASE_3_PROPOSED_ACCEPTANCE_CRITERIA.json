@@ -1,0 +1,5 @@
+[
+  { "criterion": "Unified persistent state store", "verification": "Automated integration suite" },
+  { "criterion": "12-step operational workflow end-to-end", "verification": "Clean-extraction test + founder approval" },
+  { "criterion": "Zero regression on Phase 2.1–2.5 suites", "verification": "All historical suites exit 0" }
+]

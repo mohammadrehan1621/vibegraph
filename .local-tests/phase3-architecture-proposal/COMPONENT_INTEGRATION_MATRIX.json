@@ -1,0 +1,6 @@
+[
+  { "module": "Visual Node Engine / MCP Server", "action": "REUSE_AND_WIRE", "notes": "Expose unified governance lifecycle" },
+  { "module": "P2.4 Multi-Turn Discovery", "action": "REUSE_DIRECTLY", "notes": "Already verified at v1.2" },
+  { "module": "P2.5 Lifecycle Authority", "action": "REUSE_AND_UNIFY", "notes": "Consolidate v1.3–v1.5 into single state store" },
+  { "module": "Native OS/Tool Blocking", "action": "DEFER_UNSUPPORTED", "notes": "Requires separate future runtime research" }
+]

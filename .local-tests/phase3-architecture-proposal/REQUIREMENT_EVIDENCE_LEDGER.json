@@ -1,0 +1,6 @@
+[
+  { "reqId": "v1.5-REAUTH", "evidenceRequired": "Complete 12-step reauthorization lifecycle", "evidenceAvailable": "lifecycle-v1.5.mjs + test-p25-v15.mjs", "status": "VERIFIED", "missingEvidence": "None (synthetic)" },
+  { "reqId": "v1.6-RUNTIME-SCOPE", "evidenceRequired": "Installed Antigravity runtime capability matrix", "evidenceAvailable": "RUNTIME_CAPABILITY_MATRIX.json", "status": "VERIFIED", "missingEvidence": "None" },
+  { "reqId": "v1.6-DEMO-PREP", "evidenceRequired": "Disposable workspace, frozen Revision 1 spec, failing unimplemented stub", "evidenceAvailable": "demo-ws/SPEC_REV1.md + acceptance-rev1.test.mjs", "status": "VERIFIED", "missingEvidence": "None" },
+  { "reqId": "v1.6-FOUNDER-AUTH-REV1", "evidenceRequired": "Genuine manual founder approval for Revision 1", "evidenceAvailable": "Awaiting founder input", "status": "NOT_OBSERVED", "missingEvidence": "Founder approval", "reason": "Stopped at genuine founder authorization checkpoint" }
+]

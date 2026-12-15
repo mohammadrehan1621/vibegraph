@@ -1,0 +1,11 @@
+{
+  "privateGitRepo": "mohammadrehan1621/vibegraph-private-archive",
+  "engineeringBranch": "feat/phase2-bounded-pilot",
+  "ipBranch": "archive/intellectual-property-and-commercial-licensing",
+  "publicMaster": "0916c3605b49a11d6d745cde9b8d9fcd28d42d16 (unchanged)",
+  "localOnlyEvidenceArchives": [
+    "vibegraph-phase2.5-practical-governance-evidence-v1.6.zip",
+    "vibegraph-phase2.5-v1.6-final-evidence-reconciliation.zip"
+  ],
+  "note": "Source commits are verified on private GitHub remote; large .zip evidence archives remain local-only."
+}

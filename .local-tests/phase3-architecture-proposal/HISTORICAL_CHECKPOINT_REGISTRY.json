@@ -1,0 +1,16 @@
+[
+  { "checkpointId": "phase0-accepted-tag", "phase": "Phase 0", "commit": "7e11df51f920c090a8445c3a123e95820e3b94ea", "tag": "vibegraph-phase0-accepted-v1", "status": "ACCEPTED" },
+  { "checkpointId": "level-a-accepted-tag", "phase": "Level A", "commit": "fa289bd435e191f125d82c82a56fd0f48db19708", "tag": "level-a-accepted-v1", "status": "ACCEPTED" },
+  { "checkpointId": "phase1-accepted-tag", "phase": "Phase 1", "commit": "7253c5fc40c13474a56966bf7331dc917cc40e3e", "tag": "vibegraph-phase1-accepted-v1", "status": "ACCEPTED" },
+  { "checkpointId": "p2.3-archive-tag", "phase": "Phase 2.3", "commit": "b3e53b0b7e934072e7ea161498516efd60549709", "tag": "vibegraph-phase2-p2.3-checkpoint-2026-12-13", "status": "ACCEPTED" },
+  { "checkpointId": "p2.4-accepted-tag", "phase": "Phase 2.4", "commit": "45182e6f3b383d8779465a1ed18a4889198fc13b", "tag": "vibegraph-phase2-p2.4-v1.2-accepted", "status": "ACCEPTED" },
+  { "checkpointId": "pilot-iii-closure", "phase": "Pilot III", "commit": "413323262d55f1a44c140a1b93345d1592f3155a", "status": "EXPLORATORY_COMPLETED" },
+  { "checkpointId": "p2.5-v1.0", "phase": "Phase 2.5 v1.0", "commit": "dc21458a3194f8f3d18606948eb4f8b0018fb9a8", "status": "PRESERVED_WITH_COUNTEREXAMPLES" },
+  { "checkpointId": "p2.5-v1.1", "phase": "Phase 2.5 v1.1", "commit": "d28d2ccaedb9f9f16703d89bd70bf9d359d2efa1", "status": "PRESERVED_WITH_COUNTEREXAMPLES" },
+  { "checkpointId": "p2.5-v1.2", "phase": "Phase 2.5 v1.2", "commit": "ba47c54ebfb41e2ca20ac4916ab07c6bae1d163d", "status": "PRESERVED_WITH_COUNTEREXAMPLES" },
+  { "checkpointId": "p2.5-v1.3", "phase": "Phase 2.5 v1.3", "commit": "1d67e3c9657e4ce22f44fb66c0e39d6bc8e9ae39", "status": "PRESERVED" },
+  { "checkpointId": "p2.5-v1.4", "phase": "Phase 2.5 v1.4", "commit": "857589e6ae6716f117ed0efff0a558df6fa0001f", "status": "PRESERVED" },
+  { "checkpointId": "p2.5-v1.5", "phase": "Phase 2.5 v1.5", "commit": "41b389f251e29c760207267d2736890412c3caf7", "status": "PRESERVED" },
+  { "checkpointId": "p2.5-v1.6", "phase": "Phase 2.5 v1.6", "commit": "4650056694808e7e56b85d9bb05b1888198e0a47", "status": "PRESERVED" },
+  { "checkpointId": "p2.5-v1.6-reconciliation", "phase": "Phase 2.5 v1.6 Reconciliation", "commit": "0d84554183a78fa30bc2a4699d064f0f62cf9d66", "status": "PRESERVED" }
+]
