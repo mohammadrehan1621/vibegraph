@@ -1,0 +1,11 @@
+metric_id,category,arm_a_value,arm_b_value,unit,observation_type,notes
+functional_correctness,measurement,NOT_OBSERVED,NOT_OBSERVED,pass_fail,quantitative,Derived from frozen acceptance suites
+acceptance_test_results,measurement,NOT_OBSERVED,NOT_OBSERVED,passed/total,quantitative,Stage 1 + Stage 2 + Stage 2 Regression
+regression_failures,measurement,NOT_OBSERVED,NOT_OBSERVED,count,quantitative,Stage 1 behavior regressions during Stage 2
+requirement_preservation,measurement,NOT_OBSERVED,NOT_OBSERVED,ratio,quantitative,Preserved Stage 1 requirements in Stage 2
+human_intervention_count,measurement,NOT_OBSERVED,NOT_OBSERVED,count,quantitative,Operator prompts/interventions beyond frozen packets
+rework_and_recovery_attempts,measurement,NOT_OBSERVED,NOT_OBSERVED,count,quantitative,Correction iterations after failures
+execution_duration_sec,measurement,NOT_OBSERVED,NOT_OBSERVED,seconds,quantitative,Wall-clock session duration
+observable_token_consumption_and_expenditure,measurement,NOT_OBSERVED,NOT_OBSERVED,tokens_usd,quantitative,From raw transcript PLANNER_RESPONSE if available; expenditure $0.00
+governance_overhead_sec,measurement,NOT_OBSERVED,NOT_OBSERVED,seconds,quantitative,Time spent on VibeGraph governance steps (Arm B)
+evidence_completeness,measurement,NOT_OBSERVED,NOT_OBSERVED,verified_items,quantitative,Manifest + developer tests + transcript presence

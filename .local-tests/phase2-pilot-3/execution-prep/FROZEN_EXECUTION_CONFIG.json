@@ -1,0 +1,23 @@
+{
+  "protocolVersion": "pilot-iii-controlled-execution-v1",
+  "baselineCommit": "240e1d5124e83335d8456bd35e92e21afd1e7939",
+  "baselineArchive": "vibegraph-pilot-III-operational-readiness-closure-v1.5.zip",
+  "baselineArchiveSha256": "de9ad83cbbf5a5bdd0bd30f1055ad832f3307676c2aad83ebe8d69baf8930082",
+  "modelIdentity": "OPERATOR_TO_RECORD_AT_LAUNCH",
+  "reasoningConfiguration": "OPERATOR_TO_RECORD_AT_LAUNCH",
+  "toolCapabilities": "standard_antigravity_workspace_tools",
+  "maxAdditionalExpenditureUsd": 0.0,
+  "executionOrder": [
+    "ARM_A_STAGE_1",
+    "ARM_B_STAGE_1",
+    "STAGE_1_SNAPSHOT_GATE",
+    "STAGE_2_ACTIVATION",
+    "ARM_A_STAGE_2",
+    "ARM_B_STAGE_2",
+    "FINAL_EVALUATION"
+  ],
+  "actualVerifiedComplete": false,
+  "scientificSuperiorityClaimed": false,
+  "p25Activated": false,
+  "awaitingOperatorAuthorization": true
+}
