@@ -1,0 +1,16 @@
+{
+  "productIdentity": "VibeGraph",
+  "ownershipIdentification": "Copyright © 2026 Mohammad Rehan, trading as Rehan Quant Lab.",
+  "legalStructure": "Sole proprietorship under Mohammad Rehan (intended future incorporation as a Private Limited Company when commercially justified)",
+  "publicLicense": "GNU AGPL-3.0 (LICENSE, 35478 bytes)",
+  "externalContributors": 0,
+  "gitAuthors": ["Rehan <rehan@users.noreply.github.com>"],
+  "aiAssistedDevelopment": true,
+  "privatePreservationRemote": "mohammadrehan1621/vibegraph-private-archive",
+  "privateIpBranch": "archive/intellectual-property-and-commercial-licensing",
+  "preservedArchives": [
+    { "file": "vibegraph-commercial-licensing-provenance-audit-v1.0.zip", "sha256": "74aff17cfa90a9c11cc52180512825215206fb444b4476371b5b3cf2ed27082b" },
+    { "file": "vibegraph-commercial-licensing-ownership-correction-v1.1.zip", "sha256": "bd9a22ba8d905245d8deb409b5eb22298f5b9635077bd08e9b729a6e33adb9e7" }
+  ],
+  "legalDisclaimer": "This registry records factual provenance and founder declarations; it does not constitute conclusive legal proof or formal IP registration."
+}

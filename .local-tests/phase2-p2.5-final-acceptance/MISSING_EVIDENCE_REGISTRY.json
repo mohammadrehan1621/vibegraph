@@ -1,0 +1,7 @@
+[
+  {
+    "evidenceId": "external-chatgpt-specifications",
+    "status": "NOT_ACCESSIBLE_TO_AGENT",
+    "reason": "External ChatGPT web conversations reside outside the local Antigravity workspace and require separate founder-assisted export."
+  }
+]

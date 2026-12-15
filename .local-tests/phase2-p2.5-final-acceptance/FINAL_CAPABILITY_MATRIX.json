@@ -1,0 +1,7 @@
+[
+  { "capability": "cooperative_persistent_governance", "status": "ACCEPTED_BOUNDED_ENGINEERING_SCOPE" },
+  { "capability": "requirement_revision_and_reauthorization", "status": "ACCEPTED_BOUNDED_ENGINEERING_SCOPE" },
+  { "capability": "native_antigravity_tool_blocking", "status": "UNSUPPORTED" },
+  { "capability": "os_level_process_isolation", "status": "UNSUPPORTED" },
+  { "capability": "full_production_runtime_enforcement", "status": "NOT_ESTABLISHED" }
+]

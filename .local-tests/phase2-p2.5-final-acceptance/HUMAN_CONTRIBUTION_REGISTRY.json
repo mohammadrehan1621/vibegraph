@@ -1,0 +1,34 @@
+[
+  {
+    "milestone": "Phase 0 – Phase 1",
+    "founderObjective": "Establish VibeGraph core architecture, deterministic gates, and Level A/Phase 1 baselines",
+    "humanDecisionsAndAuthorizations": "Founder-defined specifications, acceptance criteria, and tag approvals (vibegraph-phase0-accepted-v1, vibegraph-phase1-accepted-v1)",
+    "aiAssistedContributions": "AI-assisted implementation and test generation under human direction",
+    "commits": ["7e11df51f920c090a8445c3a123e95820e3b94ea", "7253c5fc40c13474a56966bf7331dc917cc40e3e"],
+    "provenanceLimitations": "External ChatGPT web specification threads not directly accessible to workspace agent"
+  },
+  {
+    "milestone": "Phase 2.1 – Phase 2.4",
+    "founderObjective": "Multi-turn discovery, deterministic contradiction resolution, contract bridge, offline pipeline",
+    "humanDecisionsAndAuthorizations": "Founder-authorized bounded experimental phases and v1.2 integrity closure (45182e6f3b383d8779465a1ed18a4889198fc13b)",
+    "aiAssistedContributions": "AI-assisted implementation and adversarial test generation",
+    "commits": ["f24271413b72326adce84b3d845584525ba7646c", "ada6249d5d643afa066ee6e43322425d690fd346", "2770a0629c0b146eab4190d45a44300327bb4cc4", "45182e6f3b383d8779465a1ed18a4889198fc13b"],
+    "provenanceLimitations": "External ChatGPT web specification threads not directly accessible to workspace agent"
+  },
+  {
+    "milestone": "Pilot III",
+    "founderObjective": "Controlled comparative evaluation of evidence-bound governance",
+    "humanDecisionsAndAuthorizations": "Founder-operated independent Antigravity sessions (8835b241-fec0-4d8a-9b03-bafa6879aee1, 6d7760ef-76dc-4f31-9287-6532861fa5f7) and stage-gate authorizations",
+    "aiAssistedContributions": "AI-assisted Arm A/B implementations and coordinator evidence packaging",
+    "commits": ["413323262d55f1a44c140a1b93345d1592f3155a"],
+    "provenanceLimitations": "Exploratory cooperative isolation; external ChatGPT threads not directly accessible"
+  },
+  {
+    "milestone": "Phase 2.5 (v1.0 – v1.3)",
+    "founderObjective": "Active runtime governance enforcement and persistent trusted authority",
+    "humanDecisionsAndAuthorizations": "Founder-directed counterexample closures CE-01..CE-16 and trust-boundary requirements",
+    "aiAssistedContributions": "AI-assisted implementation and adversarial regression suites",
+    "commits": ["dc21458a3194f8f3d18606948eb4f8b0018fb9a8", "d28d2ccaedb9f9f16703d89bd70bf9d359d2efa1", "ba47c54ebfb41e2ca20ac4916ab07c6bae1d163d", "1d67e3c9657e4ce22f44fb66c0e39d6bc8e9ae39"],
+    "provenanceLimitations": "AI-assisted code authorship subject to applicable AI-provider output terms"
+  }
+]
