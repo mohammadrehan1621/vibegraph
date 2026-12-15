@@ -1279,7 +1279,11 @@ server.tool(
   'vg_gov_define_req',
   '[STATE_CHANGING] Define structured requirement.',
   { id: z.string(), title: z.string(), description: z.string().optional(), category: z.string().optional() },
-  async (args) => govResult((await getGovService()).defineRequirement(args))
+  async (args) => govResult((await getGovService()).defineRequirement({
+    id: args.id,
+    title: args.title,
+    spec: args.description || args.title,
+  }))
 );
 
 server.tool(
@@ -1292,21 +1296,32 @@ server.tool(
 server.tool(
   'vg_gov_compile_bind',
   '[STATE_CHANGING] Compile deterministic contract and bind offline pipeline.',
-  { targetFiles: z.array(z.string()).optional() },
-  async (args) => govResult((await getGovService()).compileAndBind(args))
+  { gateBindings: z.array(z.any()).optional(), gates: z.array(z.any()).optional(), targetFiles: z.array(z.string()).optional() },
+  async (args) => govResult((await getGovService()).compileAndBind({ ...args, gateBindings: args.gateBindings || args.gates }))
 );
 
 server.tool(
   'vg_gov_authorize',
   '[STATE_CHANGING] Record cooperative authorization.',
-  { actor: z.string(), decision: z.string(), note: z.string().optional() },
-  async (args) => govResult((await getGovService()).authorizeWork(args))
+  {
+    actor: z.string().optional(),
+    operatorId: z.string().optional(),
+    decision: z.string().optional(),
+    scope: z.string().optional(),
+    mode: z.string().optional(),
+    note: z.string().optional(),
+  },
+  async (args) => govResult((await getGovService()).authorizeWork({
+    operatorId: args.operatorId || args.actor,
+    scope: args.scope || args.decision || 'STAGE_3_2_OPERATIONAL',
+    mode: args.mode || 'SCRIPTED_DEMO',
+  }))
 );
 
 server.tool(
   'vg_gov_define_conditions',
   '[STATE_CHANGING] Define mandatory acceptance conditions.',
-  { conditions: z.array(z.object({ id: z.string(), description: z.string(), required: z.boolean().optional() })) },
+  { conditions: z.array(z.object({ id: z.string(), requirementId: z.string(), description: z.string().optional(), suite: z.string().optional(), mandatory: z.boolean().optional(), required: z.boolean().optional() })) },
   async (args) => govResult((await getGovService()).defineAcceptanceConditions(args.conditions))
 );
 
@@ -1320,8 +1335,19 @@ server.tool(
 server.tool(
   'vg_gov_revise',
   '[STATE_CHANGING] Revise requirement and invalidate prior authorization.',
-  { nodeId: z.string(), newDescription: z.string(), reason: z.string().optional() },
-  async (args) => govResult((await getGovService()).reviseRequirement(args))
+  {
+    requirementId: z.string().optional(),
+    nodeId: z.string().optional(),
+    newSpec: z.string().optional(),
+    newDescription: z.string().optional(),
+    reason: z.string().optional(),
+  },
+  async (args) => govResult((await getGovService()).reviseRequirement({
+    id: args.requirementId || args.nodeId,
+    requirementId: args.requirementId || args.nodeId,
+    newSpec: args.newSpec || args.newDescription,
+    reason: args.reason,
+  }))
 );
 
 server.tool('vg_gov_complete', '[STATE_CHANGING] Evaluate completion gate.', {}, async () => {

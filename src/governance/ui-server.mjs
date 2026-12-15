@@ -16,25 +16,40 @@ function readJsonBody(req) {
   });
 }
 
-function sendJson(res, status, data) {
-  res.writeHead(status, {
+function isAllowedOrigin(origin) {
+  if (!origin) return true;
+  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+}
+
+function sendJson(res, status, data, origin) {
+  const headers = {
     'Content-Type': 'application/json',
-    'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
-  });
+  };
+  if (origin && isAllowedOrigin(origin)) {
+    headers['Access-Control-Allow-Origin'] = origin;
+  }
+  res.writeHead(status, headers);
   res.end(JSON.stringify(data));
 }
 
 export function createGovernanceUiServer(service) {
   const htmlPath = path.join(import.meta.dirname, 'ui', 'index.html');
   return http.createServer(async (req, res) => {
+    const origin = req.headers.origin;
+    if (origin && !isAllowedOrigin(origin)) {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'FORBIDDEN_ORIGIN' }));
+      return;
+    }
     if (req.method === 'OPTIONS') {
-      res.writeHead(204, {
-        'Access-Control-Allow-Origin': '*',
+      const headers = {
         'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type',
-      });
+      };
+      if (origin && isAllowedOrigin(origin)) headers['Access-Control-Allow-Origin'] = origin;
+      res.writeHead(204, headers);
       res.end();
       return;
     }

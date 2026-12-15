@@ -1,70 +1,128 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { Client } from '../mcp-server/node_modules/@modelcontextprotocol/sdk/dist/esm/client/index.js';
 import { StdioClientTransport } from '../mcp-server/node_modules/@modelcontextprotocol/sdk/dist/esm/client/stdio.js';
 
-const tmpStateDir = path.resolve('.local-tests/phase3.2-mcp-protocol-test');
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vg-mcp-e2e-'));
+const siteDir = path.join(tmpDir, 'portfolio');
+fs.mkdirSync(siteDir, { recursive: true });
+fs.writeFileSync(path.join(siteDir, 'index.html'), '<main><h1>Portfolio</h1></main>', 'utf8');
+
+const approvedAccept = path.join(tmpDir, 'accept-portfolio.mjs');
+fs.writeFileSync(
+  approvedAccept,
+  `import fs from 'node:fs'; import assert from 'node:assert/strict'; const h = fs.readFileSync(${JSON.stringify(path.join(siteDir, 'index.html'))}, 'utf8'); assert.ok(h.includes('<main>')); console.log('ACCEPT_OK');`,
+  'utf8'
+);
+
 const transport = new StdioClientTransport({
   command: 'node',
   args: [path.resolve('mcp-server/dist/index.js')],
   env: {
     ...process.env,
-    VIBEGRAPH_GOV_STATE_DIR: tmpStateDir,
-    VIBEGRAPH_GOV_APPROVED_SCRIPTS: path.resolve('src/governance/test-stage3.2.mjs'),
+    VIBEGRAPH_GOV_STATE_DIR: tmpDir,
+    VIBEGRAPH_GOV_APPROVED_SCRIPTS: approvedAccept,
   },
 });
 
-const client = new Client({ name: 'vibegraph-stage3.2-protocol-test', version: '1.1.0' });
+const client = new Client({ name: 'vibegraph-stage3.2-e2e-test', version: '1.3.0' });
 await client.connect(transport);
 
 const { tools } = await client.listTools();
 const govTools = tools.filter((t) => t.name.startsWith('vg_gov_'));
 assert.equal(govTools.length, 12, `Expected 12 vg_gov_* tools, got ${govTools.length}`);
-assert.ok(tools.length >= 40, `Expected >= 40 total tools (28 baseline + 12 governance), got ${tools.length}`);
+assert.equal(tools.length, 40, `Expected 40 total tools, got ${tools.length}`);
 
-const statusRes = await client.callTool({ name: 'vg_gov_status', arguments: {} });
-const statusJson = JSON.parse(statusRes.content[0].text);
-assert.equal(statusJson.initialized, false);
+// 1. Status (uninitialized)
+const s0 = JSON.parse((await client.callTool({ name: 'vg_gov_status', arguments: {} })).content[0].text);
+assert.equal(s0.initialized, false);
 
-const initRes = await client.callTool({
+// 2. Init (valid + invalid)
+const badInit = await client.callTool({ name: 'vg_gov_init', arguments: { projectId: 'bad', initialIntent: '' } });
+assert.ok(badInit.isError || badInit.content[0].text.includes('INVALID_INPUT'));
+
+const initJson = JSON.parse((await client.callTool({
   name: 'vg_gov_init',
-  arguments: { projectId: 'portfolio-mcp-proto', workspacePath: tmpStateDir, initialIntent: 'Build deterministic portfolio site' },
-});
-const initJson = JSON.parse(initRes.content[0].text);
-assert.equal(initJson.state?.projectId, 'portfolio-mcp-proto');
+  arguments: { projectId: 'portfolio-e2e', workspacePath: siteDir, initialIntent: 'Build deterministic portfolio site' },
+})).content[0].text);
+assert.equal(initJson.state.projectId, 'portfolio-e2e');
 assert.ok(initJson.discoverySessionId);
 
-// Negative test: malformed empty initialIntent must be rejected
-const badInit = await client.callTool({
-  name: 'vg_gov_init',
-  arguments: { projectId: 'bad-proj', initialIntent: '' },
-});
-assert.ok(badInit.isError || badInit.content[0].text.includes('INVALID_INPUT'), 'Empty initialIntent must be rejected');
-
-const reqRes = await client.callTool({
+// 3. Define requirement + 4. Confirm
+const reqJson = JSON.parse((await client.callTool({
   name: 'vg_gov_define_req',
-  arguments: { id: 'REQ-PORTFOLIO-1', title: 'Portfolio Hero', description: 'Render hero section' },
-});
-assert.ok(reqRes.content[0].text.length > 0);
+  arguments: { id: 'REQ-HERO-1', title: 'Portfolio Hero', description: 'Render semantic <main>' },
+})).content[0].text);
+assert.ok(reqJson);
 
-const confirmRes = await client.callTool({
+const confJson = JSON.parse((await client.callTool({
   name: 'vg_gov_confirm',
   arguments: { nodeId: 'req-objective' },
-});
-assert.ok(confirmRes.content[0].text.length > 0);
+})).content[0].text);
+assert.ok(confJson);
 
-// Negative test: unapproved script must be rejected
+// 5. Compile & bind
+const compRes = await client.callTool({
+  name: 'vg_gov_compile_bind',
+  arguments: {
+    gates: [{ gateId: 'G1', title: 'Node Version Check', command: 'node --version', mandatory: true, dependsOn: [], tool: 'run_gate_check' }],
+  },
+});
+assert.ok(!compRes.isError, `compile_bind failed: ${compRes.content[0].text}`);
+
+// 6. Authorize
+const authRes = await client.callTool({
+  name: 'vg_gov_authorize',
+  arguments: { actor: 'Mohammad Rehan', decision: 'APPROVED', note: 'SCRIPTED_DEMO' },
+});
+assert.ok(!authRes.isError, `authorize failed: ${authRes.content[0].text}`);
+
+// 7. Define conditions
+const condRes = await client.callTool({
+  name: 'vg_gov_define_conditions',
+  arguments: { conditions: [{ id: 'COND-HTML', requirementId: 'REQ-HERO-1', description: 'Semantic main element', mandatory: true }] },
+});
+assert.ok(!condRes.isError, `define_conditions failed: ${condRes.content[0].text}`);
+
+// 8. Negative acceptance (unapproved script) + Positive acceptance (approved script)
 const badAcc = await client.callTool({
   name: 'vg_gov_run_acceptance',
   arguments: { scriptPath: path.resolve('scripts/arbitrary_unapproved.mjs') },
 });
-assert.ok(badAcc.isError || badAcc.content[0].text.includes('UNAPPROVED_ACCEPTANCE_SCRIPT'), 'Unapproved script must be rejected');
+assert.ok(badAcc.isError || badAcc.content[0].text.includes('UNAPPROVED_ACCEPTANCE_SCRIPT'));
+
+const goodAcc = await client.callTool({
+  name: 'vg_gov_run_acceptance',
+  arguments: { scriptPath: approvedAccept, conditionId: 'COND-HTML' },
+});
+assert.ok(!goodAcc.isError, `approved acceptance failed: ${goodAcc.content[0].text}`);
+
+// 9. Complete
+const compGate = await client.callTool({ name: 'vg_gov_complete', arguments: {} });
+assert.ok(!compGate.isError, `complete failed: ${compGate.content[0].text}`);
+
+// 10. Revise & invalidate
+const revRes = await client.callTool({
+  name: 'vg_gov_revise',
+  arguments: { nodeId: 'REQ-HERO-1', newDescription: 'Support prefers-color-scheme: dark' },
+});
+assert.ok(!revRes.isError, `revise failed: ${revRes.content[0].text}`);
+
+// 11. Export & 12. Restore
+const expRes = await client.callTool({ name: 'vg_gov_export', arguments: {} });
+const exported = JSON.parse(expRes.content[0].text);
+assert.ok(exported);
+
+const restRes = await client.callTool({ name: 'vg_gov_restore', arguments: { exportedRecord: exported } });
+assert.ok(!restRes.isError, `restore failed: ${restRes.content[0].text}`);
 
 await client.close();
 console.log(JSON.stringify({
   ok: true,
   totalTools: tools.length,
   govTools: govTools.length,
-  protocolVerified: true,
+  lifecycleStepsVerified: 12,
   unapprovedScriptRejected: true,
 }, null, 2));
