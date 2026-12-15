@@ -1,0 +1,15 @@
+{
+  "milestone": "Phase 2.5 v1.4 Actual Runtime Integration",
+  "actualVerifiedComplete": false,
+  "scientificSuperiorityClaimed": false,
+  "phase3Activated": false,
+  "categories": [
+    { "id": "runtime_integration_bridge", "status": "VERIFIED", "path": ".local-tests/phase2-p2.5-v1.4/runtime-integration-v1.4.mjs" },
+    { "id": "integration_test_suite", "status": "VERIFIED", "path": ".local-tests/phase2-p2.5-v1.4/test-p25-v14.mjs" },
+    { "id": "runtime_capability_matrix", "status": "VERIFIED", "path": ".local-tests/phase2-p2.5-v1.4/RUNTIME_CAPABILITY_MATRIX.json" },
+    { "id": "persistent_authority_v1.3", "status": "VERIFIED", "path": ".local-tests/phase2-p2.5-v1.3/persistent-authority-v1.3.mjs" },
+    { "id": "historical_checkpoint_registry", "status": "VERIFIED", "path": ".local-tests/phase2-p2.5-v1.2/HISTORICAL_CHECKPOINT_REGISTRY.json" },
+    { "id": "os_level_process_isolation", "status": "UNSUPPORTED", "limitation": "Cooperative Windows user-level runtime; OS-enforced container/ACL isolation not established" },
+    { "id": "manual_founder_confirmation", "status": "NOT_OBSERVED", "limitation": "Requires live manual founder approval" }
+  ]
+}

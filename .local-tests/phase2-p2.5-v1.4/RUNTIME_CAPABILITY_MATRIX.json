@@ -1,0 +1,6 @@
+[
+  { "capability": "managed_conversation_registration", "classification": "COOPERATIVELY_GOVERNED", "notes": "Enforced via PersistentGovernanceAuthority + AntigravityRuntimeBridge" },
+  { "capability": "pre_tool_use_hook_gating", "classification": "COOPERATIVELY_GOVERNED", "notes": "Denies unauthorized writes/commands when invoked through hook bridge" },
+  { "capability": "os_level_kernel_or_container_isolation", "classification": "UNSUPPORTED", "notes": "Same Windows user identity (rehan); direct OS shell writes outside hook bridge are not blocked" },
+  { "capability": "independent_human_founder_approval", "classification": "NOT_OBSERVED", "notes": "Requires manual founder confirmation outside automated test suite" }
+]
