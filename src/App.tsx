@@ -87,6 +87,7 @@ const VALID_PAGES: ReadonlySet<string> = new Set<PageView>([
   'why',
   'evidence',
   'studio',
+  'governance',
   'legal',
 ]);
 
