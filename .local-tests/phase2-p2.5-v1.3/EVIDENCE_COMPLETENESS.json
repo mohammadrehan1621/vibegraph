@@ -1,0 +1,12 @@
+{
+  "milestone": "Phase 2.5 v1.3 Integrated Trusted Authority",
+  "actualVerifiedComplete": false,
+  "scientificSuperiorityClaimed": false,
+  "phase3Activated": false,
+  "categories": [
+    { "id": "persistent_authority_source", "status": "VERIFIED", "path": ".local-tests/phase2-p2.5-v1.3/persistent-authority-v1.3.mjs" },
+    { "id": "adversarial_regression_suite", "status": "VERIFIED", "path": ".local-tests/phase2-p2.5-v1.3/test-p25-v13.mjs" },
+    { "id": "historical_checkpoint_registry", "status": "VERIFIED", "path": ".local-tests/phase2-p2.5-v1.2/HISTORICAL_CHECKPOINT_REGISTRY.json" },
+    { "id": "os_level_process_isolation", "status": "NOT_APPLICABLE", "blocker": "Cooperative Windows user-level runtime; OS-enforced container/ACL isolation not established" }
+  ]
+}
