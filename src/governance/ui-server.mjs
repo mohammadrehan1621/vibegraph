@@ -1,0 +1,90 @@
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+
+function readJsonBody(req) {
+  return new Promise((resolve, reject) => {
+    let body = '';
+    req.on('data', (c) => { body += c; });
+    req.on('end', () => {
+      try {
+        resolve(JSON.parse(body || '{}'));
+      } catch (err) {
+        reject(new Error(`INVALID_JSON: ${err.message}`));
+      }
+    });
+  });
+}
+
+function sendJson(res, status, data) {
+  res.writeHead(status, {
+    'Content-Type': 'application/json',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+  });
+  res.end(JSON.stringify(data));
+}
+
+export function createGovernanceUiServer(service) {
+  const htmlPath = path.join(import.meta.dirname, 'ui', 'index.html');
+  return http.createServer(async (req, res) => {
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type',
+      });
+      res.end();
+      return;
+    }
+
+    try {
+      if (req.method === 'GET' && req.url === '/') {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end(fs.readFileSync(htmlPath, 'utf8'));
+        return;
+      }
+      if (req.method === 'GET' && req.url === '/api/status') {
+        return sendJson(res, 200, service.getStatus());
+      }
+      if (req.method === 'GET' && req.url === '/api/export') {
+        return sendJson(res, 200, service.exportIntegratedRecord());
+      }
+      if (req.method === 'POST') {
+        const parsed = await readJsonBody(req);
+        switch (req.url) {
+          case '/api/init':
+            return sendJson(res, 200, service.initializeProject({
+              projectId: parsed.projectId,
+              workspaceRoot: parsed.workspaceRoot || process.cwd(),
+              conversationId: parsed.conversationId || `conv-${parsed.projectId}`,
+              sessionId: parsed.sessionId || `sess-${parsed.projectId}`,
+              intent: parsed.intent || parsed.initialIntent,
+            }));
+          case '/api/define-req':
+            return sendJson(res, 200, service.defineRequirement(parsed));
+          case '/api/confirm':
+            return sendJson(res, 200, service.confirmNode(parsed));
+          case '/api/compile-bind':
+            return sendJson(res, 200, service.compileAndBind(parsed));
+          case '/api/authorize':
+            return sendJson(res, 200, service.authorizeWork(parsed));
+          case '/api/define-conditions':
+            return sendJson(res, 200, service.defineAcceptanceConditions(parsed.conditions));
+          case '/api/run-acceptance':
+            return sendJson(res, 200, service.executeAndRecordLocalAcceptance(parsed));
+          case '/api/revise':
+            return sendJson(res, 200, service.reviseRequirement(parsed));
+          case '/api/complete':
+            return sendJson(res, 200, service.completeProject());
+          case '/api/restore':
+            return sendJson(res, 200, service.restoreIntegratedRecord(parsed));
+        }
+      }
+      return sendJson(res, 404, { error: 'NOT_FOUND' });
+    } catch (err) {
+      return sendJson(res, 400, { error: err.message });
+    }
+  });
+}

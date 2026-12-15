@@ -66,7 +66,7 @@ export class OperationalGovernanceService {
       throw new Error('INVALID_ACCEPTANCE_PARAMS: scriptPath is required');
     }
     const resolved = path.resolve(params.scriptPath);
-    if (this.opts.approvedScripts && !this.opts.approvedScripts.has(resolved)) {
+    if (!this.opts.approvedScripts || !this.opts.approvedScripts.has(resolved)) {
       throw new Error(`UNAPPROVED_ACCEPTANCE_SCRIPT: ${resolved}`);
     }
     return this.engine.executeAndRecordLocalAcceptance(params);
