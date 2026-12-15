@@ -1269,6 +1269,7 @@ server.tool(
     workspaceRoot: args.workspacePath || process.cwd(),
     conversationId: `conv-${args.projectId}`,
     sessionId: `sess-${args.projectId}`,
+    intent: args.initialIntent,
     rawIntent: args.initialIntent,
     initialIntent: args.initialIntent,
   }))
