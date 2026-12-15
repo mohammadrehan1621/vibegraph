@@ -1,0 +1,13 @@
+{
+  "milestone": "Phase 2.5 v1.5 Live Runtime Qualification & Complete Lifecycle",
+  "actualVerifiedComplete": false,
+  "scientificSuperiorityClaimed": false,
+  "phase3Activated": false,
+  "categories": [
+    { "id": "lifecycle_authority_v1.5", "status": "VERIFIED", "path": ".local-tests/phase2-p2.5-v1.5/lifecycle-v1.5.mjs" },
+    { "id": "lifecycle_test_suite_v1.5", "status": "VERIFIED", "path": ".local-tests/phase2-p2.5-v1.5/test-p25-v15.mjs" },
+    { "id": "runtime_capability_matrix", "status": "VERIFIED", "path": ".local-tests/phase2-p2.5-v1.5/RUNTIME_CAPABILITY_MATRIX.json" },
+    { "id": "native_antigravity_enforcement", "status": "UNSUPPORTED", "limitation": "Platform hooks are OBSERVATION-only; native tool blocking unsupported" },
+    { "id": "manual_founder_confirmation", "status": "NOT_OBSERVED", "limitation": "Requires live manual founder approval" }
+  ]
+}

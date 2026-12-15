@@ -1,0 +1,6 @@
+[
+  { "capability": "native_antigravity_tool_blocking", "classification": "UNSUPPORTED", "notes": "Antigravity runtime hooks operate in OBSERVATION mode and do not natively block built-in file/shell tools" },
+  { "capability": "cooperative_governance_lifecycle", "classification": "COOPERATIVE_GOVERNANCE", "notes": "Full registration -> implementation -> acceptance -> revision -> stale -> reauthorization -> completion verified" },
+  { "capability": "os_level_process_isolation", "classification": "UNSUPPORTED", "notes": "Same Windows user identity (rehan)" },
+  { "capability": "manual_founder_approval", "classification": "NOT_OBSERVED", "notes": "Requires live manual founder confirmation" }
+]
