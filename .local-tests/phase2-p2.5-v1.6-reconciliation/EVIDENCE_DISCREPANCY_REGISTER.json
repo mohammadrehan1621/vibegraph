@@ -1,0 +1,14 @@
+[
+  {
+    "artifact": "REQUIREMENT_EVIDENCE_LEDGER.json",
+    "staleClaim": "v1.6-FOUNDER-AUTH-REV1 marked NOT_OBSERVED / awaiting input",
+    "actualReconciledStatus": "VERIFIED (cooperative human approval received for both Rev 1 and Rev 2)",
+    "distinction": "Genuine founder participation recorded cooperatively; not independently authenticated native enforcement"
+  },
+  {
+    "artifact": "RUNTIME_CAPABILITY_MATRIX.json",
+    "staleClaim": "manual_founder_approval marked NOT_OBSERVED",
+    "actualReconciledStatus": "VERIFIED (Rev 1 and Rev 2 founder approvals received)",
+    "distinction": "native_antigravity_tool_blocking and os_level_process_isolation remain UNSUPPORTED"
+  }
+]
