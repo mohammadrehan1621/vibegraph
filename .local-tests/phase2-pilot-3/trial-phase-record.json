@@ -1,0 +1,15 @@
+{
+  "phase": "STAGE_1_ACTIVE",
+  "modelConfig": "UNSPECIFIED",
+  "thinkingConfig": "UNSPECIFIED",
+  "stage1SnapshotsVerified": false,
+  "stage2Activated": false,
+  "finalEvaluationCompleted": false,
+  "verifiedSnapshotManifest": null,
+  "history": [
+    {
+      "phase": "STAGE_1_ACTIVE",
+      "at": "2026-12-15T07:13:26.864Z"
+    }
+  ]
+}
