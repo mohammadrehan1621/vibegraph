@@ -199,6 +199,7 @@ try {
   );
 
   // 9e. Legitimate re-verification of all 3 suites on same implementation state -> succeeds while preserving earlier failure records!
+  writeDisposableFixture(fixGood, { stage2: true, broken: false });
   verifyAndRecordAcceptance(restored.session, { nodeId: 'req-accept', stage: 'STAGE_1', acceptanceScriptPath: s1AccPath, targetDir: fixGood });
   const finalS2Ev = verifyAndRecordAcceptance(restored.session, { nodeId: 'req-accept', stage: 'STAGE_2', acceptanceScriptPath: s2AccPath, targetDir: fixGood });
   verifyAndRecordAcceptance(restored.session, { nodeId: 'req-accept', stage: 'STAGE_2_REGRESSION', acceptanceScriptPath: s2RegPath, targetDir: fixGood });
