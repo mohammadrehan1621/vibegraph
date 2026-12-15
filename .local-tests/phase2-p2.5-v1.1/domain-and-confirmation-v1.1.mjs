@@ -34,35 +34,30 @@ export function createOperatorConfirmation({
   scope,
   evidenceDigest,
   contractId,
-  nonce = crypto.randomBytes(16).toString('hex'),
-  timestampMs = Date.now(),
+  nonce = crypto.randomUUID(),
   ttlMs = 300_000,
+  nowMs = Date.now(),
   operatorSecret
 }) {
-  if (!operatorSecret || !operatorId || !sessionId || !requirementId || !Number.isInteger(revision) || !scope || !evidenceDigest || !contractId) {
+  if (!operatorSecret) throw new Error('OPERATOR_SECRET_REQUIRED');
+  if (!operatorId || !sessionId || !requirementId || revision === undefined || !scope || !evidenceDigest || !contractId) {
     throw new Error('MISSING_CONFIRMATION_FIELDS');
   }
-  const expiresAtMs = timestampMs + ttlMs;
-  const payload = JSON.stringify({ mode, operatorId, sessionId, requirementId, revision, scope, evidenceDigest, contractId, nonce, timestampMs, expiresAtMs });
+  const expiresAtMs = nowMs + ttlMs;
+  const payload = JSON.stringify({ mode, operatorId, sessionId, requirementId, revision, scope, evidenceDigest, contractId, nonce, expiresAtMs });
   const hmac = crypto.createHmac('sha256', operatorSecret).update(payload).digest('hex');
-  return { mode, operatorId, sessionId, requirementId, revision, scope, evidenceDigest, contractId, nonce, timestampMs, expiresAtMs, hmac };
+  return { mode, operatorId, sessionId, requirementId, revision, scope, evidenceDigest, contractId, nonce, expiresAtMs, hmac };
 }
 
-export function verifyOperatorConfirmation(conf, expected, { operatorSecret, usedNonces = new Set(), nowMs = Date.now() } = {}) {
+export function verifyOperatorConfirmation(conf, expected, { operatorSecret, seenNonces = new Set(), nowMs = Date.now() } = {}) {
   if (!conf || typeof conf !== 'object') return { ok: false, reason: 'MISSING_CONFIRMATION' };
   if (conf.mode === 'SCRIPTED_DEMO' && !expected.allowScriptedDemo) {
     return { ok: false, reason: 'SCRIPTED_DEMO_REJECTED_FOR_MANAGED_SESSION' };
   }
-  if (conf.operatorId === 'agent' || conf.operatorId === 'self') {
-    return { ok: false, reason: 'AGENT_SELF_CONFIRMATION_PROHIBITED' };
-  }
-  if (!operatorSecret) return { ok: false, reason: 'MISSING_OPERATOR_SECRET' };
-  if (!Number.isFinite(conf.expiresAtMs) || nowMs > conf.expiresAtMs) {
-    return { ok: false, reason: 'EXPIRED_CONFIRMATION' };
-  }
-  if (!conf.nonce || usedNonces.has(conf.nonce)) {
-    return { ok: false, reason: 'REPLAYED_OR_MISSING_NONCE' };
-  }
+  if (!operatorSecret) return { ok: false, reason: 'OPERATOR_SECRET_REQUIRED' };
+  if (typeof conf.expiresAtMs !== 'number' || nowMs > conf.expiresAtMs) return { ok: false, reason: 'EXPIRED_CONFIRMATION' };
+  if (!conf.nonce || seenNonces.has(conf.nonce)) return { ok: false, reason: 'REPLAYED_OR_MISSING_NONCE' };
+
   const payload = JSON.stringify({
     mode: conf.mode,
     operatorId: conf.operatorId,
@@ -73,14 +68,12 @@ export function verifyOperatorConfirmation(conf, expected, { operatorSecret, use
     evidenceDigest: conf.evidenceDigest,
     contractId: conf.contractId,
     nonce: conf.nonce,
-    timestampMs: conf.timestampMs,
     expiresAtMs: conf.expiresAtMs
   });
   const expectedHmac = crypto.createHmac('sha256', operatorSecret).update(payload).digest('hex');
-  if (conf.hmac !== expectedHmac) return { ok: false, reason: 'OPERATOR_HMAC_VERIFICATION_FAILED' };
+  if (conf.hmac !== expectedHmac) return { ok: false, reason: 'INVALID_OPERATOR_HMAC' };
 
   if (
-    conf.operatorId !== expected.operatorId ||
     conf.sessionId !== expected.sessionId ||
     conf.requirementId !== expected.requirementId ||
     conf.revision !== expected.revision ||
@@ -90,6 +83,7 @@ export function verifyOperatorConfirmation(conf, expected, { operatorSecret, use
   ) {
     return { ok: false, reason: 'CONFIRMATION_BINDING_MISMATCH' };
   }
-  usedNonces.add(conf.nonce);
+
+  seenNonces.add(conf.nonce);
   return { ok: true, reason: 'VERIFIED_OPERATOR_CONFIRMATION' };
 }

@@ -1,19 +1,12 @@
-{
-  "registryVersion": "1.0",
-  "publicOriginMaster": "0916c3605b49a11d6d745cde9b8d9fcd28d42d16",
-  "privateArchiveRemote": "mohammadrehan1621/vibegraph-private-archive",
-  "checkpoints": [
-    { "id": "phase0-docs", "commit": "0a5a748", "tag": "vibegraph-phase0-accepted-v1", "status": "ACCEPTED" },
-    { "id": "level-a-reintegration", "commit": "4e68a39", "tag": "level-a-accepted-v1", "status": "ACCEPTED" },
-    { "id": "phase1-integrated", "commit": "7253c5fc40c13474a56966bf7331dc917cc40e3e", "tag": "vibegraph-phase1-accepted-v1", "status": "ACCEPTED" },
-    { "id": "cycle-02", "commit": "d92e0cdaa121fb12393502db07292bc562d4b598", "branch": "feat/intent-compiler-cycle02-m1-m2", "status": "ACCEPTED" },
-    { "id": "p2.1", "commit": "f24271413b72326adce84b3d845584525ba7646c", "branch": "feat/phase2-p2.1-contract-bridge", "status": "ACCEPTED" },
-    { "id": "p2.2", "commit": "ada6249d5d643afa066ee6e43322425d690fd346", "branch": "feat/phase2-p2.2-offline-pipeline", "status": "ACCEPTED" },
-    { "id": "p2.3", "commit": "2770a0629c0b146eab4190d45a44300327bb4cc4", "branch": "feat/phase2-p2.3-local-adapter", "status": "ACCEPTED" },
-    { "id": "p2.3-archive", "commit": "b3e53b0b7e934072e7ea161498516efd60549709", "tag": "vibegraph-phase2-p2.3-checkpoint-2026-12-13", "status": "ARCHIVED" },
-    { "id": "p2.4-v1.2", "commit": "45182e6f3b383d8779465a1ed18a4889198fc13b", "tag": "vibegraph-phase2-p2.4-v1.2-accepted", "status": "ACCEPTED" },
-    { "id": "pilot-iii-closure", "commit": "413323262d55f1a44c140a1b93345d1592f3155a", "branch": "feat/phase2-bounded-pilot", "status": "EXPLORATORY_COMPLETED" },
-    { "id": "pilot-iii-handover", "commit": "fce167a", "branch": "feat/phase2-bounded-pilot", "status": "ARCHIVED" },
-    { "id": "p2.5-v1.0", "commit": "dc21458a3194f8f3d18606948eb4f8b0018fb9a8", "archiveSha256": "cc0b206e038248eeabafe8c0ad1157913ee7335a624801350ebfe1499de0b889", "status": "CANDIDATE_WITH_COUNTEREXAMPLES" }
-  ]
-}
+[
+  { "checkpointId": "phase0-doc", "phase": "Phase 0", "commit": "0a5a748", "branch": "master", "tag": "vibegraph-phase0-accepted-v1", "status": "ACCEPTED" },
+  { "checkpointId": "level-a", "phase": "Level A", "commit": "4e68a39f794a3610823ae438e03ef353340cb28d", "branch": "feat/level-a-accepted-reintegration", "tag": "level-a-accepted-v1", "status": "ACCEPTED" },
+  { "checkpointId": "phase1-integrated", "phase": "Phase 1", "commit": "7253c5fc40c13474a56966bf7331dc917cc40e3e", "branch": "feat/phase1-integrated-candidate", "tag": "vibegraph-phase1-accepted-v1", "status": "ACCEPTED" },
+  { "checkpointId": "cycle02", "phase": "Cycle 02", "commit": "d92e0cdaa121fb12393502db07292bc562d4b598", "branch": "feat/intent-compiler-cycle02-m1-m2", "status": "ACCEPTED" },
+  { "checkpointId": "p2.1", "phase": "Phase 2.1", "commit": "f24271413b72326adce84b3d845584525ba7646c", "branch": "feat/phase2-p2.1-contract-bridge", "status": "ACCEPTED" },
+  { "checkpointId": "p2.2", "phase": "Phase 2.2", "commit": "ada6249d5d643afa066ee6e43322425d690fd346", "branch": "feat/phase2-p2.2-offline-pipeline", "status": "ACCEPTED" },
+  { "checkpointId": "p2.3", "phase": "Phase 2.3", "commit": "2770a0629c0b146eab4190d45a44300327bb4cc4", "branch": "feat/phase2-p2.3-local-adapter", "tag": "vibegraph-phase2-p2.3-checkpoint-2026-12-13", "status": "ACCEPTED" },
+  { "checkpointId": "p2.4", "phase": "Phase 2.4", "commit": "45182e6f3b383d8779465a1ed18a4889198fc13b", "branch": "feat/phase2-p2.4-multiturn-discovery", "tag": "vibegraph-phase2-p2.4-v1.2-accepted", "status": "ACCEPTED" },
+  { "checkpointId": "pilot-iii-closure", "phase": "Pilot III", "commit": "413323262d55f1a44c140a1b93345d1592f3155a", "branch": "feat/phase2-bounded-pilot", "status": "EXPLORATORY_COMPLETED" },
+  { "checkpointId": "p2.5-v1.0", "phase": "Phase 2.5 v1.0", "commit": "dc21458a3194f8f3d18606948eb4f8b0018fb9a8", "branch": "feat/phase2-bounded-pilot", "status": "PRESERVED_WITH_COUNTEREXAMPLES" }
+]
