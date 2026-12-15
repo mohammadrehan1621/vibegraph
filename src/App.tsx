@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import {
   ReactFlow,
@@ -44,6 +44,7 @@ import { HomePage } from './pages/HomePage';
 import { DocsPage } from './pages/DocsPage';
 import { EvidencePage } from './pages/EvidencePage';
 import { StudioPage } from './pages/StudioPage';
+import { GovernancePage } from './pages/GovernancePage';
 import { LegalPage, type LegalTab } from './pages/LegalPage';
 
 type PageView =
@@ -58,6 +59,7 @@ type PageView =
   | 'why'
   | 'evidence'
   | 'studio'
+  | 'governance'
   | 'legal';
 
 const PIPELINE_STUDIO_PAGES: ReadonlySet<PageView> = new Set([
@@ -462,7 +464,7 @@ export function App() {
         </div>
       </header>
 
-      {/* Pipeline Studio Toolbar — ONLY mounted on the 6 React Flow engineering studio pages */}
+      {/* Pipeline Studio Toolbar â€” ONLY mounted on the 6 React Flow engineering studio pages */}
       {isPipelineStudio && (
         <div className="relative z-10 flex shrink-0 flex-wrap items-center justify-end gap-2 border-b border-white/10 bg-transparent px-4 py-2">
           <input
@@ -544,6 +546,7 @@ export function App() {
           )}
           {page === 'studio' && <StudioPage />}
           {page === 'evidence' && <EvidencePage />}
+          {page === 'governance' && <GovernancePage />}
           {page === 'why' && (
             <div
               className="relative min-h-[calc(100vh-3.5rem)] bg-cover bg-center bg-fixed px-6 py-20 text-[#F5F5F4]"
@@ -554,7 +557,7 @@ export function App() {
             >
               <div className="mx-auto max-w-5xl">
                 <p className="font-mono text-xs tracking-[0.25em] text-[#F59E0B] uppercase">
-                  VibeGraph · Architecture &amp; Evidence
+                  VibeGraph Â· Architecture &amp; Evidence
                 </p>
                 <h1 className="mt-3 font-serif text-4xl font-semibold sm:text-5xl">
                   Why VibeGraph Exists
@@ -566,7 +569,7 @@ export function App() {
                 <div className="mt-12 grid gap-6 sm:grid-cols-2">
                   <div className="border border-white/10 bg-black/40 p-6 backdrop-blur-md">
                     <p className="font-mono text-[11px] tracking-[0.2em] text-[#F59E0B] uppercase">
-                      01 · Problem Scope
+                      01 Â· Problem Scope
                     </p>
                     <h2 className="mt-2 font-serif text-2xl">Replacing Unverified Self-Reports</h2>
                     <p className="mt-2 text-sm leading-relaxed text-[#F5F5F4]/75">
@@ -577,9 +580,9 @@ export function App() {
                   </div>
                   <div className="border border-white/10 bg-black/40 p-6 backdrop-blur-md">
                     <p className="font-mono text-[11px] tracking-[0.2em] text-[#F59E0B] uppercase">
-                      02 · Verified Footprint
+                      02 Â· Verified Footprint
                     </p>
-                    <h2 className="mt-2 font-serif text-2xl">5 Pipelines · 78 Nodes · 28 MCP Tools</h2>
+                    <h2 className="mt-2 font-serif text-2xl">5 Pipelines Â· 78 Nodes Â· 28 MCP Tools</h2>
                     <p className="mt-2 text-sm leading-relaxed text-[#F5F5F4]/75">
                       Compiles AGENTS.md, CLAUDE.md, .cursorrules, and SKILL.md, and exposes 28
                       canonical MCP tools in <code className="text-amber-300">vibegraph-mcp@0.2.1</code>{' '}
@@ -590,7 +593,7 @@ export function App() {
                   </div>
                   <div className="border border-white/10 bg-black/40 p-6 backdrop-blur-md">
                     <p className="font-mono text-[11px] tracking-[0.2em] text-[#F59E0B] uppercase">
-                      03 · Verification Mechanism
+                      03 Â· Verification Mechanism
                     </p>
                     <h2 className="mt-2 font-serif text-2xl">Real Disk &amp; Build Gates</h2>
                     <p className="mt-2 text-sm leading-relaxed text-[#F5F5F4]/75">
@@ -600,7 +603,7 @@ export function App() {
                   </div>
                   <div className="border border-white/10 bg-black/40 p-6 backdrop-blur-md">
                     <p className="font-mono text-[11px] tracking-[0.2em] text-[#F59E0B] uppercase">
-                      04 · Scope &amp; Limitations
+                      04 Â· Scope &amp; Limitations
                     </p>
                     <h2 className="mt-2 font-serif text-2xl">Documented Engineering Boundaries</h2>
                     <p className="mt-2 text-sm leading-relaxed text-[#F5F5F4]/75">
@@ -621,7 +624,7 @@ export function App() {
                       rel="noreferrer"
                       className="border border-white/15 bg-black/40 px-4 py-2 font-mono text-xs text-[#F5F5F4] hover:border-[#F59E0B] hover:text-[#F59E0B]"
                     >
-                      RQL Press (press.rehanquantlab.com) ↗
+                      RQL Press (press.rehanquantlab.com) â†—
                     </a>
                     <a
                       href="https://rehanquantlab.com"
@@ -629,7 +632,7 @@ export function App() {
                       rel="noreferrer"
                       className="border border-white/15 bg-black/40 px-4 py-2 font-mono text-xs text-[#F5F5F4] hover:border-[#F59E0B] hover:text-[#F59E0B]"
                     >
-                      Rehan Quant Lab (rehanquantlab.com) ↗
+                      Rehan Quant Lab (rehanquantlab.com) â†—
                     </a>
                   </div>
                 </div>
@@ -649,7 +652,7 @@ export function App() {
         </div>
       )}
 
-      {/* Main 3-Pane Studio — ONLY mounted on the 6 pipeline studio pages */}
+      {/* Main 3-Pane Studio â€” ONLY mounted on the 6 pipeline studio pages */}
       {isPipelineStudio && (
         <div className="relative z-10 flex flex-1 flex-col overflow-y-auto">
           {/* Top Node Palette */}

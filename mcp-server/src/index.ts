@@ -230,6 +230,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, statSync, readdirSync, readFileSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
 import {
+  canonicalizeWorkspace,
   computeTaskState,
   getGitState,
   getNextAuthorizedAction,
@@ -262,15 +263,47 @@ function parseConformanceOutput(command: string, output: string) {
   return null;
 }
 
-function hashArtifacts(projectDir: string): Record<string, string> {
+function hashArtifacts(projectDir: string, requiredArtifacts: string[] = []): { hashes: Record<string, string>; errors: string[] } {
   const hashes: Record<string, string> = {};
+  const errors: string[] = [];
+  const wsCanon = canonicalizeWorkspace(projectDir);
   for (const rel of ['dist/index.html', 'publication/The_Fuse_Complete_First_Draft_v1.0.pdf', 'publication/The_Fuse_Complete_First_Draft_v1.0.epub']) {
     const full = join(projectDir, rel);
     if (existsSync(full) && statSync(full).isFile()) {
       hashes[rel] = createHash('sha256').update(readFileSync(full)).digest('hex');
     }
   }
-  return hashes;
+  for (const rawRel of requiredArtifacts) {
+    if (typeof rawRel !== 'string' || rawRel.trim().length === 0 || path.isAbsolute(rawRel) || rawRel.includes('\0')) {
+      errors.push(`Invalid or non-relative requiredArtifact path: '${rawRel}'`);
+      continue;
+    }
+    const candidate = path.resolve(projectDir, rawRel);
+    const relFromRoot = path.relative(path.resolve(projectDir), candidate);
+    if (!relFromRoot || relFromRoot.startsWith('..') || path.isAbsolute(relFromRoot)) {
+      errors.push(`requiredArtifact escapes workspace boundary: '${rawRel}'`);
+      continue;
+    }
+    if (!existsSync(candidate) || !statSync(candidate).isFile()) {
+      errors.push(`Missing requiredArtifact: '${rawRel}'`);
+      continue;
+    }
+    let realCanon = candidate;
+    try {
+      realCanon = fs.realpathSync(candidate);
+    } catch {
+      errors.push(`Unresolvable requiredArtifact: '${rawRel}'`);
+      continue;
+    }
+    const realNorm = process.platform === 'win32' ? realCanon.toLowerCase() : realCanon;
+    if (!realNorm.startsWith(wsCanon + path.sep) && realNorm !== wsCanon) {
+      errors.push(`requiredArtifact symlink/junction escapes workspace: '${rawRel}'`);
+      continue;
+    }
+    const normKey = rawRel.replace(/\\/g, '/');
+    hashes[normKey] = createHash('sha256').update(readFileSync(realCanon)).digest('hex');
+  }
+  return { hashes, errors };
 }
 
 server.tool(
@@ -291,6 +324,7 @@ server.tool(
     if (!isAbsolute(projectDir) || !existsSync(projectDir) || !statSync(projectDir).isDirectory()) {
       return { content: [{ type: 'text', text: JSON.stringify({ error: `Invalid projectDir boundary: ${projectDir}` }) }] };
     }
+    let requiredArtifacts: string[] = [];
     if (taskId) {
       if (!gateId) return { isError: true, content: [{ type: 'text', text: 'Contract-bound run_gate_check requires gateId' }] };
       let ct: any;
@@ -299,6 +333,9 @@ server.tool(
       if (!gt) return { isError: true, content: [{ type: 'text', text: `Unknown gateId '${gateId}' in task contract '${taskId}'` }] };
       if (typeof gt.command === 'string' && gt.command.trim().length > 0 && command !== gt.command) {
         return { isError: true, content: [{ type: 'text', text: `Command substitution rejected: supplied command does not match registered gate '${gateId}' command` }] };
+      }
+      if (Array.isArray(gt.requiredArtifacts)) {
+        requiredArtifacts = gt.requiredArtifacts;
       }
     }
 
@@ -333,7 +370,12 @@ server.tool(
 
     const gitState = getGitState(projectDir);
     const conformance = parseConformanceOutput(command, output);
-    const artifactHashes = hashArtifacts(projectDir);
+    const { hashes: artifactHashes, errors: artifactErrors } = hashArtifacts(projectDir, requiredArtifacts);
+    if (artifactErrors.length > 0) {
+      passed = false;
+      if (exitCode === 0) exitCode = 1;
+      output = (output + '\n[ARTIFACT_INTEGRITY_ERROR] ' + artifactErrors.join('; ')).trim().slice(-maxOutputBytes);
+    }
 
     const durationMs = Date.now() - start;
     const historyDir = join(projectDir, '.vibegraph');
@@ -1180,6 +1222,120 @@ server.tool(
       content: [{ type: 'text', text: JSON.stringify({ passed: chapterCount > 0 && hasTitle && hasParagraphs, chapterCount, booksPath }, null, 2) }],
     };
   }
+);
+
+// ============================================================================
+// Stage 3.2 Governance Tools (12 tools, READ_ONLY / STATE_CHANGING classified)
+// ============================================================================
+let _govServicePromise: Promise<any> | null = null;
+async function getGovService() {
+  if (!_govServicePromise) {
+    _govServicePromise = (async () => {
+      const govPath = path.resolve(process.cwd(), 'src/governance/operational-service.mjs');
+      const { OperationalGovernanceService } = await import(
+        process.platform === 'win32' ? `file:///${govPath.replace(/\\/g, '/')}` : govPath
+      );
+      const stateDir = process.env.VIBEGRAPH_GOV_STATE_DIR || path.resolve(process.cwd(), '.local-tests/phase3.2-mcp-state');
+      const approved = process.env.VIBEGRAPH_GOV_APPROVED_SCRIPTS
+        ? process.env.VIBEGRAPH_GOV_APPROVED_SCRIPTS.split(',').map((s) => s.trim()).filter(Boolean)
+        : [];
+      return new OperationalGovernanceService({
+        unifiedStatePath: path.join(stateDir, 'unified-state.json'),
+        authorityStatePath: path.join(stateDir, 'authority-state.json'),
+        operatorSecret: process.env.VIBEGRAPH_GOV_SECRET || 'vibegraph-stage3.2-local-secret',
+        expectedOperatorId: process.env.VIBEGRAPH_GOV_OPERATOR || 'Mohammad Rehan',
+        approvedScripts: approved.length > 0 ? approved : undefined,
+      });
+    })();
+  }
+  return _govServicePromise;
+}
+
+function govResult(data: unknown) {
+  return { content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }] };
+}
+
+server.tool('vg_gov_status', '[READ_ONLY] Inspect current authoritative governance state.', {}, async () => {
+  const svc = await getGovService();
+  return govResult(svc.getStatus());
+});
+
+server.tool(
+  'vg_gov_init',
+  '[STATE_CHANGING] Initialize project and discovery session.',
+  { projectId: z.string(), workspacePath: z.string().optional(), initialIntent: z.string() },
+  async (args) => govResult((await getGovService()).initializeProject({
+    projectId: args.projectId,
+    workspaceRoot: args.workspacePath || process.cwd(),
+    conversationId: `conv-${args.projectId}`,
+    sessionId: `sess-${args.projectId}`,
+    rawIntent: args.initialIntent,
+    initialIntent: args.initialIntent,
+  }))
+);
+
+server.tool(
+  'vg_gov_define_req',
+  '[STATE_CHANGING] Define structured requirement.',
+  { id: z.string(), title: z.string(), description: z.string().optional(), category: z.string().optional() },
+  async (args) => govResult((await getGovService()).defineRequirement(args))
+);
+
+server.tool(
+  'vg_gov_confirm',
+  '[STATE_CHANGING] Confirm discovery node.',
+  { nodeId: z.string() },
+  async (args) => govResult((await getGovService()).confirmNode(args))
+);
+
+server.tool(
+  'vg_gov_compile_bind',
+  '[STATE_CHANGING] Compile deterministic contract and bind offline pipeline.',
+  { targetFiles: z.array(z.string()).optional() },
+  async (args) => govResult((await getGovService()).compileAndBind(args))
+);
+
+server.tool(
+  'vg_gov_authorize',
+  '[STATE_CHANGING] Record cooperative authorization.',
+  { actor: z.string(), decision: z.string(), note: z.string().optional() },
+  async (args) => govResult((await getGovService()).authorizeWork(args))
+);
+
+server.tool(
+  'vg_gov_define_conditions',
+  '[STATE_CHANGING] Define mandatory acceptance conditions.',
+  { conditions: z.array(z.object({ id: z.string(), description: z.string(), required: z.boolean().optional() })) },
+  async (args) => govResult((await getGovService()).defineAcceptanceConditions(args.conditions))
+);
+
+server.tool(
+  'vg_gov_run_acceptance',
+  '[STATE_CHANGING] Execute bounded local acceptance script.',
+  { scriptPath: z.string(), conditionId: z.string().optional() },
+  async (args) => govResult((await getGovService()).executeAndRecordLocalAcceptance(args))
+);
+
+server.tool(
+  'vg_gov_revise',
+  '[STATE_CHANGING] Revise requirement and invalidate prior authorization.',
+  { nodeId: z.string(), newDescription: z.string(), reason: z.string().optional() },
+  async (args) => govResult((await getGovService()).reviseRequirement(args))
+);
+
+server.tool('vg_gov_complete', '[STATE_CHANGING] Evaluate completion gate.', {}, async () => {
+  return govResult((await getGovService()).completeProject());
+});
+
+server.tool('vg_gov_export', '[READ_ONLY] Export portable integrated record.', {}, async () => {
+  return govResult((await getGovService()).exportIntegratedRecord());
+});
+
+server.tool(
+  'vg_gov_restore',
+  '[STATE_CHANGING] Restore portable integrated record.',
+  { unifiedStatePath: z.string().optional(), authorityStatePath: z.string().optional(), exportedRecord: z.any().optional() },
+  async (args) => govResult((await getGovService()).restoreIntegratedRecord(args))
 );
 
 async function main() {
