@@ -103,10 +103,16 @@ assert.ok(!goodAcc.isError, `approved acceptance failed: ${goodAcc.content[0].te
 const compGate = await client.callTool({ name: 'vg_gov_complete', arguments: {} });
 assert.ok(!compGate.isError, `complete failed: ${compGate.content[0].text}`);
 
-// 10. Revise & invalidate
+// 10. Revise & invalidate (negative invalid ID + positive valid ID)
+const badRev = await client.callTool({
+  name: 'vg_gov_revise',
+  arguments: { unifiedReqId: 'REQ-NONEXISTENT', discoveryNodeId: 'req-objective', newSpec: 'Invalid' },
+});
+assert.ok(badRev.isError || badRev.content[0].text.includes('UNKNOWN_REQUIREMENT'), 'Invalid requirement must be rejected');
+
 const revRes = await client.callTool({
   name: 'vg_gov_revise',
-  arguments: { nodeId: 'REQ-HERO-1', newDescription: 'Support prefers-color-scheme: dark' },
+  arguments: { unifiedReqId: 'REQ-HERO-1', discoveryNodeId: 'req-objective', newSpec: 'Support prefers-color-scheme: dark' },
 });
 assert.ok(!revRes.isError, `revise failed: ${revRes.content[0].text}`);
 
@@ -115,7 +121,14 @@ const expRes = await client.callTool({ name: 'vg_gov_export', arguments: {} });
 const exported = JSON.parse(expRes.content[0].text);
 assert.ok(exported);
 
-const restRes = await client.callTool({ name: 'vg_gov_restore', arguments: { exportedRecord: exported } });
+const restRes = await client.callTool({
+  name: 'vg_gov_restore',
+  arguments: {
+    unifiedStatePath: path.join(tmpDir, 'restored-u.json'),
+    authorityStatePath: path.join(tmpDir, 'restored-a.json'),
+    exportedRecord: exported,
+  },
+});
 assert.ok(!restRes.isError, `restore failed: ${restRes.content[0].text}`);
 
 await client.close();

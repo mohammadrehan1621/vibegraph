@@ -1,4 +1,4 @@
-import fs from 'node:fs';
+﻿import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 
@@ -61,10 +61,10 @@ export function createGovernanceUiServer(service) {
         return;
       }
       if (req.method === 'GET' && req.url === '/api/status') {
-        return sendJson(res, 200, service.getStatus());
+        return sendJson(res, 200, service.getStatus(, origin));
       }
       if (req.method === 'GET' && req.url === '/api/export') {
-        return sendJson(res, 200, service.exportIntegratedRecord());
+        return sendJson(res, 200, service.exportIntegratedRecord(, origin));
       }
       if (req.method === 'POST') {
         const parsed = await readJsonBody(req);
@@ -72,34 +72,34 @@ export function createGovernanceUiServer(service) {
           case '/api/init':
             return sendJson(res, 200, service.initializeProject({
               projectId: parsed.projectId,
-              workspaceRoot: parsed.workspaceRoot || process.cwd(),
+              workspaceRoot: parsed.workspaceRoot || process.cwd(, origin),
               conversationId: parsed.conversationId || `conv-${parsed.projectId}`,
               sessionId: parsed.sessionId || `sess-${parsed.projectId}`,
               intent: parsed.intent || parsed.initialIntent,
             }));
           case '/api/define-req':
-            return sendJson(res, 200, service.defineRequirement(parsed));
+            return sendJson(res, 200, service.defineRequirement(parsed, origin));
           case '/api/confirm':
-            return sendJson(res, 200, service.confirmNode(parsed));
+            return sendJson(res, 200, service.confirmNode(parsed, origin));
           case '/api/compile-bind':
-            return sendJson(res, 200, service.compileAndBind(parsed));
+            return sendJson(res, 200, service.compileAndBind(parsed, origin));
           case '/api/authorize':
-            return sendJson(res, 200, service.authorizeWork(parsed));
+            return sendJson(res, 200, service.authorizeWork(parsed, origin));
           case '/api/define-conditions':
-            return sendJson(res, 200, service.defineAcceptanceConditions(parsed.conditions));
+            return sendJson(res, 200, service.defineAcceptanceConditions(parsed.conditions, origin));
           case '/api/run-acceptance':
-            return sendJson(res, 200, service.executeAndRecordLocalAcceptance(parsed));
+            return sendJson(res, 200, service.executeAndRecordLocalAcceptance(parsed, origin));
           case '/api/revise':
-            return sendJson(res, 200, service.reviseRequirement(parsed));
+            return sendJson(res, 200, service.reviseRequirement(parsed, origin));
           case '/api/complete':
-            return sendJson(res, 200, service.completeProject());
+            return sendJson(res, 200, service.completeProject(, origin));
           case '/api/restore':
-            return sendJson(res, 200, service.restoreIntegratedRecord(parsed));
+            return sendJson(res, 200, service.restoreIntegratedRecord(parsed, origin));
         }
       }
-      return sendJson(res, 404, { error: 'NOT_FOUND' });
+      return sendJson(res, 404, { error: 'NOT_FOUND' }, origin);
     } catch (err) {
-      return sendJson(res, 400, { error: err.message });
+      return sendJson(res, 400, { error: err.message }, origin);
     }
   });
 }

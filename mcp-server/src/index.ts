@@ -1336,6 +1336,8 @@ server.tool(
   'vg_gov_revise',
   '[STATE_CHANGING] Revise requirement and invalidate prior authorization.',
   {
+    unifiedReqId: z.string().optional(),
+    discoveryNodeId: z.string().optional(),
     requirementId: z.string().optional(),
     nodeId: z.string().optional(),
     newSpec: z.string().optional(),
@@ -1343,8 +1345,8 @@ server.tool(
     reason: z.string().optional(),
   },
   async (args) => govResult((await getGovService()).reviseRequirement({
-    id: args.requirementId || args.nodeId,
-    requirementId: args.requirementId || args.nodeId,
+    unifiedReqId: args.unifiedReqId || args.requirementId || args.nodeId,
+    discoveryNodeId: args.discoveryNodeId || 'req-objective',
     newSpec: args.newSpec || args.newDescription,
     reason: args.reason,
   }))
