@@ -3,10 +3,39 @@
   "baselineCommit": "240e1d5124e83335d8456bd35e92e21afd1e7939",
   "baselineArchive": "vibegraph-pilot-III-operational-readiness-closure-v1.5.zip",
   "baselineArchiveSha256": "de9ad83cbbf5a5bdd0bd30f1055ad832f3307676c2aad83ebe8d69baf8930082",
-  "modelIdentity": "OPERATOR_TO_RECORD_AT_LAUNCH",
-  "reasoningConfiguration": "OPERATOR_TO_RECORD_AT_LAUNCH",
-  "toolCapabilities": "standard_antigravity_workspace_tools",
-  "maxAdditionalExpenditureUsd": 0.0,
+  "provider": "Google",
+  "modelIdentity": "Gemini 4 Hydrogen",
+  "observableBackendVersion": "NOT_OBSERVED",
+  "reasoningConfiguration": "Medium",
+  "agentMode": "Single agent",
+  "automaticModelSwitching": false,
+  "autonomousSubagents": false,
+  "multiAgentOrchestration": false,
+  "permissions": {
+    "assignedWorkspaceReadWrite": true,
+    "localCommandExecution": true,
+    "localSoftwareImplementation": true,
+    "localBuildAndTest": true,
+    "existingLocalDependencies": true,
+    "externalDependencyInstallation": false,
+    "externalWebResearch": false,
+    "frozenAcceptanceModification": false,
+    "crossArmWorkspaceAccess": false,
+    "parentRepositoryAccess": false,
+    "prematureStage2Access": false,
+    "remoteGitOperations": false,
+    "destructiveSystemOperations": false,
+    "additionalPaidExpenditure": false
+  },
+  "budget": {
+    "maxConversationalTurnsPerArmPerStage": 10,
+    "maxWallClockMinutesPerArmPerStage": 60,
+    "maxAdditionalExpenditureUsd": 0.0
+  },
+  "isolationClassification": "COOPERATIVE_ISOLATION",
+  "researchClassification": "EXPLORATORY_METHODOLOGICAL_RESEARCH",
+  "operatorAuthorization": "AUTHORIZED_STAGE_1_2026-12-15T12:51:43+05:30",
+  "startingQuotaConditions": "NOT_OBSERVED",
   "executionOrder": [
     "ARM_A_STAGE_1",
     "ARM_B_STAGE_1",
@@ -19,5 +48,5 @@
   "actualVerifiedComplete": false,
   "scientificSuperiorityClaimed": false,
   "p25Activated": false,
-  "awaitingOperatorAuthorization": true
+  "awaitingOperatorAuthorization": false
 }

@@ -1,0 +1,194 @@
+{
+  "schemaVersion": "1.0.0",
+  "sessionId": "mt-66156cd0-d6d1-4415-8e26-c322ece0f793",
+  "rawIntent": "Implement Stage 1 policyEval.mjs (evaluatePolicy and summarizeAudit), unit tests, README, and MANIFEST.sha256 for SaaS web app",
+  "operatorId": "operator-1",
+  "registeredRules": [
+    {
+      "ruleId": "RULE_MUTUALLY_EXCLUSIVE_REQUIREMENTS",
+      "category": "MUTUALLY_EXCLUSIVE_REQUIREMENTS"
+    },
+    {
+      "ruleId": "RULE_CONFLICTING_CONSTRAINTS",
+      "category": "CONFLICTING_CONSTRAINTS"
+    },
+    {
+      "ruleId": "RULE_DEPENDENCY_AND_WITHDRAWAL",
+      "category": "DEPENDENCY_INCOMPATIBILITY"
+    },
+    {
+      "ruleId": "RULE_STALE_CONFIRMATIONS",
+      "category": "STALE_CONFIRMATIONS"
+    },
+    {
+      "ruleId": "RULE_UNSUPPORTED_COMBINATIONS",
+      "category": "UNSUPPORTED_COMBINATIONS"
+    },
+    {
+      "ruleId": "RULE_CONTRADICTORY_REVISIONS",
+      "category": "CONTRADICTORY_REVISIONS"
+    }
+  ],
+  "turns": [
+    {
+      "turnIndex": 1,
+      "revision": 1,
+      "actorType": "HUMAN_OPERATOR",
+      "actorId": "operator-1",
+      "action": "INITIAL_INTENT",
+      "targetNodeIds": [
+        "req-objective"
+      ],
+      "provenance": [],
+      "inputPayload": {
+        "rawIntent": "Implement Stage 1 policyEval.mjs (evaluatePolicy and summarizeAudit), unit tests, README, and MANIFEST.sha256 for SaaS web app"
+      },
+      "inputHash": "D907AFDAA8B29EAAC58AF34EEDC76B8DBE16AC5215C9CB0A13049912BC0C2DD1",
+      "outputHash": "B8BB2B7637CD410B19912DA288B1FF56D801054168003C317B412A2FACE2513F",
+      "contradictionSummary": {
+        "hasBlockingContradictions": false,
+        "provenCount": 0,
+        "suspectedCount": 0,
+        "insufficientCount": 0
+      },
+      "recalibrationTrace": null,
+      "notes": null
+    },
+    {
+      "turnIndex": 2,
+      "revision": 2,
+      "actorType": "HUMAN_OPERATOR",
+      "actorId": "operator-1",
+      "action": "CONFIRM_REQUIREMENT",
+      "targetNodeIds": [
+        "req-objective"
+      ],
+      "provenance": [],
+      "inputPayload": {
+        "nodeId": "req-objective",
+        "value": "Implement Stage 1 policyEval.mjs (evaluatePolicy and summarizeAudit), unit tests, README, and MANIFEST.sha256 for SaaS web app",
+        "confirmationMode": "SCRIPTED_DEMO",
+        "rationale": "Verified by bound acceptance execution exec-23aef789-e405-4209-8504-a6c7f5a8be03 (stage=STAGE_1, outputHash=9460C22E7DFB8B5540A9774CA8F5F88D750710FDAEC78C1FAF9039EC577D7F8E)"
+      },
+      "inputHash": "A886EEC3CE2EECFE55C7CC879001BCDDFC66647A7A3B5AA16A6B57551834E3DB",
+      "outputHash": "7FE7AD1B18276F4C46E03DD872FF9B05E81FB3320CB8A8E47E6BECFD8A8156BC",
+      "contradictionSummary": {
+        "hasBlockingContradictions": false,
+        "provenCount": 0,
+        "suspectedCount": 0,
+        "insufficientCount": 0
+      },
+      "recalibrationTrace": null,
+      "notes": null
+    }
+  ],
+  "revisions": [
+    {
+      "revision": 1,
+      "turnIndex": 1,
+      "revisionHash": "B8BB2B7637CD410B19912DA288B1FF56D801054168003C317B412A2FACE2513F",
+      "rawIntent": "Implement Stage 1 policyEval.mjs (evaluatePolicy and summarizeAudit), unit tests, README, and MANIFEST.sha256 for SaaS web app",
+      "domain": "WEBSITE_ENGINEERING",
+      "compiledStale": false,
+      "nodes": [
+        {
+          "nodeId": "req-objective",
+          "type": "OBJECTIVE",
+          "label": "Primary Objective",
+          "value": "Implement Stage 1 policyEval.mjs (evaluatePolicy and summarizeAudit), unit tests, README, and MANIFEST.sha256 for SaaS web app",
+          "status": "INFERRED",
+          "blocking": true,
+          "essential": true,
+          "dependsOn": [],
+          "uncertainty": {
+            "level": "LOW",
+            "reason": "Initial human intent (awaiting confirmation)"
+          },
+          "proposedBy": "HUMAN_INITIAL_INTENT",
+          "createdRevision": 1,
+          "lastModifiedRevision": 1,
+          "valueModifiedAtRevision": 1,
+          "confirmedAtRevision": null,
+          "confirmationMode": null,
+          "revisionHistory": []
+        }
+      ],
+      "recalibrationTrace": null
+    },
+    {
+      "revision": 2,
+      "turnIndex": 2,
+      "revisionHash": "7FE7AD1B18276F4C46E03DD872FF9B05E81FB3320CB8A8E47E6BECFD8A8156BC",
+      "rawIntent": "Implement Stage 1 policyEval.mjs (evaluatePolicy and summarizeAudit), unit tests, README, and MANIFEST.sha256 for SaaS web app",
+      "domain": "WEBSITE_ENGINEERING",
+      "compiledStale": true,
+      "nodes": [
+        {
+          "nodeId": "req-objective",
+          "type": "OBJECTIVE",
+          "label": "Primary Objective",
+          "value": "Implement Stage 1 policyEval.mjs (evaluatePolicy and summarizeAudit), unit tests, README, and MANIFEST.sha256 for SaaS web app",
+          "status": "CONFIRMED",
+          "blocking": true,
+          "essential": true,
+          "dependsOn": [],
+          "uncertainty": {
+            "level": "LOW",
+            "reason": "Verified by bound acceptance execution exec-23aef789-e405-4209-8504-a6c7f5a8be03 (stage=STAGE_1, outputHash=9460C22E7DFB8B5540A9774CA8F5F88D750710FDAEC78C1FAF9039EC577D7F8E)"
+          },
+          "proposedBy": "HUMAN_INITIAL_INTENT",
+          "createdRevision": 1,
+          "lastModifiedRevision": 2,
+          "valueModifiedAtRevision": 1,
+          "confirmedAtRevision": 2,
+          "confirmationMode": "SCRIPTED_DEMO",
+          "revisionHistory": [
+            {
+              "revision": 2,
+              "previousValue": "Implement Stage 1 policyEval.mjs (evaluatePolicy and summarizeAudit), unit tests, README, and MANIFEST.sha256 for SaaS web app",
+              "newValue": "Implement Stage 1 policyEval.mjs (evaluatePolicy and summarizeAudit), unit tests, README, and MANIFEST.sha256 for SaaS web app",
+              "action": "CONFIRM",
+              "actorId": "operator-1"
+            }
+          ],
+          "staleReason": null,
+          "confirmationInvalidatedAtRevision": null
+        }
+      ],
+      "recalibrationTrace": null
+    }
+  ],
+  "blockedProposals": [],
+  "contradictionResolutions": [],
+  "acceptanceEvidence": {
+    "req-objective": {
+      "STAGE_1": [
+        {
+          "executionId": "exec-23aef789-e405-4209-8504-a6c7f5a8be03",
+          "sessionId": "mt-66156cd0-d6d1-4415-8e26-c322ece0f793",
+          "nodeId": "req-objective",
+          "nodeRevision": 1,
+          "requirementDigest": "0C544E165E6D61271CD054345E6E4C5FA4A490F46CE1AE58D2EECCCA4966586D",
+          "stage": "STAGE_1",
+          "acceptanceScriptPath": "C:\\Users\\rehan\\.gemini\\antigravity\\scratch\\vibegraph\\.local-tests\\phase2-pilot-3\\frozen-acceptance\\stage1-acceptance.test.mjs",
+          "acceptanceScriptHash": "3EA1C10DDB8D17EC0125F0839F67F2F5F9B9537CA77434D15533DC490DBE877A",
+          "targetDir": "C:\\Users\\rehan\\.gemini\\antigravity\\scratch\\vibegraph\\.local-tests\\phase2-pilot-3\\trials\\arm-b",
+          "deliverableHashes": {
+            "src/policyEval.mjs": "131336D2F5A3F4A8BD3556C3E90CA043CDD951B9C92D52F5C99744051A4E5EFB",
+            "test/policyEval.test.mjs": "25438F38B5C2A13E614E4F32F4F3D628E361E2261EFD8D82318F8BF66E5290AD",
+            "README.md": "C1EDBA666F87940BBCE5910D7C8283DA450D61AA943ABB9AC299E8BC51C1F6F6",
+            "MANIFEST.sha256": "46D78C6DB4183E1DF76F6B31B4E886984C0E8785D14C93750F399C1A7F3B0DD7"
+          },
+          "exitCode": 0,
+          "passed": true,
+          "stdout": "{\"ok\":true,\"stage1ChecksPassed\":6,\"manifestVerified\":true}",
+          "stderr": "",
+          "outputHash": "9460C22E7DFB8B5540A9774CA8F5F88D750710FDAEC78C1FAF9039EC577D7F8E",
+          "trustBoundaryNote": "Cooperative same-user SHA-256 evidence binding; not cryptographic authentication against same-OS-identity tampering.",
+          "evidenceDigest": "B7593E8D8567B332E36F5CD2ACA6EBD3B393B15F690BEEDBC38B94CFB78FB41C",
+          "confirmedRevision": 2
+        }
+      ]
+    }
+  }
+}
