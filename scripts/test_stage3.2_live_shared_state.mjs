@@ -85,7 +85,7 @@ await mcp.callTool({ name: 'vg_gov_define_conditions', arguments: { conditions: 
 const rev1Acc = await mcp.callTool({ name: 'vg_gov_run_acceptance', arguments: { scriptPath: acceptRev1, conditionId: 'COND-HTML' } });
 assert.ok(!rev1Acc.isError);
 const initComplete = JSON.parse((await mcp.callTool({ name: 'vg_gov_complete', arguments: {} })).content[0].text);
-assert.ok(initComplete);
+assert.equal(initComplete.completed, true, 'Initial completion must return completed: true');
 
 // 4. Revise requirement graphically in Playwright
 await page.getByTestId('gov-revise-btn').click();
@@ -133,7 +133,7 @@ fs.writeFileSync(path.join(siteDir, 'styles.css'), '@media (prefers-color-scheme
 const passDark = await mcp.callTool({ name: 'vg_gov_run_acceptance', arguments: { scriptPath: acceptRev2, conditionId: 'COND-DARK' } });
 assert.ok(!passDark.isError);
 const finalComplete = JSON.parse((await mcp.callTool({ name: 'vg_gov_complete', arguments: {} })).content[0].text);
-assert.ok(finalComplete);
+assert.equal(finalComplete.completed, true, 'Final completion must return completed: true');
 
 // 8. Explicit export & fresh-location restoration
 const exported = JSON.parse((await mcp.callTool({ name: 'vg_gov_export', arguments: {} })).content[0].text);
