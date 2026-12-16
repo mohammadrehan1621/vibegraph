@@ -92,6 +92,14 @@ export function verifyEvidencePackage(evidenceDir, expectedRevision = null) {
     if (ps.revision !== expectedRevision) {
       return { ok: false, reason: 'STALE_REVISION_EVIDENCE', expectedRevision, actualRevision: ps.revision };
     }
+    if (!ps.projectId || (ps.contractId && !ps.contractHash)) {
+      return { ok: false, reason: 'INCOMPLETE_PROJECT_STATE_EVIDENCE' };
+    }
+    const cd = JSON.parse(fs.readFileSync(path.join(evidenceDir, 'completion_decision.json'), 'utf8'));
+    const ar = JSON.parse(fs.readFileSync(path.join(evidenceDir, 'acceptance_records.json'), 'utf8'));
+    if (cd.completed === true && (!Array.isArray(ar) || ar.length === 0)) {
+      return { ok: false, reason: 'MISSING_ACCEPTANCE_RECORDS_FOR_COMPLETION' };
+    }
   }
   return { ok: true, verifiedCount: lines.length };
 }

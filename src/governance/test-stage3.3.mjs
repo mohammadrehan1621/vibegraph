@@ -70,6 +70,14 @@ assert.equal(accRecords[3].passed, true);
 const ps = JSON.parse(fs.readFileSync(path.join(evOut, 'project_state.json'), 'utf8'));
 assert.ok(typeof ps.contractHash === 'string' && ps.contractHash.length > 0, `Expected non-null contractHash, got ${ps.contractHash}`);
 
+// Negative: empty acceptance_records.json with completed: true must be rejected
+const emptyDir = path.join(tmpDir, 'empty_acc_pkg');
+fs.cpSync(evOut, emptyDir, { recursive: true });
+fs.writeFileSync(path.join(emptyDir, 'acceptance_records.json'), '[]', 'utf8');
+const { generateSha256Manifest } = await import('./evidence-pipeline.mjs');
+generateSha256Manifest(emptyDir);
+assert.equal(svc.verifyPackagedEvidence(emptyDir, 2).reason, 'MISSING_ACCEPTANCE_RECORDS_FOR_COMPLETION');
+
 // Controlled negative tests
 // 1. Stale revision
 assert.equal(svc.verifyPackagedEvidence(evOut, 1).reason, 'STALE_REVISION_EVIDENCE');
