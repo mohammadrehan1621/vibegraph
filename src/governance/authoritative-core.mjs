@@ -62,6 +62,9 @@ export class AuthoritativeGovernanceEngine {
 
   reviseRequirement({ unifiedReqId, discoveryNodeId = 'req-objective', newSpec }) {
     if (!this.discoverySession) throw new Error('DISCOVERY_SESSION_NOT_INITIALIZED');
+    if (!this.core.state?.requirements?.some((r) => r.id === unifiedReqId)) {
+      throw new Error(`UNKNOWN_REQUIREMENT:${unifiedReqId}`);
+    }
     const nodes = this.discoverySession.graph?.nodes || this.discoverySession.nodes || [];
     const target = nodes.find((n) => (n.id || n.nodeId) === discoveryNodeId);
     if (!target) throw new Error(`UNKNOWN_DISCOVERY_NODE:${discoveryNodeId}`);
