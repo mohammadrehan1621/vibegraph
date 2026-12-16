@@ -210,6 +210,13 @@ export function GovernancePage({ apiBase: propApiBase = '' }: GovernancePageProp
               >
                 Restore Exported
               </button>
+              <button
+                data-testid="gov-package-evidence-btn"
+                onClick={() => callApi('/api/package-evidence', {})}
+                className="px-3 py-1.5 rounded bg-emerald-700 hover:bg-emerald-600 text-sm font-medium"
+              >
+                Package &amp; Verify Evidence
+              </button>
             </div>
           </div>
 

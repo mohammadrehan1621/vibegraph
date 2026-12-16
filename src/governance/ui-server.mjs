@@ -66,6 +66,9 @@ export function createGovernanceUiServer(service) {
       if (req.method === 'GET' && req.url === '/api/export') {
         return sendJson(res, 200, service.exportIntegratedRecord(), origin);
       }
+      if (req.method === 'GET' && req.url === '/api/evidence-status') {
+        return sendJson(res, 200, service.getEvidenceStatus(), origin);
+      }
       if (req.method === 'POST') {
         const parsed = await readJsonBody(req);
         switch (req.url) {
@@ -95,6 +98,10 @@ export function createGovernanceUiServer(service) {
             return sendJson(res, 200, service.completeProject(), origin);
           case '/api/restore':
             return sendJson(res, 200, service.restoreIntegratedRecord(parsed), origin);
+          case '/api/package-evidence': {
+            const safeDir = path.resolve(process.cwd(), '.local-tests', 'stage3.3-live-evidence-pkg');
+            return sendJson(res, 200, service.packageEvidence(safeDir), origin);
+          }
         }
       }
       return sendJson(res, 404, { error: 'NOT_FOUND' }, origin);

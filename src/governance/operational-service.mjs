@@ -18,6 +18,7 @@ export class OperationalGovernanceService {
     };
     this.engine = new AuthoritativeGovernanceEngine(this.opts);
     this.executionReceipts = [];
+    this.lastPackage = null;
   }
 
   registerApprovedScript(scriptPath) {
@@ -122,12 +123,27 @@ export class OperationalGovernanceService {
     return { ...rec, executionReceipts: this.executionReceipts };
   }
 
+  getEvidenceStatus() {
+    const s = this.engine.core.state;
+    if (!s) return { initialized: false, acceptanceCount: 0, receiptCount: 0, lastPackage: null };
+    return {
+      initialized: true,
+      projectId: s.projectId,
+      revision: s.revision,
+      contractId: s.contractId || null,
+      acceptanceCount: (s.acceptanceEvidence || []).length,
+      receiptCount: this.executionReceipts.length,
+      lastPackage: this.lastPackage,
+    };
+  }
+
   packageEvidence(outputDir, zipPath = `${outputDir}.zip`) {
     const collected = collectOperationalEvidence(this, outputDir);
     const manifest = generateSha256Manifest(outputDir);
     const verification = verifyEvidencePackage(outputDir, collected.revision);
     const zip = generateEvidenceZip(outputDir, zipPath);
     const zipVerification = verifyEvidenceZip(zipPath, collected.revision);
+    this.lastPackage = { ...zip, verified: zipVerification.ok };
     return { collected, manifest, verification, zip, zipVerification };
   }
 
