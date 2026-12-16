@@ -103,13 +103,17 @@ assert.ok(badRev.isError || badRev.content[0].text.includes('UNKNOWN_REQUIREMENT
 const afterBadRev = JSON.parse((await mcp.callTool({ name: 'vg_gov_status', arguments: {} })).content[0].text);
 assert.deepEqual(afterBadRev, beforeBadRev, 'Rejected revision must leave complete status unchanged');
 
-// 7. Revised compilation, binding, authorization, and distinct COND-HTML + COND-DARK conditions
-await mcp.callTool({
+// 7. Confirm revised discovery node, then compile, bind, authorize, and define distinct COND-HTML + COND-DARK conditions
+const rev2Confirm = await mcp.callTool({ name: 'vg_gov_confirm', arguments: { nodeId: 'req-objective' } });
+assert.ok(!rev2Confirm.isError, `Rev2 confirm failed: ${rev2Confirm.content[0].text}`);
+const rev2Compile = await mcp.callTool({
   name: 'vg_gov_compile_bind',
   arguments: { gateBindings: [{ gateId: 'G1', title: 'Node Check', command: 'node --version', mandatory: true, dependsOn: [], tool: 'run_gate_check' }] },
 });
-await mcp.callTool({ name: 'vg_gov_authorize', arguments: { operatorId: 'Mohammad Rehan', scope: 'STAGE_3_2_REV2', mode: 'SCRIPTED_DEMO' } });
-await mcp.callTool({
+assert.ok(!rev2Compile.isError, `Rev2 compile_bind failed: ${rev2Compile.content[0].text}`);
+const rev2Auth = await mcp.callTool({ name: 'vg_gov_authorize', arguments: { operatorId: 'Mohammad Rehan', scope: 'STAGE_3_2_REV2', mode: 'SCRIPTED_DEMO' } });
+assert.ok(!rev2Auth.isError, `Rev2 authorize failed: ${rev2Auth.content[0].text}`);
+const rev2Conds = await mcp.callTool({
   name: 'vg_gov_define_conditions',
   arguments: {
     conditions: [
@@ -118,6 +122,7 @@ await mcp.callTool({
     ],
   },
 });
+assert.ok(!rev2Conds.isError, `Rev2 define_conditions failed: ${rev2Conds.content[0].text}`);
 
 const rev1Regress = await mcp.callTool({ name: 'vg_gov_run_acceptance', arguments: { scriptPath: acceptRev1, conditionId: 'COND-HTML' } });
 assert.ok(!rev1Regress.isError);
