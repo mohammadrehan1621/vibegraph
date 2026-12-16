@@ -67,6 +67,9 @@ assert.equal(accRecords[1].passed, false);
 assert.equal(accRecords[2].passed, true);
 assert.equal(accRecords[3].passed, true);
 
+const ps = JSON.parse(fs.readFileSync(path.join(evOut, 'project_state.json'), 'utf8'));
+assert.ok(typeof ps.contractHash === 'string' && ps.contractHash.length > 0, `Expected non-null contractHash, got ${ps.contractHash}`);
+
 // Controlled negative tests
 // 1. Stale revision
 assert.equal(svc.verifyPackagedEvidence(evOut, 1).reason, 'STALE_REVISION_EVIDENCE');
