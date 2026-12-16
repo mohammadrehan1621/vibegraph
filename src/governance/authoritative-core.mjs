@@ -86,16 +86,39 @@ export class AuthoritativeGovernanceEngine {
 
   executeAndRecordLocalAcceptance({ conditionId = 'DEFAULT', scriptPath }) {
     if (!fs.existsSync(scriptPath)) throw new Error(`ACCEPTANCE_SCRIPT_NOT_FOUND:${scriptPath}`);
+    const startedAt = new Date().toISOString();
+    const t0 = Date.now();
     let stdout = '';
+    let stderr = '';
     let exitCode = 0;
     try {
       stdout = execFileSync('node', [scriptPath], { encoding: 'utf8' });
     } catch (err) {
       exitCode = err.status ?? 1;
       stdout = err.stdout || '';
+      stderr = err.stderr || '';
     }
+    const finishedAt = new Date().toISOString();
+    const durationMs = Date.now() - t0;
+    const scriptSha256 = crypto.createHash('sha256').update(fs.readFileSync(scriptPath)).digest('hex');
     const stdoutDigest = crypto.createHash('sha256').update(stdout).digest('hex');
-    return this.core.recordAcceptance({ conditionId, scriptPath, exitCode, passed: exitCode === 0, stdoutDigest });
+    const record = this.core.recordAcceptance({ conditionId, scriptPath, exitCode, passed: exitCode === 0, stdoutDigest });
+    return {
+      ...record,
+      execution: {
+        conditionId,
+        scriptPath,
+        scriptSha256,
+        startedAt,
+        finishedAt,
+        durationMs,
+        exitCode,
+        passed: exitCode === 0,
+        stdout,
+        stderr,
+        stdoutDigest,
+      },
+    };
   }
 
   exportIntegratedRecord() {

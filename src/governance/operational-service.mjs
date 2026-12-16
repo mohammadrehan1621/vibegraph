@@ -86,6 +86,7 @@ export class OperationalGovernanceService {
     const compiled = Array.isArray(exported?.compiledContracts) ? exported.compiledContracts : [];
     const activeContract = compiled.find((c) => c.unifiedRevision === status.revision) || null;
     const latest = (this.engine?.core?.state?.acceptanceEvidence || []).at(-1) || {};
+    const execData = result?.execution || {};
     this.executionReceipts.push({
       executionId: crypto.randomUUID(),
       projectId: status.projectId,
@@ -94,14 +95,14 @@ export class OperationalGovernanceService {
       revision: status.revision,
       conditionId: params.conditionId || 'DEFAULT',
       scriptPath: resolved,
-      scriptSha256: crypto.createHash('sha256').update(fs.readFileSync(resolved)).digest('hex'),
-      startedAt,
-      finishedAt,
-      durationMs: Date.now() - t0,
-      passed: Boolean(latest.passed),
-      exitCode: latest.exitCode ?? (latest.passed ? 0 : 1),
-      stdout: latest.stdout ?? '',
-      stderr: latest.stderr ?? '',
+      scriptSha256: execData.scriptSha256 || crypto.createHash('sha256').update(fs.readFileSync(resolved)).digest('hex'),
+      startedAt: execData.startedAt || startedAt,
+      finishedAt: execData.finishedAt || finishedAt,
+      durationMs: execData.durationMs ?? (Date.now() - t0),
+      passed: Boolean(execData.passed ?? latest.passed),
+      exitCode: execData.exitCode ?? latest.exitCode ?? (latest.passed ? 0 : 1),
+      stdout: execData.stdout ?? '',
+      stderr: execData.stderr ?? '',
     });
     return result;
   }
