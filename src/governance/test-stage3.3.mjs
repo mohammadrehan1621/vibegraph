@@ -1,0 +1,82 @@
+/*
+ * Copyright © 2026 Mohammad Rehan, trading as Rehan Quant Lab.
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { OperationalGovernanceService } from './operational-service.mjs';
+
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vg-s33-'));
+const siteDir = path.join(tmpDir, 'portfolio');
+fs.mkdirSync(siteDir, { recursive: true });
+fs.writeFileSync(path.join(siteDir, 'index.html'), '<main><h1>Portfolio</h1></main>', 'utf8');
+fs.writeFileSync(path.join(siteDir, 'styles.css'), 'body { color: #111; }', 'utf8');
+
+const acceptRev1 = path.join(tmpDir, 'accept-rev1.mjs');
+const acceptRev2 = path.join(tmpDir, 'accept-rev2.mjs');
+fs.writeFileSync(acceptRev1, `import fs from 'node:fs'; import assert from 'node:assert/strict'; const h = fs.readFileSync(${JSON.stringify(path.join(siteDir, 'index.html'))}, 'utf8'); assert.ok(h.includes('<main>'));`, 'utf8');
+fs.writeFileSync(acceptRev2, `import fs from 'node:fs'; import assert from 'node:assert/strict'; const c = fs.readFileSync(${JSON.stringify(path.join(siteDir, 'styles.css'))}, 'utf8'); assert.ok(c.includes('prefers-color-scheme: dark'));`, 'utf8');
+
+const svc = new OperationalGovernanceService({
+  unifiedStatePath: path.join(tmpDir, 'u.json'),
+  authorityStatePath: path.join(tmpDir, 'a.json'),
+  operatorSecret: 'sec',
+  expectedOperatorId: 'Mohammad Rehan',
+  approvedScripts: [acceptRev1, acceptRev2],
+});
+
+const gates = [{ gateId: 'G1', title: 'Node Check', command: 'node --version', mandatory: true, dependsOn: [], tool: 'run_gate_check' }];
+svc.initializeProject({ projectId: 'portfolio-s33', workspaceRoot: siteDir, conversationId: 'c1', sessionId: 's1', intent: 'Build deterministic portfolio website' });
+svc.defineRequirement({ id: 'REQ-HERO-1', title: 'Hero', spec: 'Render <main>' });
+svc.confirmNode({ nodeId: 'req-objective' });
+svc.compileAndBind({ gateBindings: gates });
+svc.authorizeWork({ operatorId: 'Mohammad Rehan', scope: 'S33_REV1', mode: 'SCRIPTED_DEMO' });
+svc.defineAcceptanceConditions([{ id: 'COND-HTML', requirementId: 'REQ-HERO-1', mandatory: true }]);
+svc.executeAndRecordLocalAcceptance({ scriptPath: acceptRev1, conditionId: 'COND-HTML' });
+assert.equal(svc.completeProject().completed, true);
+
+// Revise to dark-mode, fail dark-mode acceptance, block completion, fix CSS, rerun, permit completion
+svc.reviseRequirement({ unifiedReqId: 'REQ-HERO-1', discoveryNodeId: 'req-objective', newSpec: 'Build deterministic portfolio website with prefers-color-scheme: dark' });
+svc.confirmNode({ nodeId: 'req-objective' });
+svc.compileAndBind({ gateBindings: gates });
+svc.authorizeWork({ operatorId: 'Mohammad Rehan', scope: 'S33_REV2', mode: 'SCRIPTED_DEMO' });
+svc.defineAcceptanceConditions([
+  { id: 'COND-HTML', requirementId: 'REQ-HERO-1', mandatory: true },
+  { id: 'COND-DARK', requirementId: 'REQ-HERO-1', mandatory: true },
+]);
+svc.executeAndRecordLocalAcceptance({ scriptPath: acceptRev2, conditionId: 'COND-DARK' });
+assert.equal(svc.completeProject().completed, false);
+
+fs.writeFileSync(path.join(siteDir, 'styles.css'), '@media (prefers-color-scheme: dark) { body { color: #eee; } }', 'utf8');
+svc.executeAndRecordLocalAcceptance({ scriptPath: acceptRev1, conditionId: 'COND-HTML' });
+svc.executeAndRecordLocalAcceptance({ scriptPath: acceptRev2, conditionId: 'COND-DARK' });
+assert.equal(svc.completeProject().completed, true);
+
+// Package & verify evidence
+const evOut = path.join(tmpDir, 'evidence_pkg');
+const pkg = svc.packageEvidence(evOut);
+assert.equal(pkg.verification.ok, true);
+assert.equal(pkg.collected.revision, 2);
+
+// Controlled negative tests
+// 1. Stale revision
+assert.equal(svc.verifyPackagedEvidence(evOut, 1).reason, 'STALE_REVISION_EVIDENCE');
+// 2. Modified evidence
+const origState = fs.readFileSync(path.join(evOut, 'project_state.json'), 'utf8');
+fs.writeFileSync(path.join(evOut, 'project_state.json'), origState + ' ', 'utf8');
+assert.equal(svc.verifyPackagedEvidence(evOut, 2).reason, 'CHECKSUM_MISMATCH');
+fs.writeFileSync(path.join(evOut, 'project_state.json'), origState, 'utf8');
+// 3. Missing mandatory evidence
+fs.unlinkSync(path.join(evOut, 'acceptance_records.json'));
+assert.equal(svc.verifyPackagedEvidence(evOut, 2).reason, 'MISSING_REQUIRED_EVIDENCE');
+
+console.log(JSON.stringify({
+  ok: true,
+  stage: '3.3',
+  revision: pkg.collected.revision,
+  verifiedFiles: pkg.verification.verifiedCount,
+  negativeTestsPassed: ['STALE_REVISION_EVIDENCE', 'CHECKSUM_MISMATCH', 'MISSING_REQUIRED_EVIDENCE'],
+  actualVerifiedComplete: false,
+}, null, 2));

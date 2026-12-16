@@ -1,5 +1,10 @@
 import path from 'node:path';
 import { AuthoritativeGovernanceEngine } from './authoritative-core.mjs';
+import {
+  collectOperationalEvidence,
+  generateSha256Manifest,
+  verifyEvidencePackage,
+} from './evidence-pipeline.mjs';
 
 export class OperationalGovernanceService {
   constructor(opts = {}) {
@@ -82,6 +87,17 @@ export class OperationalGovernanceService {
 
   exportIntegratedRecord() {
     return this.engine.exportIntegratedRecord();
+  }
+
+  packageEvidence(outputDir) {
+    const collected = collectOperationalEvidence(this, outputDir);
+    const manifest = generateSha256Manifest(outputDir);
+    const verification = verifyEvidencePackage(outputDir, collected.revision);
+    return { collected, manifest, verification };
+  }
+
+  verifyPackagedEvidence(outputDir, expectedRevision = null) {
+    return verifyEvidencePackage(outputDir, expectedRevision);
   }
 
   restoreIntegratedRecord({ unifiedStatePath, authorityStatePath, exportedRecord }) {

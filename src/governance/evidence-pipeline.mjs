@@ -1,0 +1,91 @@
+/*
+ * Copyright © 2026 Mohammad Rehan, trading as Rehan Quant Lab.
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+
+export const REQUIRED_EVIDENCE_FILES = [
+  'project_state.json',
+  'acceptance_records.json',
+  'completion_decision.json',
+];
+
+export function sha256File(filePath) {
+  return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
+}
+
+export function collectOperationalEvidence(service, outputDir) {
+  fs.mkdirSync(outputDir, { recursive: true });
+  const status = service.getStatus();
+  const exported = service.exportIntegratedRecord();
+  const state = service.engine?.core?.state || {};
+
+  const projectState = {
+    projectId: status.projectId,
+    sessionId: status.sessionId,
+    revision: status.revision,
+    contractId: status.contractId || state.contractId || null,
+    contractHash: state.contractHash || null,
+    collectedAt: new Date().toISOString(),
+  };
+  fs.writeFileSync(path.join(outputDir, 'project_state.json'), JSON.stringify(projectState, null, 2), 'utf8');
+  fs.writeFileSync(path.join(outputDir, 'acceptance_records.json'), JSON.stringify(state.acceptanceRecords || [], null, 2), 'utf8');
+  fs.writeFileSync(path.join(outputDir, 'completion_decision.json'), JSON.stringify(service.completeProject(), null, 2), 'utf8');
+  fs.writeFileSync(path.join(outputDir, 'exported_record.json'), JSON.stringify(exported, null, 2), 'utf8');
+
+  return { outputDir, revision: projectState.revision, contractId: projectState.contractId };
+}
+
+export function verifyEvidenceCompleteness(evidenceDir, requiredFiles = REQUIRED_EVIDENCE_FILES) {
+  const present = [];
+  const missing = [];
+  for (const rel of requiredFiles) {
+    const full = path.join(evidenceDir, rel);
+    if (!fs.existsSync(full) || fs.statSync(full).size === 0) {
+      missing.push(rel);
+    } else {
+      present.push(rel);
+    }
+  }
+  return { ok: missing.length === 0, present, missing };
+}
+
+export function generateSha256Manifest(evidenceDir) {
+  const files = fs.readdirSync(evidenceDir).filter((f) => f !== 'SHA256SUMS.txt').sort();
+  const lines = files.map((f) => `${sha256File(path.join(evidenceDir, f))}  ${f}`);
+  const manifestPath = path.join(evidenceDir, 'SHA256SUMS.txt');
+  fs.writeFileSync(manifestPath, lines.join('\n') + '\n', 'utf8');
+  return { manifestPath, count: lines.length };
+}
+
+export function verifyEvidencePackage(evidenceDir, expectedRevision = null) {
+  const comp = verifyEvidenceCompleteness(evidenceDir);
+  if (!comp.ok) {
+    return { ok: false, reason: 'MISSING_REQUIRED_EVIDENCE', missing: comp.missing };
+  }
+  const manifestPath = path.join(evidenceDir, 'SHA256SUMS.txt');
+  if (!fs.existsSync(manifestPath)) {
+    return { ok: false, reason: 'MISSING_MANIFEST' };
+  }
+  const lines = fs.readFileSync(manifestPath, 'utf8').split(/\r?\n/).filter(Boolean);
+  for (const line of lines) {
+    const m = /^([0-9a-f]{64})\s+(.+)$/.exec(line);
+    if (!m) return { ok: false, reason: 'INVALID_MANIFEST_ENTRY', line };
+    const [, expectedHash, rel] = m;
+    const full = path.join(evidenceDir, rel);
+    if (!fs.existsSync(full)) return { ok: false, reason: 'MISSING_MANIFEST_TARGET', file: rel };
+    const actualHash = sha256File(full);
+    if (actualHash !== expectedHash) {
+      return { ok: false, reason: 'CHECKSUM_MISMATCH', file: rel, expectedHash, actualHash };
+    }
+  }
+  if (expectedRevision !== null) {
+    const ps = JSON.parse(fs.readFileSync(path.join(evidenceDir, 'project_state.json'), 'utf8'));
+    if (ps.revision !== expectedRevision) {
+      return { ok: false, reason: 'STALE_REVISION_EVIDENCE', expectedRevision, actualRevision: ps.revision };
+    }
+  }
+  return { ok: true, verifiedCount: lines.length };
+}
