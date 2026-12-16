@@ -1,4 +1,4 @@
-import crypto from 'node:crypto';
+﻿import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { AuthoritativeGovernanceEngine } from './authoritative-core.mjs';
@@ -115,7 +115,8 @@ export class OperationalGovernanceService {
   }
 
   exportIntegratedRecord() {
-    return this.engine.exportIntegratedRecord();
+    const rec = this.engine.exportIntegratedRecord();
+    return { ...rec, executionReceipts: this.executionReceipts };
   }
 
   packageEvidence(outputDir) {
@@ -137,6 +138,7 @@ export class OperationalGovernanceService {
       expectedOperatorId: this.opts.expectedOperatorId,
       exportedRecord
     });
+    if (Array.isArray(exportedRecord?.executionReceipts)) { this.executionReceipts = [...exportedRecord.executionReceipts]; }
     return this.getStatus();
   }
 }

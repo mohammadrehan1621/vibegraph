@@ -9,7 +9,9 @@ import path from 'node:path';
 export const REQUIRED_EVIDENCE_FILES = [
   'project_state.json',
   'acceptance_records.json',
+  'execution_receipts.json',
   'completion_decision.json',
+  'exported_record.json',
 ];
 
 export function sha256File(filePath) {
@@ -94,8 +96,15 @@ export function verifyEvidencePackage(evidenceDir, expectedRevision = null) {
   }
   const cd = JSON.parse(fs.readFileSync(path.join(evidenceDir, 'completion_decision.json'), 'utf8'));
   const ar = JSON.parse(fs.readFileSync(path.join(evidenceDir, 'acceptance_records.json'), 'utf8'));
+  const er = JSON.parse(fs.readFileSync(path.join(evidenceDir, 'execution_receipts.json'), 'utf8'));
   if (cd.completed === true && (!Array.isArray(ar) || ar.length === 0)) {
     return { ok: false, reason: 'MISSING_ACCEPTANCE_RECORDS_FOR_COMPLETION' };
+  }
+  if (cd.completed === true && (!Array.isArray(er) || er.length === 0)) {
+    return { ok: false, reason: 'MISSING_EXECUTION_RECEIPTS_FOR_COMPLETION' };
+  }
+  if (Array.isArray(er) && er.some((r) => r.projectId !== ps.projectId)) {
+    return { ok: false, reason: 'INCONSISTENT_RECEIPT_CORRESPONDENCE' };
   }
   if (expectedRevision !== null && ps.revision !== expectedRevision) {
     return { ok: false, reason: 'STALE_REVISION_EVIDENCE', expectedRevision, actualRevision: ps.revision };

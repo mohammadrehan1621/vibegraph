@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { OperationalGovernanceService } from './operational-service.mjs';
+import { generateSha256Manifest } from './evidence-pipeline.mjs';
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vg-s33-'));
 const siteDir = path.join(tmpDir, 'portfolio');
@@ -75,11 +76,28 @@ assert.equal(receipts.length, 4, `Expected 4 execution receipts, got ${receipts.
 assert.ok(receipts.every((r) => r.executionId && r.scriptSha256 && r.startedAt && r.finishedAt && typeof r.durationMs === 'number'));
 assert.deepEqual(receipts.map((r) => r.passed), [true, false, true, true]);
 
-// Negative: empty acceptance_records.json with completed: true must be rejected
+// Negative: empty execution_receipts.json with completed: true must be rejected
+const emptyRecDir = path.join(tmpDir, 'empty_rec_pkg');
+fs.cpSync(evOut, emptyRecDir, { recursive: true });
+fs.writeFileSync(path.join(emptyRecDir, 'execution_receipts.json'), '[]', 'utf8');
+generateSha256Manifest(emptyRecDir);
+assert.equal(svc.verifyPackagedEvidence(emptyRecDir, 2).reason, 'MISSING_EXECUTION_RECEIPTS_FOR_COMPLETION');
+
+// Export & restore preserves executionReceipts
+const exported = svc.exportIntegratedRecord();
+assert.equal(exported.executionReceipts.length, 4);
+const svc2 = new OperationalGovernanceService({
+  unifiedStatePath: path.join(tmpDir, 'u2.json'),
+  authorityStatePath: path.join(tmpDir, 'a2.json'),
+  operatorSecret: 'sec',
+  expectedOperatorId: 'Mohammad Rehan',
+  approvedScripts: [acceptRev1, acceptRev2],
+});
+svc2.restoreIntegratedRecord({ unifiedStatePath: path.join(tmpDir, 'u2.json'), authorityStatePath: path.join(tmpDir, 'a2.json'), exportedRecord: exported });
+assert.equal(svc2.executionReceipts.length, 4);
 const emptyDir = path.join(tmpDir, 'empty_acc_pkg');
 fs.cpSync(evOut, emptyDir, { recursive: true });
 fs.writeFileSync(path.join(emptyDir, 'acceptance_records.json'), '[]', 'utf8');
-const { generateSha256Manifest } = await import('./evidence-pipeline.mjs');
 generateSha256Manifest(emptyDir);
 assert.equal(svc.verifyPackagedEvidence(emptyDir, 2).reason, 'MISSING_ACCEPTANCE_RECORDS_FOR_COMPLETION');
 
