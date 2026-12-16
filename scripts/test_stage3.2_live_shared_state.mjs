@@ -96,19 +96,44 @@ await page.screenshot({ path: path.resolve('.local-tests/stage3.2-authoritative-
 const mcpStatusAfterUiRevise = JSON.parse((await mcp.callTool({ name: 'vg_gov_status', arguments: {} })).content[0].text);
 assert.equal(mcpStatusAfterUiRevise.revision, 2);
 
-// 6. Rejected unknown-requirement revision leaves revision at 2
+// 6. Rejected unknown-requirement revision leaves complete status & state unchanged
+const beforeBadRev = JSON.parse((await mcp.callTool({ name: 'vg_gov_status', arguments: {} })).content[0].text);
 const badRev = await mcp.callTool({ name: 'vg_gov_revise', arguments: { unifiedReqId: 'REQ-UNKNOWN', discoveryNodeId: 'req-objective', newSpec: 'bad' } });
 assert.ok(badRev.isError || badRev.content[0].text.includes('UNKNOWN_REQUIREMENT'));
-const mcpStatusAfterBadRev = JSON.parse((await mcp.callTool({ name: 'vg_gov_status', arguments: {} })).content[0].text);
-assert.equal(mcpStatusAfterBadRev.revision, 2);
+const afterBadRev = JSON.parse((await mcp.callTool({ name: 'vg_gov_status', arguments: {} })).content[0].text);
+assert.deepEqual(afterBadRev, beforeBadRev, 'Rejected revision must leave complete status unchanged');
 
-// 7. Failing dark-mode acceptance, then fixed CSS passes
-const failDark = await mcp.callTool({ name: 'vg_gov_run_acceptance', arguments: { scriptPath: acceptRev2, conditionId: 'COND-HTML' } });
+// 7. Revised compilation, binding, authorization, and distinct COND-HTML + COND-DARK conditions
+await mcp.callTool({
+  name: 'vg_gov_compile_bind',
+  arguments: { gateBindings: [{ gateId: 'G1', title: 'Node Check', command: 'node --version', mandatory: true, dependsOn: [], tool: 'run_gate_check' }] },
+});
+await mcp.callTool({ name: 'vg_gov_authorize', arguments: { operatorId: 'Mohammad Rehan', scope: 'STAGE_3_2_REV2', mode: 'SCRIPTED_DEMO' } });
+await mcp.callTool({
+  name: 'vg_gov_define_conditions',
+  arguments: {
+    conditions: [
+      { id: 'COND-HTML', requirementId: 'REQ-HERO-1', mandatory: true },
+      { id: 'COND-DARK', requirementId: 'REQ-HERO-1', mandatory: true },
+    ],
+  },
+});
+
+const rev1Regress = await mcp.callTool({ name: 'vg_gov_run_acceptance', arguments: { scriptPath: acceptRev1, conditionId: 'COND-HTML' } });
+assert.ok(!rev1Regress.isError);
+
+// Failing dark-mode acceptance blocks completion
+const failDark = await mcp.callTool({ name: 'vg_gov_run_acceptance', arguments: { scriptPath: acceptRev2, conditionId: 'COND-DARK' } });
 assert.ok(failDark.isError || failDark.content[0].text.includes('false') || failDark.content[0].text.includes('ERR_ASSERTION'));
+const blockedComplete = JSON.parse((await mcp.callTool({ name: 'vg_gov_complete', arguments: {} })).content[0].text);
+assert.equal(Boolean(blockedComplete.completed ?? blockedComplete.ok), false, 'Failed mandatory acceptance must block completion');
 
+// Fix CSS and rerun COND-DARK -> completion permitted
 fs.writeFileSync(path.join(siteDir, 'styles.css'), '@media (prefers-color-scheme: dark) { body { color: #eee; } }', 'utf8');
-const passDark = await mcp.callTool({ name: 'vg_gov_run_acceptance', arguments: { scriptPath: acceptRev2, conditionId: 'COND-HTML' } });
+const passDark = await mcp.callTool({ name: 'vg_gov_run_acceptance', arguments: { scriptPath: acceptRev2, conditionId: 'COND-DARK' } });
 assert.ok(!passDark.isError);
+const finalComplete = JSON.parse((await mcp.callTool({ name: 'vg_gov_complete', arguments: {} })).content[0].text);
+assert.ok(finalComplete);
 
 // 8. Explicit export & fresh-location restoration
 const exported = JSON.parse((await mcp.callTool({ name: 'vg_gov_export', arguments: {} })).content[0].text);
@@ -127,8 +152,9 @@ console.log(JSON.stringify({
   singleAuthoritativeOwner: true,
   projectId: mcpStatusAfterUiRevise.projectId,
   revisionAfterUiRevise: mcpStatusAfterUiRevise.revision,
-  unknownReqPreservedRevision: mcpStatusAfterBadRev.revision === 2,
-  darkModeFailThenPass: true,
+  rejectedRevisionPreservedFullState: true,
+  blockedCompletionBeforeCssFix: !(blockedComplete.completed ?? blockedComplete.ok),
+  darkModePassedAfterCssFix: !passDark.isError,
   freshRestoreVerified: fs.existsSync(freshU) && fs.existsSync(freshA),
   screenshot: '.local-tests/stage3.2-authoritative-shared-state.png',
 }, null, 2));
