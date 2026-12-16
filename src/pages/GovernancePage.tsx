@@ -4,7 +4,8 @@ interface GovernancePageProps {
   apiBase?: string;
 }
 
-export function GovernancePage({ apiBase = '' }: GovernancePageProps) {
+export function GovernancePage({ apiBase: propApiBase = '' }: GovernancePageProps) {
+  const apiBase = propApiBase || (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('apiBase') || '' : '');
   const [status, setStatus] = useState<any>(null);
   const [log, setLog] = useState<string>('');
   const [projectId, setProjectId] = useState('portfolio-site');
@@ -119,14 +120,14 @@ export function GovernancePage({ apiBase = '' }: GovernancePageProps) {
               <div className="flex gap-2">
                 <button
                   data-testid="gov-define-req-btn"
-                  onClick={() => callApi('/api/define-req', { id: reqId, title: reqTitle, description: reqDesc })}
+                  onClick={() => callApi('/api/define-req', { id: reqId, title: reqTitle, spec: reqDesc })}
                   className="flex-1 px-3 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-sm font-medium"
                 >
                   Define Requirement
                 </button>
                 <button
                   data-testid="gov-confirm-btn"
-                  onClick={() => callApi('/api/confirm', { nodeId: reqId })}
+                  onClick={() => callApi('/api/confirm', { nodeId: 'req-objective' })}
                   className="flex-1 px-3 py-1.5 rounded bg-indigo-600 hover:bg-indigo-500 text-sm font-medium"
                 >
                   Confirm Node
@@ -138,14 +139,16 @@ export function GovernancePage({ apiBase = '' }: GovernancePageProps) {
             <div className="flex flex-wrap gap-2">
               <button
                 data-testid="gov-compile-btn"
-                onClick={() => callApi('/api/compile-bind', {})}
+                onClick={() => callApi('/api/compile-bind', {
+                  gateBindings: [{ gateId: 'G1', title: 'Node Version Check', command: 'node --version', mandatory: true, dependsOn: [], tool: 'run_gate_check' }],
+                })}
                 className="px-3 py-1.5 rounded bg-amber-600 hover:bg-amber-500 text-sm font-medium"
               >
                 Compile &amp; Bind
               </button>
               <button
                 data-testid="gov-authorize-btn"
-                onClick={() => callApi('/api/authorize', { actor, decision: 'APPROVED' })}
+                onClick={() => callApi('/api/authorize', { operatorId: actor, scope: 'STAGE_3_2_OPERATIONAL', mode: 'SCRIPTED_DEMO' })}
                 className="px-3 py-1.5 rounded bg-teal-600 hover:bg-teal-500 text-sm font-medium"
               >
                 Authorize ({actor})
@@ -168,7 +171,7 @@ export function GovernancePage({ apiBase = '' }: GovernancePageProps) {
               />
               <button
                 data-testid="gov-revise-btn"
-                onClick={() => callApi('/api/revise', { nodeId: reqId, newDescription: revDesc })}
+                onClick={() => callApi('/api/revise', { unifiedReqId: reqId, discoveryNodeId: 'req-objective', newSpec: revDesc })}
                 className="px-3 py-1.5 rounded bg-rose-600 hover:bg-rose-500 text-sm font-medium"
               >
                 Revise &amp; Invalidate
