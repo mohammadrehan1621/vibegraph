@@ -143,7 +143,7 @@ export class OperationalGovernanceService {
     const verification = verifyEvidencePackage(outputDir, collected.revision);
     const zip = generateEvidenceZip(outputDir, zipPath);
     const zipVerification = verifyEvidenceZip(zipPath, collected.revision);
-    this.lastPackage = { ...zip, verified: zipVerification.ok };
+    this.lastPackage = { ...zip, revision: collected.revision, verified: zipVerification.ok };
     return { collected, manifest, verification, zip, zipVerification };
   }
 

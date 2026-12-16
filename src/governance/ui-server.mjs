@@ -99,7 +99,9 @@ export function createGovernanceUiServer(service) {
           case '/api/restore':
             return sendJson(res, 200, service.restoreIntegratedRecord(parsed), origin);
           case '/api/package-evidence': {
-            const safeDir = path.resolve(process.cwd(), '.local-tests', 'stage3.3-live-evidence-pkg');
+            const st = service.getStatus();
+            const tag = `${st.projectId || 'proj'}-rev${st.revision || 0}-${Date.now()}`;
+            const safeDir = path.resolve(process.cwd(), '.local-tests', `stage3.3-evidence-${tag}`);
             return sendJson(res, 200, service.packageEvidence(safeDir), origin);
           }
         }
