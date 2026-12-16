@@ -1,3 +1,5 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
 import path from 'node:path';
 import { AuthoritativeGovernanceEngine } from './authoritative-core.mjs';
 import {
@@ -13,6 +15,7 @@ export class OperationalGovernanceService {
       approvedScripts: opts.approvedScripts instanceof Set ? opts.approvedScripts : (opts.approvedScripts ? new Set(opts.approvedScripts.map((p) => path.resolve(p))) : null),
     };
     this.engine = new AuthoritativeGovernanceEngine(this.opts);
+    this.executionReceipts = [];
   }
 
   registerApprovedScript(scriptPath) {
@@ -74,7 +77,33 @@ export class OperationalGovernanceService {
     if (!this.opts.approvedScripts || !this.opts.approvedScripts.has(resolved)) {
       throw new Error(`UNAPPROVED_ACCEPTANCE_SCRIPT: ${resolved}`);
     }
-    return this.engine.executeAndRecordLocalAcceptance(params);
+    const startedAt = new Date().toISOString();
+    const t0 = Date.now();
+    const result = this.engine.executeAndRecordLocalAcceptance(params);
+    const finishedAt = new Date().toISOString();
+    const status = this.getStatus();
+    const exported = this.exportIntegratedRecord();
+    const compiled = Array.isArray(exported?.compiledContracts) ? exported.compiledContracts : [];
+    const activeContract = compiled.find((c) => c.unifiedRevision === status.revision) || null;
+    const latest = (this.engine?.core?.state?.acceptanceEvidence || []).at(-1) || {};
+    this.executionReceipts.push({
+      executionId: crypto.randomUUID(),
+      projectId: status.projectId,
+      contractId: status.contractId || null,
+      contractHash: activeContract?.contractHash || null,
+      revision: status.revision,
+      conditionId: params.conditionId || 'DEFAULT',
+      scriptPath: resolved,
+      scriptSha256: crypto.createHash('sha256').update(fs.readFileSync(resolved)).digest('hex'),
+      startedAt,
+      finishedAt,
+      durationMs: Date.now() - t0,
+      passed: Boolean(latest.passed),
+      exitCode: latest.exitCode ?? (latest.passed ? 0 : 1),
+      stdout: latest.stdout ?? '',
+      stderr: latest.stderr ?? '',
+    });
+    return result;
   }
 
   reviseRequirement(params) {

@@ -70,6 +70,11 @@ assert.equal(accRecords[3].passed, true);
 const ps = JSON.parse(fs.readFileSync(path.join(evOut, 'project_state.json'), 'utf8'));
 assert.ok(typeof ps.contractHash === 'string' && ps.contractHash.length > 0, `Expected non-null contractHash, got ${ps.contractHash}`);
 
+const receipts = JSON.parse(fs.readFileSync(path.join(evOut, 'execution_receipts.json'), 'utf8'));
+assert.equal(receipts.length, 4, `Expected 4 execution receipts, got ${receipts.length}`);
+assert.ok(receipts.every((r) => r.executionId && r.scriptSha256 && r.startedAt && r.finishedAt && typeof r.durationMs === 'number'));
+assert.deepEqual(receipts.map((r) => r.passed), [true, false, true, true]);
+
 // Negative: empty acceptance_records.json with completed: true must be rejected
 const emptyDir = path.join(tmpDir, 'empty_acc_pkg');
 fs.cpSync(evOut, emptyDir, { recursive: true });

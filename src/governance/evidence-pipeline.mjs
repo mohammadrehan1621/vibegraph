@@ -38,6 +38,7 @@ export function collectOperationalEvidence(service, outputDir) {
   };
   fs.writeFileSync(path.join(outputDir, 'project_state.json'), JSON.stringify(projectState, null, 2), 'utf8');
   fs.writeFileSync(path.join(outputDir, 'acceptance_records.json'), JSON.stringify(state.acceptanceEvidence || [], null, 2), 'utf8');
+  fs.writeFileSync(path.join(outputDir, 'execution_receipts.json'), JSON.stringify(service.executionReceipts || [], null, 2), 'utf8');
   fs.writeFileSync(path.join(outputDir, 'completion_decision.json'), JSON.stringify(service.completeProject(), null, 2), 'utf8');
   fs.writeFileSync(path.join(outputDir, 'exported_record.json'), JSON.stringify(exported, null, 2), 'utf8');
 
@@ -87,19 +88,17 @@ export function verifyEvidencePackage(evidenceDir, expectedRevision = null) {
       return { ok: false, reason: 'CHECKSUM_MISMATCH', file: rel, expectedHash, actualHash };
     }
   }
-  if (expectedRevision !== null) {
-    const ps = JSON.parse(fs.readFileSync(path.join(evidenceDir, 'project_state.json'), 'utf8'));
-    if (ps.revision !== expectedRevision) {
-      return { ok: false, reason: 'STALE_REVISION_EVIDENCE', expectedRevision, actualRevision: ps.revision };
-    }
-    if (!ps.projectId || (ps.contractId && !ps.contractHash)) {
-      return { ok: false, reason: 'INCOMPLETE_PROJECT_STATE_EVIDENCE' };
-    }
-    const cd = JSON.parse(fs.readFileSync(path.join(evidenceDir, 'completion_decision.json'), 'utf8'));
-    const ar = JSON.parse(fs.readFileSync(path.join(evidenceDir, 'acceptance_records.json'), 'utf8'));
-    if (cd.completed === true && (!Array.isArray(ar) || ar.length === 0)) {
-      return { ok: false, reason: 'MISSING_ACCEPTANCE_RECORDS_FOR_COMPLETION' };
-    }
+  const ps = JSON.parse(fs.readFileSync(path.join(evidenceDir, 'project_state.json'), 'utf8'));
+  if (!ps.projectId || (ps.contractId && !ps.contractHash)) {
+    return { ok: false, reason: 'INCOMPLETE_PROJECT_STATE_EVIDENCE' };
+  }
+  const cd = JSON.parse(fs.readFileSync(path.join(evidenceDir, 'completion_decision.json'), 'utf8'));
+  const ar = JSON.parse(fs.readFileSync(path.join(evidenceDir, 'acceptance_records.json'), 'utf8'));
+  if (cd.completed === true && (!Array.isArray(ar) || ar.length === 0)) {
+    return { ok: false, reason: 'MISSING_ACCEPTANCE_RECORDS_FOR_COMPLETION' };
+  }
+  if (expectedRevision !== null && ps.revision !== expectedRevision) {
+    return { ok: false, reason: 'STALE_REVISION_EVIDENCE', expectedRevision, actualRevision: ps.revision };
   }
   return { ok: true, verifiedCount: lines.length };
 }
