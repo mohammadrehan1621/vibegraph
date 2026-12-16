@@ -60,6 +60,13 @@ const pkg = svc.packageEvidence(evOut);
 assert.equal(pkg.verification.ok, true);
 assert.equal(pkg.collected.revision, 2);
 
+const accRecords = JSON.parse(fs.readFileSync(path.join(evOut, 'acceptance_records.json'), 'utf8'));
+assert.equal(accRecords.length, 4, `Expected 4 acceptance records, got ${accRecords.length}`);
+assert.equal(accRecords[0].passed, true);
+assert.equal(accRecords[1].passed, false);
+assert.equal(accRecords[2].passed, true);
+assert.equal(accRecords[3].passed, true);
+
 // Controlled negative tests
 // 1. Stale revision
 assert.equal(svc.verifyPackagedEvidence(evOut, 1).reason, 'STALE_REVISION_EVIDENCE');

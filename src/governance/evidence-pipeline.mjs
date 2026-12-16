@@ -27,11 +27,11 @@ export function collectOperationalEvidence(service, outputDir) {
     sessionId: status.sessionId,
     revision: status.revision,
     contractId: status.contractId || state.contractId || null,
-    contractHash: state.contractHash || null,
+    contractHash: status.contractHash || state.contractHash || exported?.unifiedState?.contractHash || exported?.contract?.contractHash || null,
     collectedAt: new Date().toISOString(),
   };
   fs.writeFileSync(path.join(outputDir, 'project_state.json'), JSON.stringify(projectState, null, 2), 'utf8');
-  fs.writeFileSync(path.join(outputDir, 'acceptance_records.json'), JSON.stringify(state.acceptanceRecords || [], null, 2), 'utf8');
+  fs.writeFileSync(path.join(outputDir, 'acceptance_records.json'), JSON.stringify(state.acceptanceEvidence || [], null, 2), 'utf8');
   fs.writeFileSync(path.join(outputDir, 'completion_decision.json'), JSON.stringify(service.completeProject(), null, 2), 'utf8');
   fs.writeFileSync(path.join(outputDir, 'exported_record.json'), JSON.stringify(exported, null, 2), 'utf8');
 
