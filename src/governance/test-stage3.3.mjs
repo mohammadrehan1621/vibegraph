@@ -17,8 +17,8 @@ fs.writeFileSync(path.join(siteDir, 'styles.css'), 'body { color: #111; }', 'utf
 
 const acceptRev1 = path.join(tmpDir, 'accept-rev1.mjs');
 const acceptRev2 = path.join(tmpDir, 'accept-rev2.mjs');
-fs.writeFileSync(acceptRev1, `import fs from 'node:fs'; import assert from 'node:assert/strict'; const h = fs.readFileSync(${JSON.stringify(path.join(siteDir, 'index.html'))}, 'utf8'); assert.ok(h.includes('<main>'));`, 'utf8');
-fs.writeFileSync(acceptRev2, `import fs from 'node:fs'; import assert from 'node:assert/strict'; const c = fs.readFileSync(${JSON.stringify(path.join(siteDir, 'styles.css'))}, 'utf8'); assert.ok(c.includes('prefers-color-scheme: dark'));`, 'utf8');
+fs.writeFileSync(acceptRev1, `import fs from 'node:fs'; import assert from 'node:assert/strict'; const h = fs.readFileSync(${JSON.stringify(path.join(siteDir, 'index.html'))}, 'utf8'); assert.ok(h.includes('<main>')); console.log('ACCEPT_REV1_OK');`, 'utf8');
+fs.writeFileSync(acceptRev2, `import fs from 'node:fs'; import assert from 'node:assert/strict'; const c = fs.readFileSync(${JSON.stringify(path.join(siteDir, 'styles.css'))}, 'utf8'); if (!c.includes('prefers-color-scheme: dark')) { console.error('ACCEPT_REV2_DARK_FAIL'); process.exit(2); } console.log('ACCEPT_REV2_DARK_OK');`, 'utf8');
 
 const svc = new OperationalGovernanceService({
   unifiedStatePath: path.join(tmpDir, 'u.json'),
@@ -75,6 +75,9 @@ const receipts = JSON.parse(fs.readFileSync(path.join(evOut, 'execution_receipts
 assert.equal(receipts.length, 4, `Expected 4 execution receipts, got ${receipts.length}`);
 assert.ok(receipts.every((r) => r.executionId && r.scriptSha256 && r.startedAt && r.finishedAt && typeof r.durationMs === 'number'));
 assert.deepEqual(receipts.map((r) => r.passed), [true, false, true, true]);
+assert.ok(receipts[0].stdout.includes('ACCEPT_REV1_OK') && receipts[0].exitCode === 0);
+assert.ok(receipts[1].stderr.includes('ACCEPT_REV2_DARK_FAIL') && receipts[1].exitCode === 2);
+assert.ok(receipts[3].stdout.includes('ACCEPT_REV2_DARK_OK') && receipts[3].exitCode === 0);
 
 // Negative: empty execution_receipts.json with completed: true must be rejected
 const emptyRecDir = path.join(tmpDir, 'empty_rec_pkg');
