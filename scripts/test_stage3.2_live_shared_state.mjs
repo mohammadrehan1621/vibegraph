@@ -132,7 +132,11 @@ assert.equal(Boolean(blockedComplete.completed ?? blockedComplete.ok), false, 'F
 fs.writeFileSync(path.join(siteDir, 'styles.css'), '@media (prefers-color-scheme: dark) { body { color: #eee; } }', 'utf8');
 const passDark = await mcp.callTool({ name: 'vg_gov_run_acceptance', arguments: { scriptPath: acceptRev2, conditionId: 'COND-DARK' } });
 assert.ok(!passDark.isError);
+await mcp.callTool({ name: 'vg_gov_authorize', arguments: { operatorId: 'Mohammad Rehan', scope: 'STAGE_3_2_REV2_RERUN', mode: 'SCRIPTED_DEMO' } });
 const finalComplete = JSON.parse((await mcp.callTool({ name: 'vg_gov_complete', arguments: {} })).content[0].text);
+if (finalComplete.completed !== true) {
+  console.error('FINAL_COMPLETE_DIAG:', JSON.stringify(finalComplete));
+}
 assert.equal(finalComplete.completed, true, 'Final completion must return completed: true');
 
 // 8. Explicit export & fresh-location restoration
