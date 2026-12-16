@@ -1395,6 +1395,18 @@ server.tool(
   async (args) => govCall('/api/restore', 'POST', args, (svc) => svc.restoreIntegratedRecord(args))
 );
 
+server.tool('vg_gov_evidence_status', '[READ_ONLY] Inspect Stage 3.3 evidence status and latest package metadata.', {}, async () => {
+  return govCall('/api/evidence-status', 'GET', undefined, (svc) => svc.getEvidenceStatus());
+});
+
+server.tool('vg_gov_package_evidence', '[STATE_CHANGING] Collect, manifest, package, and verify Stage 3.3 evidence ZIP.', {}, async () => {
+  return govCall('/api/package-evidence', 'POST', {}, (svc) => {
+    const st = svc.getStatus();
+    const safeDir = path.resolve(process.cwd(), '.local-tests', `stage3.3-evidence-${st.projectId || 'proj'}-rev${st.revision || 0}-${Date.now()}`);
+    return svc.packageEvidence(safeDir);
+  });
+});
+
 async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
