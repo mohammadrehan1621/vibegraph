@@ -144,6 +144,17 @@ if (finalComplete.completed !== true) {
 }
 assert.equal(finalComplete.completed, true, 'Final completion must return completed: true');
 
+// D1: Package evidence via MCP, then via Playwright, and verify both packages + MCP evidence_status
+const mcpPkg = JSON.parse((await mcp.callTool({ name: 'vg_gov_package_evidence', arguments: {} })).content[0].text);
+assert.equal(mcpPkg.zipVerification.ok, true, 'MCP evidence package verification must pass');
+assert.equal(mcpPkg.collected.revision, 2);
+
+await page.getByTestId('gov-package-evidence-btn').click();
+await page.waitForFunction(() => document.querySelector('[data-testid="gov-op-log"]')?.textContent?.includes('"zipVerification"'));
+const mcpEvStatus = JSON.parse((await mcp.callTool({ name: 'vg_gov_evidence_status', arguments: {} })).content[0].text);
+assert.equal(mcpEvStatus.lastPackage?.verified, true, 'MCP evidence_status must observe verified UI package');
+assert.ok(fs.existsSync(mcpPkg.zip.zipPath), 'Earlier MCP evidence ZIP must remain preserved');
+
 // 8. Explicit export & fresh-location restoration
 const exported = JSON.parse((await mcp.callTool({ name: 'vg_gov_export', arguments: {} })).content[0].text);
 const freshU = path.join(tmpDir, 'fresh-u.json');
