@@ -23,17 +23,17 @@ export function collectOperationalEvidence(service, outputDir) {
   const state = service.engine?.core?.state || {};
 
   const compiledList = Array.isArray(exported?.compiledContracts) ? exported.compiledContracts : [];
-  const activeContract = compiledList.find((c) => c.contractId === (status.contractId || state.contractId))
-    || compiledList.find((c) => c.revision === status.revision)
-    || compiledList[compiledList.length - 1]
-    || null;
+  const activeContract = compiledList.find((c) => c.unifiedRevision === status.revision) || null;
+  if ((status.contractId || state.contractId) && !activeContract) {
+    throw new Error(`UNRESOLVED_CONTRACT_IDENTITY: revision=${status.revision}`);
+  }
 
   const projectState = {
     projectId: status.projectId,
     sessionId: status.sessionId,
     revision: status.revision,
-    contractId: status.contractId || state.contractId || activeContract?.contractId || null,
-    contractHash: activeContract?.contractHash || activeContract?.hash || status.contractHash || state.contractHash || null,
+    contractId: status.contractId || state.contractId || null,
+    contractHash: activeContract?.contractHash || null,
     collectedAt: new Date().toISOString(),
   };
   fs.writeFileSync(path.join(outputDir, 'project_state.json'), JSON.stringify(projectState, null, 2), 'utf8');
