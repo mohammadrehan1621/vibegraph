@@ -4,8 +4,10 @@ import path from 'node:path';
 import { AuthoritativeGovernanceEngine } from './authoritative-core.mjs';
 import {
   collectOperationalEvidence,
+  generateEvidenceZip,
   generateSha256Manifest,
   verifyEvidencePackage,
+  verifyEvidenceZip,
 } from './evidence-pipeline.mjs';
 
 export class OperationalGovernanceService {
@@ -120,11 +122,13 @@ export class OperationalGovernanceService {
     return { ...rec, executionReceipts: this.executionReceipts };
   }
 
-  packageEvidence(outputDir) {
+  packageEvidence(outputDir, zipPath = `${outputDir}.zip`) {
     const collected = collectOperationalEvidence(this, outputDir);
     const manifest = generateSha256Manifest(outputDir);
     const verification = verifyEvidencePackage(outputDir, collected.revision);
-    return { collected, manifest, verification };
+    const zip = generateEvidenceZip(outputDir, zipPath);
+    const zipVerification = verifyEvidenceZip(zipPath, collected.revision);
+    return { collected, manifest, verification, zip, zipVerification };
   }
 
   verifyPackagedEvidence(outputDir, expectedRevision = null) {

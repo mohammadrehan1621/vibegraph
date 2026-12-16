@@ -55,10 +55,12 @@ svc.executeAndRecordLocalAcceptance({ scriptPath: acceptRev1, conditionId: 'COND
 svc.executeAndRecordLocalAcceptance({ scriptPath: acceptRev2, conditionId: 'COND-DARK' });
 assert.equal(svc.completeProject().completed, true);
 
-// Package & verify evidence
+// Package & verify evidence (including automatic consolidated ZIP)
 const evOut = path.join(tmpDir, 'evidence_pkg');
 const pkg = svc.packageEvidence(evOut);
 assert.equal(pkg.verification.ok, true);
+assert.equal(pkg.zipVerification.ok, true);
+assert.ok(fs.existsSync(pkg.zip.zipPath) && pkg.zip.sizeBytes > 0 && pkg.zip.sha256.length === 64);
 assert.equal(pkg.collected.revision, 2);
 
 const accRecords = JSON.parse(fs.readFileSync(path.join(evOut, 'acceptance_records.json'), 'utf8'));

@@ -2,8 +2,10 @@
  * Copyright © 2026 Mohammad Rehan, trading as Rehan Quant Lab.
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 export const REQUIRED_EVIDENCE_FILES = [
@@ -12,6 +14,7 @@ export const REQUIRED_EVIDENCE_FILES = [
   'execution_receipts.json',
   'completion_decision.json',
   'exported_record.json',
+  'evidence_inventory.json',
 ];
 
 export function sha256File(filePath) {
@@ -43,6 +46,8 @@ export function collectOperationalEvidence(service, outputDir) {
   fs.writeFileSync(path.join(outputDir, 'execution_receipts.json'), JSON.stringify(service.executionReceipts || [], null, 2), 'utf8');
   fs.writeFileSync(path.join(outputDir, 'completion_decision.json'), JSON.stringify(service.completeProject(), null, 2), 'utf8');
   fs.writeFileSync(path.join(outputDir, 'exported_record.json'), JSON.stringify(exported, null, 2), 'utf8');
+  const inventory = fs.readdirSync(outputDir).sort().concat(['evidence_inventory.json']);
+  fs.writeFileSync(path.join(outputDir, 'evidence_inventory.json'), JSON.stringify({ files: inventory, generatedAt: new Date().toISOString() }, null, 2), 'utf8');
 
   return { outputDir, revision: projectState.revision, contractId: projectState.contractId };
 }
@@ -110,4 +115,35 @@ export function verifyEvidencePackage(evidenceDir, expectedRevision = null) {
     return { ok: false, reason: 'STALE_REVISION_EVIDENCE', expectedRevision, actualRevision: ps.revision };
   }
   return { ok: true, verifiedCount: lines.length };
+}
+
+export function generateEvidenceZip(evidenceDir, zipPath) {
+  if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath);
+  if (process.platform === 'win32') {
+    execFileSync('powershell.exe', [
+      '-NoProfile', '-Command',
+      `Compress-Archive -Path '${evidenceDir}\\*' -DestinationPath '${zipPath}' -CompressionLevel Optimal`,
+    ]);
+  } else {
+    execFileSync('zip', ['-rq', zipPath, '.'], { cwd: evidenceDir });
+  }
+  return { zipPath, sizeBytes: fs.statSync(zipPath).size, sha256: sha256File(zipPath) };
+}
+
+export function verifyEvidenceZip(zipPath, expectedRevision = null) {
+  if (!fs.existsSync(zipPath)) return { ok: false, reason: 'ZIP_NOT_FOUND' };
+  const extractDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vg-zip-verify-'));
+  try {
+    if (process.platform === 'win32') {
+      execFileSync('powershell.exe', [
+        '-NoProfile', '-Command',
+        `Expand-Archive -Path '${zipPath}' -DestinationPath '${extractDir}' -Force`,
+      ]);
+    } else {
+      execFileSync('unzip', ['-oq', zipPath, '-d', extractDir]);
+    }
+    return verifyEvidencePackage(extractDir, expectedRevision);
+  } finally {
+    fs.rmSync(extractDir, { recursive: true, force: true });
+  }
 }
