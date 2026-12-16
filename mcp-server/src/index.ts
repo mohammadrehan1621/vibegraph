@@ -1255,49 +1255,71 @@ function govResult(data: unknown) {
   return { content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }] };
 }
 
-server.tool('vg_gov_status', '[READ_ONLY] Inspect current authoritative governance state.', {}, async () => {
+async function govCall(endpoint: string, method: 'GET' | 'POST', body: unknown, localFn: (svc: any) => unknown) {
+  const apiUrl = process.env.VIBEGRAPH_GOV_API_URL;
+  if (apiUrl) {
+    const res = await fetch(`${apiUrl}${endpoint}`, {
+      method,
+      headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data?.error || `HTTP_${res.status}`);
+    }
+    return govResult(data);
+  }
   const svc = await getGovService();
-  return govResult(svc.getStatus());
+  return govResult(localFn(svc));
+}
+
+server.tool('vg_gov_status', '[READ_ONLY] Inspect current authoritative governance state.', {}, async () => {
+  return govCall('/api/status', 'GET', undefined, (svc) => svc.getStatus());
 });
 
 server.tool(
   'vg_gov_init',
   '[STATE_CHANGING] Initialize project and discovery session.',
   { projectId: z.string(), workspacePath: z.string().optional(), initialIntent: z.string() },
-  async (args) => govResult((await getGovService()).initializeProject({
-    projectId: args.projectId,
-    workspaceRoot: args.workspacePath || process.cwd(),
-    conversationId: `conv-${args.projectId}`,
-    sessionId: `sess-${args.projectId}`,
-    intent: args.initialIntent,
-    rawIntent: args.initialIntent,
-    initialIntent: args.initialIntent,
-  }))
+  async (args) => {
+    const payload = {
+      projectId: args.projectId,
+      workspaceRoot: args.workspacePath || process.cwd(),
+      conversationId: `conv-${args.projectId}`,
+      sessionId: `sess-${args.projectId}`,
+      intent: args.initialIntent,
+      rawIntent: args.initialIntent,
+      initialIntent: args.initialIntent,
+    };
+    return govCall('/api/init', 'POST', payload, (svc) => svc.initializeProject(payload));
+  }
 );
 
 server.tool(
   'vg_gov_define_req',
   '[STATE_CHANGING] Define structured requirement.',
   { id: z.string(), title: z.string(), description: z.string().optional(), category: z.string().optional() },
-  async (args) => govResult((await getGovService()).defineRequirement({
-    id: args.id,
-    title: args.title,
-    spec: args.description || args.title,
-  }))
+  async (args) => {
+    const payload = { id: args.id, title: args.title, spec: args.description || args.title };
+    return govCall('/api/define-req', 'POST', payload, (svc) => svc.defineRequirement(payload));
+  }
 );
 
 server.tool(
   'vg_gov_confirm',
   '[STATE_CHANGING] Confirm discovery node.',
   { nodeId: z.string() },
-  async (args) => govResult((await getGovService()).confirmNode(args))
+  async (args) => govCall('/api/confirm', 'POST', args, (svc) => svc.confirmNode(args))
 );
 
 server.tool(
   'vg_gov_compile_bind',
   '[STATE_CHANGING] Compile deterministic contract and bind offline pipeline.',
   { gateBindings: z.array(z.any()).optional(), gates: z.array(z.any()).optional(), targetFiles: z.array(z.string()).optional() },
-  async (args) => govResult((await getGovService()).compileAndBind({ ...args, gateBindings: args.gateBindings || args.gates }))
+  async (args) => {
+    const payload = { ...args, gateBindings: args.gateBindings || args.gates };
+    return govCall('/api/compile-bind', 'POST', payload, (svc) => svc.compileAndBind(payload));
+  }
 );
 
 server.tool(
@@ -1311,25 +1333,28 @@ server.tool(
     mode: z.string().optional(),
     note: z.string().optional(),
   },
-  async (args) => govResult((await getGovService()).authorizeWork({
-    operatorId: args.operatorId || args.actor,
-    scope: args.scope || args.decision || 'STAGE_3_2_OPERATIONAL',
-    mode: args.mode || 'SCRIPTED_DEMO',
-  }))
+  async (args) => {
+    const payload = {
+      operatorId: args.operatorId || args.actor,
+      scope: args.scope || args.decision || 'STAGE_3_2_OPERATIONAL',
+      mode: args.mode || 'SCRIPTED_DEMO',
+    };
+    return govCall('/api/authorize', 'POST', payload, (svc) => svc.authorizeWork(payload));
+  }
 );
 
 server.tool(
   'vg_gov_define_conditions',
   '[STATE_CHANGING] Define mandatory acceptance conditions.',
   { conditions: z.array(z.object({ id: z.string(), requirementId: z.string(), description: z.string().optional(), suite: z.string().optional(), mandatory: z.boolean().optional(), required: z.boolean().optional() })) },
-  async (args) => govResult((await getGovService()).defineAcceptanceConditions(args.conditions))
+  async (args) => govCall('/api/define-conditions', 'POST', args, (svc) => svc.defineAcceptanceConditions(args.conditions))
 );
 
 server.tool(
   'vg_gov_run_acceptance',
   '[STATE_CHANGING] Execute bounded local acceptance script.',
   { scriptPath: z.string(), conditionId: z.string().optional() },
-  async (args) => govResult((await getGovService()).executeAndRecordLocalAcceptance(args))
+  async (args) => govCall('/api/run-acceptance', 'POST', args, (svc) => svc.executeAndRecordLocalAcceptance(args))
 );
 
 server.tool(
@@ -1344,27 +1369,30 @@ server.tool(
     newDescription: z.string().optional(),
     reason: z.string().optional(),
   },
-  async (args) => govResult((await getGovService()).reviseRequirement({
-    unifiedReqId: args.unifiedReqId || args.requirementId || args.nodeId,
-    discoveryNodeId: args.discoveryNodeId || 'req-objective',
-    newSpec: args.newSpec || args.newDescription,
-    reason: args.reason,
-  }))
+  async (args) => {
+    const payload = {
+      unifiedReqId: args.unifiedReqId || args.requirementId || args.nodeId,
+      discoveryNodeId: args.discoveryNodeId || 'req-objective',
+      newSpec: args.newSpec || args.newDescription,
+      reason: args.reason,
+    };
+    return govCall('/api/revise', 'POST', payload, (svc) => svc.reviseRequirement(payload));
+  }
 );
 
 server.tool('vg_gov_complete', '[STATE_CHANGING] Evaluate completion gate.', {}, async () => {
-  return govResult((await getGovService()).completeProject());
+  return govCall('/api/complete', 'POST', {}, (svc) => svc.completeProject());
 });
 
 server.tool('vg_gov_export', '[READ_ONLY] Export portable integrated record.', {}, async () => {
-  return govResult((await getGovService()).exportIntegratedRecord());
+  return govCall('/api/export', 'GET', undefined, (svc) => svc.exportIntegratedRecord());
 });
 
 server.tool(
   'vg_gov_restore',
   '[STATE_CHANGING] Restore portable integrated record.',
   { unifiedStatePath: z.string().optional(), authorityStatePath: z.string().optional(), exportedRecord: z.any().optional() },
-  async (args) => govResult((await getGovService()).restoreIntegratedRecord(args))
+  async (args) => govCall('/api/restore', 'POST', args, (svc) => svc.restoreIntegratedRecord(args))
 );
 
 async function main() {
