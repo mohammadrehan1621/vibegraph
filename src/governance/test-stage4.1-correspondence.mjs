@@ -48,17 +48,24 @@ svc.recordSemanticCorrespondence({
 });
 assert.equal(svc.getSemanticCorrespondenceStatus().reason, 'CORRESPONDENCE_AMBIGUOUS');
 
-// 3. Valid explicit human-reviewed correspondence for multiple requirements
+// 3. Partial coverage (REQ-1 only) rejected with INCOMPLETE_REQUIREMENT_COVERAGE, then full coverage (REQ-1 + REQ-2) passes
 svc.semanticCorrespondences = [];
 svc.recordSemanticCorrespondence({
   projectId: st.projectId, revision: st.revision, requirementId: 'REQ-1',
   discoveryNodeId: 'req-objective', contractId: st.contractId, conditionId: 'COND-1',
   status: 'VALID', humanReviewed: true,
+  review: { reviewerId: 'Mohammad Rehan', mode: 'SCRIPTED_DEMO', decision: 'APPROVED', rationale: 'Hero requirement mapped' },
 });
+const partialCov = svc.getSemanticCorrespondenceStatus();
+assert.equal(partialCov.ok, false);
+assert.equal(partialCov.reason, 'INCOMPLETE_REQUIREMENT_COVERAGE');
+assert.deepEqual(partialCov.missingRequirements, ['REQ-2']);
+
 svc.recordSemanticCorrespondence({
   projectId: st.projectId, revision: st.revision, requirementId: 'REQ-2',
   discoveryNodeId: 'req-objective', contractId: st.contractId, conditionId: 'COND-2',
   status: 'VALID', humanReviewed: true,
+  review: { reviewerId: 'Mohammad Rehan', mode: 'SCRIPTED_DEMO', decision: 'APPROVED', rationale: 'Footer requirement mapped' },
 });
 const okStatus = svc.getSemanticCorrespondenceStatus();
 assert.equal(okStatus.ok, true);

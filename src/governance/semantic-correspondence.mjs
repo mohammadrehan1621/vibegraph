@@ -20,6 +20,7 @@ export function createCorrespondenceRecord({
   conditionId,
   status = 'UNRESOLVED',
   humanReviewed = false,
+  review = null,
 }) {
   if (!projectId || !requirementId || !discoveryNodeId || !contractId || !conditionId) {
     throw new Error('INVALID_CORRESPONDENCE_FIELDS');
@@ -36,16 +37,18 @@ export function createCorrespondenceRecord({
     conditionId,
     status,
     humanReviewed: Boolean(humanReviewed),
+    review,
     recordedAt: new Date().toISOString(),
   };
 }
 
-export function evaluateCorrespondenceSet(records, activeRevision) {
+export function evaluateCorrespondenceSet(records, activeRevision, requiredRequirementIds = []) {
   if (!Array.isArray(records) || records.length === 0) {
     return { ok: false, reason: 'NO_CORRESPONDENCE_RECORDS', validCount: 0, staleCount: 0 };
   }
   let validCount = 0;
   let staleCount = 0;
+  const coveredReqs = new Set();
   for (const r of records) {
     if (r.revision !== activeRevision || r.status === 'STALE') {
       staleCount++;
@@ -53,12 +56,17 @@ export function evaluateCorrespondenceSet(records, activeRevision) {
     }
     if (r.status === 'VALID' && r.humanReviewed === true) {
       validCount++;
+      coveredReqs.add(r.requirementId);
     } else {
       return { ok: false, reason: `CORRESPONDENCE_${r.status}`, requirementId: r.requirementId };
     }
   }
   if (validCount === 0) {
     return { ok: false, reason: 'STALE_OR_UNREVIEWED_CORRESPONDENCE', validCount, staleCount };
+  }
+  const missingRequirements = requiredRequirementIds.filter((id) => !coveredReqs.has(id));
+  if (missingRequirements.length > 0) {
+    return { ok: false, reason: 'INCOMPLETE_REQUIREMENT_COVERAGE', missingRequirements, validCount, staleCount };
   }
   return { ok: true, validCount, staleCount };
 }

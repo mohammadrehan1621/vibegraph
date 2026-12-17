@@ -141,7 +141,8 @@ export class OperationalGovernanceService {
 
   getSemanticCorrespondenceStatus() {
     const st = this.getStatus();
-    return evaluateCorrespondenceSet(this.semanticCorrespondences, st.revision ?? 0);
+    const reqIds = (this.engine?.core?.state?.requirements || []).map((r) => r.id);
+    return evaluateCorrespondenceSet(this.semanticCorrespondences, st.revision ?? 0, reqIds);
   }
 
   completeProject({ requireSemanticCorrespondence = false } = {}) {
