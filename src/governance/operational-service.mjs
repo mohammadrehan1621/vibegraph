@@ -126,6 +126,13 @@ export class OperationalGovernanceService {
   }
 
   recordSemanticCorrespondence(entry) {
+    const st = this.getStatus();
+    const coreState = this.engine?.core?.state || {};
+    const hasReq = (coreState.requirements || []).some((r) => r.id === entry.requirementId);
+    const hasCond = (coreState.acceptanceDefinitions || []).some((c) => c.id === entry.conditionId);
+    if (!st.initialized || entry.projectId !== st.projectId || entry.contractId !== st.contractId || !hasReq || !hasCond) {
+      throw new Error('UNRESOLVED_AUTHORITATIVE_REFERENCE');
+    }
     const rec = createCorrespondenceRecord(entry);
     this.semanticCorrespondences.push(rec);
     return rec;
@@ -136,16 +143,22 @@ export class OperationalGovernanceService {
     return evaluateCorrespondenceSet(this.semanticCorrespondences, st.revision ?? 0);
   }
 
-  completeProject() {
+  completeProject({ requireSemanticCorrespondence = false } = {}) {
     if (!this.engine.core.state) {
       return { completed: false, reason: 'PROJECT_NOT_INITIALIZED' };
+    }
+    if (requireSemanticCorrespondence) {
+      const sem = this.getSemanticCorrespondenceStatus();
+      if (!sem.ok) {
+        return { completed: false, reason: 'SEMANTIC_CORRESPONDENCE_UNQUALIFIED', detail: sem };
+      }
     }
     return this.engine.core.completeProject();
   }
 
   exportIntegratedRecord() {
     const rec = this.engine.exportIntegratedRecord();
-    return { ...rec, executionReceipts: this.executionReceipts };
+    return { ...rec, executionReceipts: this.executionReceipts, semanticCorrespondences: this.semanticCorrespondences };
   }
 
   getEvidenceStatus() {
@@ -185,6 +198,7 @@ export class OperationalGovernanceService {
       exportedRecord
     });
     if (Array.isArray(exportedRecord?.executionReceipts)) { this.executionReceipts = [...exportedRecord.executionReceipts]; }
+    if (Array.isArray(exportedRecord?.semanticCorrespondences)) { this.semanticCorrespondences = [...exportedRecord.semanticCorrespondences]; }
     return this.getStatus();
   }
 }

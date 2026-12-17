@@ -22,10 +22,22 @@ svc.defineRequirement({ id: 'REQ-1', title: 'Hero', spec: 'Render <main>' });
 svc.defineRequirement({ id: 'REQ-2', title: 'Footer', spec: 'Render <footer>' });
 svc.confirmNode({ nodeId: 'req-objective' });
 svc.compileAndBind({ gateBindings: gates });
+svc.defineAcceptanceConditions([
+  { id: 'COND-1', requirementId: 'REQ-1', mandatory: true },
+  { id: 'COND-2', requirementId: 'REQ-2', mandatory: true },
+]);
 const st = svc.getStatus();
 
-// 1. Missing correspondence
+// 0. Invalid authoritative reference rejected
+assert.throws(() => svc.recordSemanticCorrespondence({
+  projectId: st.projectId, revision: st.revision, requirementId: 'REQ-1',
+  discoveryNodeId: 'req-objective', contractId: st.contractId, conditionId: 'COND-NONEXISTENT',
+  status: 'VALID', humanReviewed: true,
+}), /UNRESOLVED_AUTHORITATIVE_REFERENCE/);
+
+// 1. Missing correspondence blocks semantically governed completion
 assert.equal(svc.getSemanticCorrespondenceStatus().reason, 'NO_CORRESPONDENCE_RECORDS');
+assert.equal(svc.completeProject({ requireSemanticCorrespondence: true }).reason, 'SEMANTIC_CORRESPONDENCE_UNQUALIFIED');
 
 // 2. Ambiguous correspondence rejected
 svc.recordSemanticCorrespondence({
