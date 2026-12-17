@@ -72,6 +72,9 @@ export function createGovernanceUiServer(service) {
       if (req.method === 'GET' && req.url === '/api/semantic-status') {
         return sendJson(res, 200, service.getSemanticCorrespondenceStatus(), origin);
       }
+      if (req.method === 'GET' && req.url === '/api/coverage-status') {
+        return sendJson(res, 200, service.getVerificationCoverageStatus(), origin);
+      }
       if (req.method === 'POST') {
         const parsed = await readJsonBody(req);
         switch (req.url) {
@@ -109,6 +112,8 @@ export function createGovernanceUiServer(service) {
           }
           case '/api/record-correspondence':
             return sendJson(res, 200, service.recordSemanticCorrespondence(parsed), origin);
+          case '/api/define-obligations':
+            return sendJson(res, 200, service.defineVerificationObligations(parsed.obligations, parsed.optionalCategories || []), origin);
         }
       }
       return sendJson(res, 404, { error: 'NOT_FOUND' }, origin);

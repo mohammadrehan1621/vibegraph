@@ -1428,6 +1428,20 @@ server.tool(
   async (args) => govCall('/api/record-correspondence', 'POST', args, (svc) => svc.recordSemanticCorrespondence(args))
 );
 
+server.tool('vg_gov_coverage_status', '[READ_ONLY] Inspect Stage 4.2 verification coverage status.', {}, async () => {
+  return govCall('/api/coverage-status', 'GET', undefined, (svc) => svc.getVerificationCoverageStatus());
+});
+
+server.tool(
+  'vg_gov_define_obligations',
+  '[STATE_CHANGING] Define Stage 4.2 mandatory verification obligations.',
+  {
+    obligations: z.array(z.object({ requirementId: z.string(), category: z.string(), mandatory: z.boolean().optional() })),
+    optionalCategories: z.array(z.string()).optional(),
+  },
+  async (args) => govCall('/api/define-obligations', 'POST', args, (svc) => svc.defineVerificationObligations(args.obligations, args.optionalCategories || []))
+);
+
 async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
