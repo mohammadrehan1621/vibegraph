@@ -24,6 +24,7 @@ export class OperationalGovernanceService {
     this.executionReceipts = [];
     this.lastPackage = null;
     this.semanticCorrespondences = [];
+    this.semanticPolicy = { requireSemanticCorrespondence: Boolean(this.opts.requireSemanticCorrespondence) };
   }
 
   registerApprovedScript(scriptPath) {
@@ -147,7 +148,7 @@ export class OperationalGovernanceService {
     if (!this.engine.core.state) {
       return { completed: false, reason: 'PROJECT_NOT_INITIALIZED' };
     }
-    if (requireSemanticCorrespondence) {
+    if (this.semanticPolicy.requireSemanticCorrespondence || requireSemanticCorrespondence) {
       const sem = this.getSemanticCorrespondenceStatus();
       if (!sem.ok) {
         return { completed: false, reason: 'SEMANTIC_CORRESPONDENCE_UNQUALIFIED', detail: sem };
@@ -158,7 +159,7 @@ export class OperationalGovernanceService {
 
   exportIntegratedRecord() {
     const rec = this.engine.exportIntegratedRecord();
-    return { ...rec, executionReceipts: this.executionReceipts, semanticCorrespondences: this.semanticCorrespondences };
+    return { ...rec, executionReceipts: this.executionReceipts, semanticCorrespondences: this.semanticCorrespondences, semanticPolicy: this.semanticPolicy };
   }
 
   getEvidenceStatus() {
@@ -199,6 +200,7 @@ export class OperationalGovernanceService {
     });
     if (Array.isArray(exportedRecord?.executionReceipts)) { this.executionReceipts = [...exportedRecord.executionReceipts]; }
     if (Array.isArray(exportedRecord?.semanticCorrespondences)) { this.semanticCorrespondences = [...exportedRecord.semanticCorrespondences]; }
+    if (exportedRecord?.semanticPolicy) { this.semanticPolicy = { ...exportedRecord.semanticPolicy }; }
     return this.getStatus();
   }
 }

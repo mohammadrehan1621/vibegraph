@@ -14,6 +14,7 @@ const svc = new OperationalGovernanceService({
   authorityStatePath: path.join(tmpDir, 'a.json'),
   operatorSecret: 'sec',
   expectedOperatorId: 'Mohammad Rehan',
+  requireSemanticCorrespondence: true,
 });
 
 const gates = [{ gateId: 'G1', title: 'Node Check', command: 'node --version', mandatory: true, dependsOn: [], tool: 'run_gate_check' }];
@@ -35,9 +36,9 @@ assert.throws(() => svc.recordSemanticCorrespondence({
   status: 'VALID', humanReviewed: true,
 }), /UNRESOLVED_AUTHORITATIVE_REFERENCE/);
 
-// 1. Missing correspondence blocks semantically governed completion
+// 1. Missing correspondence blocks semantically governed completion even without caller flag
 assert.equal(svc.getSemanticCorrespondenceStatus().reason, 'NO_CORRESPONDENCE_RECORDS');
-assert.equal(svc.completeProject({ requireSemanticCorrespondence: true }).reason, 'SEMANTIC_CORRESPONDENCE_UNQUALIFIED');
+assert.equal(svc.completeProject().reason, 'SEMANTIC_CORRESPONDENCE_UNQUALIFIED');
 
 // 2. Ambiguous correspondence rejected
 svc.recordSemanticCorrespondence({
