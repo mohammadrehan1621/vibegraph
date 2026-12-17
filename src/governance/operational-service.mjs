@@ -9,6 +9,10 @@ import {
   verifyEvidencePackage,
   verifyEvidenceZip,
 } from './evidence-pipeline.mjs';
+import {
+  createCorrespondenceRecord,
+  evaluateCorrespondenceSet,
+} from './semantic-correspondence.mjs';
 
 export class OperationalGovernanceService {
   constructor(opts = {}) {
@@ -19,6 +23,7 @@ export class OperationalGovernanceService {
     this.engine = new AuthoritativeGovernanceEngine(this.opts);
     this.executionReceipts = [];
     this.lastPackage = null;
+    this.semanticCorrespondences = [];
   }
 
   registerApprovedScript(scriptPath) {
@@ -111,7 +116,24 @@ export class OperationalGovernanceService {
   }
 
   reviseRequirement(params) {
-    return this.engine.reviseRequirement(params);
+    const out = this.engine.reviseRequirement(params);
+    for (const c of this.semanticCorrespondences) {
+      if (c.requirementId === params.unifiedReqId) {
+        c.status = 'STALE';
+      }
+    }
+    return out;
+  }
+
+  recordSemanticCorrespondence(entry) {
+    const rec = createCorrespondenceRecord(entry);
+    this.semanticCorrespondences.push(rec);
+    return rec;
+  }
+
+  getSemanticCorrespondenceStatus() {
+    const st = this.getStatus();
+    return evaluateCorrespondenceSet(this.semanticCorrespondences, st.revision ?? 0);
   }
 
   completeProject() {
