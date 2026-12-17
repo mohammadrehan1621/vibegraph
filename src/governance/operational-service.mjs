@@ -13,6 +13,7 @@ import {
   createCorrespondenceRecord,
   evaluateCorrespondenceSet,
 } from './semantic-correspondence.mjs';
+import { evaluateVerificationCoverage } from './verification-coverage.mjs';
 
 export class OperationalGovernanceService {
   constructor(opts = {}) {
@@ -25,6 +26,9 @@ export class OperationalGovernanceService {
     this.lastPackage = null;
     this.semanticCorrespondences = [];
     this.semanticPolicy = { requireSemanticCorrespondence: Boolean(this.opts.requireSemanticCorrespondence) };
+    this.verificationObligations = [];
+    this.optionalCoverageCategories = [];
+    this.coveragePolicy = { requireVerificationCoverage: Boolean(this.opts.requireVerificationCoverage) };
   }
 
   registerApprovedScript(scriptPath) {
@@ -145,7 +149,31 @@ export class OperationalGovernanceService {
     return evaluateCorrespondenceSet(this.semanticCorrespondences, st.revision ?? 0, reqIds);
   }
 
-  completeProject({ requireSemanticCorrespondence = false } = {}) {
+  defineVerificationObligations(obligations, optionalCategories = []) {
+    if (!Array.isArray(obligations)) throw new Error('INVALID_VERIFICATION_OBLIGATIONS');
+    this.verificationObligations = [...obligations];
+    this.optionalCoverageCategories = [...optionalCategories];
+    return { count: this.verificationObligations.length };
+  }
+
+  getVerificationCoverageStatus() {
+    const st = this.getStatus();
+    const coreState = this.engine?.core?.state || {};
+    const condToReq = new Map((coreState.acceptanceDefinitions || []).map((c) => [c.id, c.requirementId]));
+    const mappedReceipts = this.executionReceipts.map((r) => ({
+      ...r,
+      requirementId: r.requirementId || condToReq.get(r.conditionId),
+      category: r.category || r.conditionId,
+    }));
+    return evaluateVerificationCoverage({
+      obligations: this.verificationObligations,
+      receipts: mappedReceipts,
+      activeRevision: st.revision ?? 0,
+      optionalCategories: this.optionalCoverageCategories,
+    });
+  }
+
+  completeProject({ requireSemanticCorrespondence = false, requireVerificationCoverage = false } = {}) {
     if (!this.engine.core.state) {
       return { completed: false, reason: 'PROJECT_NOT_INITIALIZED' };
     }
@@ -155,12 +183,26 @@ export class OperationalGovernanceService {
         return { completed: false, reason: 'SEMANTIC_CORRESPONDENCE_UNQUALIFIED', detail: sem };
       }
     }
+    if (this.coveragePolicy.requireVerificationCoverage || requireVerificationCoverage) {
+      const cov = this.getVerificationCoverageStatus();
+      if (!cov.ok) {
+        return { completed: false, reason: 'VERIFICATION_COVERAGE_UNQUALIFIED', detail: cov };
+      }
+    }
     return this.engine.core.completeProject();
   }
 
   exportIntegratedRecord() {
     const rec = this.engine.exportIntegratedRecord();
-    return { ...rec, executionReceipts: this.executionReceipts, semanticCorrespondences: this.semanticCorrespondences, semanticPolicy: this.semanticPolicy };
+    return {
+      ...rec,
+      executionReceipts: this.executionReceipts,
+      semanticCorrespondences: this.semanticCorrespondences,
+      semanticPolicy: this.semanticPolicy,
+      verificationObligations: this.verificationObligations,
+      optionalCoverageCategories: this.optionalCoverageCategories,
+      coveragePolicy: this.coveragePolicy,
+    };
   }
 
   getEvidenceStatus() {
@@ -202,6 +244,9 @@ export class OperationalGovernanceService {
     if (Array.isArray(exportedRecord?.executionReceipts)) { this.executionReceipts = [...exportedRecord.executionReceipts]; }
     if (Array.isArray(exportedRecord?.semanticCorrespondences)) { this.semanticCorrespondences = [...exportedRecord.semanticCorrespondences]; }
     if (exportedRecord?.semanticPolicy) { this.semanticPolicy = { ...exportedRecord.semanticPolicy }; }
+    if (Array.isArray(exportedRecord?.verificationObligations)) { this.verificationObligations = [...exportedRecord.verificationObligations]; }
+    if (Array.isArray(exportedRecord?.optionalCoverageCategories)) { this.optionalCoverageCategories = [...exportedRecord.optionalCoverageCategories]; }
+    if (exportedRecord?.coveragePolicy) { this.coveragePolicy = { ...exportedRecord.coveragePolicy }; }
     return this.getStatus();
   }
 }
