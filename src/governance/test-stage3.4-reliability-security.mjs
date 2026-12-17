@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { OperationalGovernanceService } from './operational-service.mjs';
 import { createGovernanceUiServer } from './ui-server.mjs';
-import { generateSha256Manifest } from './evidence-pipeline.mjs';
+import { generateSha256Manifest, sha256File } from './evidence-pipeline.mjs';
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vg-s34-rel-'));
 const validScript = path.join(tmpDir, 'ok.mjs');
@@ -36,12 +36,19 @@ const missingApproved = path.join(tmpDir, 'missing.mjs');
 svc.registerApprovedScript(missingApproved);
 assert.throws(() => svc.executeAndRecordLocalAcceptance({ scriptPath: missingApproved }), /ACCEPTANCE_SCRIPT_NOT_FOUND/);
 
-// 4. Repeated packaging preserves distinct historical directories/ZIPs
+// 4. Repeated packaging preserves distinct historical directories/ZIPs with unchanged SHA-256
 const pkg1 = svc.packageEvidence(path.join(tmpDir, 'pkg1'));
+const pkg1HashBefore = pkg1.zip.sha256;
 const pkg2 = svc.packageEvidence(path.join(tmpDir, 'pkg2'));
 assert.equal(pkg1.zipVerification.ok, true);
 assert.equal(pkg2.zipVerification.ok, true);
 assert.ok(fs.existsSync(pkg1.zip.zipPath) && fs.existsSync(pkg2.zip.zipPath));
+assert.equal(sha256File(pkg1.zip.zipPath), pkg1HashBefore);
+
+// 4b. Failed restoration preserves existing valid authoritative state
+const statusBeforeBadRestore = svc.getStatus();
+assert.throws(() => svc.restoreIntegratedRecord({ unifiedStatePath: path.join(tmpDir, 'bad-u.json'), authorityStatePath: path.join(tmpDir, 'bad-a.json'), exportedRecord: null }));
+assert.equal(svc.getStatus().projectId, statusBeforeBadRestore.projectId);
 
 // 5. Inconsistent receipt correspondence rejected
 const badRecDir = path.join(tmpDir, 'bad_rec');
