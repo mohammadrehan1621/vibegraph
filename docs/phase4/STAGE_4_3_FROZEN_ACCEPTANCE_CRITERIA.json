@@ -1,0 +1,27 @@
+﻿{
+    "stage":  "4.3",
+    "milestone":  "A",
+    "status":  "FROZEN_FOR_MILESTONE_B",
+    "criteria":  [
+                     {
+                         "description":  "Valid HMAC-SHA256 authenticated state envelope verifies with matching stateAuthKey",
+                         "id":  "S43-01",
+                         "type":  "positive"
+                     },
+                     {
+                         "description":  "Tampered payload or tampered MAC tag is rejected with AUTHENTICATED_STATE_INVALID",
+                         "id":  "S43-02",
+                         "type":  "negative"
+                     },
+                     {
+                         "description":  "Missing MAC, wrong key, or unsupported envelope version is rejected without silent promotion",
+                         "id":  "S43-03",
+                         "type":  "negative"
+                     },
+                     {
+                         "description":  "Authenticated state does not override failed semantic correspondence, coverage, or governance gates",
+                         "id":  "S43-04",
+                         "type":  "boundary"
+                     }
+                 ]
+}
