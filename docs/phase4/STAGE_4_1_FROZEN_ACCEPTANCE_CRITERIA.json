@@ -1,0 +1,26 @@
+﻿{
+    "stage":  "4.1",
+    "status":  "FROZEN_FOR_MILESTONE_B",
+    "criteria":  [
+                     {
+                         "description":  "Explicit intent-to-requirement-to-contract-to-condition correspondence permits bounded completion",
+                         "id":  "S41-01",
+                         "type":  "positive"
+                     },
+                     {
+                         "description":  "Mismatched contract objective or unlinked requirement blocks semantic qualification",
+                         "id":  "S41-02",
+                         "type":  "negative"
+                     },
+                     {
+                         "description":  "Ambiguous or unconfirmed semantic mapping requires explicit human confirmation",
+                         "id":  "S41-03",
+                         "type":  "ambiguous"
+                     },
+                     {
+                         "description":  "Requirement revision invalidates prior semantic correspondence until re-verified",
+                         "id":  "S41-04",
+                         "type":  "revision"
+                     }
+                 ]
+}

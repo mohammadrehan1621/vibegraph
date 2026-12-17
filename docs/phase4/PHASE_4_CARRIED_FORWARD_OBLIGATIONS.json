@@ -1,0 +1,16 @@
+﻿{
+    "carried_forward":  [
+                            "Verification coverage completeness",
+                            "Independent human authorization",
+                            "Runtime enforcement",
+                            "Interrupted execution \u0026 restart persistence",
+                            "Restoration equivalence (authorityStatePath)",
+                            "Authenticated persistent state \u0026 trusted recovery",
+                            "Rollback detection",
+                            "Complete execution-receipt correspondence",
+                            "Recursive evidence completeness",
+                            "Storage \u0026 archive safety",
+                            "Documentation \u0026 IP provenance",
+                            "Independent clean-extraction functional reproduction"
+                        ]
+}

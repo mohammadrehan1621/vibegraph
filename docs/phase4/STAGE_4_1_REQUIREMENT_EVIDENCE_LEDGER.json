@@ -1,0 +1,22 @@
+﻿{
+    "stage":  "4.1",
+    "milestone":  "A",
+    "ledger":  [
+                   {
+                       "status":  "PENDING_MILESTONE_B",
+                       "criterion":  "S41-01"
+                   },
+                   {
+                       "status":  "PENDING_MILESTONE_B",
+                       "criterion":  "S41-02"
+                   },
+                   {
+                       "status":  "PENDING_MILESTONE_B",
+                       "criterion":  "S41-03"
+                   },
+                   {
+                       "status":  "PENDING_MILESTONE_B",
+                       "criterion":  "S41-04"
+                   }
+               ]
+}
