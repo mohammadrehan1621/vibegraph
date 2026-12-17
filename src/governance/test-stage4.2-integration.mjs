@@ -66,4 +66,8 @@ svc2.reviseRequirement({ unifiedReqId: 'REQ-1', discoveryNodeId: 'req-objective'
 assert.equal(svc2.getVerificationCoverageStatus().ok, false);
 assert.equal(svc2.completeProject().reason, 'VERIFICATION_COVERAGE_UNQUALIFIED');
 
-console.log(JSON.stringify({ ok: true, milestone: '4.2-C', scenariosPassed: 5 }, null, 2));
+// 6. Active requirement omitted from obligations -> INCOMPLETE_MANDATORY_DECLARATION
+svc2.defineRequirement({ id: 'REQ-OMITTED', title: 'Omitted', spec: 'Uncovered req' });
+assert.equal(svc2.getVerificationCoverageStatus().reason, 'INCOMPLETE_MANDATORY_DECLARATION');
+
+console.log(JSON.stringify({ ok: true, milestone: '4.2-C', scenariosPassed: 6 }, null, 2));

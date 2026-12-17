@@ -7,6 +7,7 @@ interface GovernancePageProps {
 export function GovernancePage({ apiBase: propApiBase = '' }: GovernancePageProps) {
   const apiBase = propApiBase || (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('apiBase') || '' : '');
   const [status, setStatus] = useState<any>(null);
+  const [coverageStatus, setCoverageStatus] = useState<any>(null);
   const [log, setLog] = useState<string>('');
   const [projectId, setProjectId] = useState('portfolio-site');
   const [initialIntent, setInitialIntent] = useState('Build deterministic portfolio website');
@@ -20,9 +21,13 @@ export function GovernancePage({ apiBase: propApiBase = '' }: GovernancePageProp
 
   const refreshStatus = useCallback(async () => {
     try {
-      const res = await fetch(`${apiBase}/api/status`);
-      const data = await res.json();
+      const [res, covRes] = await Promise.all([
+        fetch(`${apiBase}/api/status`),
+        fetch(`${apiBase}/api/coverage-status`),
+      ]);
+      const [data, covData] = await Promise.all([res.json(), covRes.json()]);
       setStatus(data);
+      setCoverageStatus(covData);
     } catch (err: any) {
       setLog(`Status error: ${err?.message || err}`);
     }
@@ -225,6 +230,12 @@ export function GovernancePage({ apiBase: propApiBase = '' }: GovernancePageProp
               <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-300 mb-2">Authoritative State</h2>
               <pre data-testid="gov-status-json" className="text-xs text-emerald-300 bg-zinc-950 p-3 rounded overflow-auto max-h-72">
                 {JSON.stringify(status, null, 2)}
+              </pre>
+            </div>
+            <div className="bg-zinc-900/60 border border-zinc-800 rounded-lg p-4">
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-300 mb-2">Verification Coverage</h2>
+              <pre data-testid="gov-coverage-json" className="text-xs text-cyan-300 bg-zinc-950 p-3 rounded overflow-auto max-h-48">
+                {JSON.stringify(coverageStatus, null, 2)}
               </pre>
             </div>
             <div className="bg-zinc-900/60 border border-zinc-800 rounded-lg p-4">

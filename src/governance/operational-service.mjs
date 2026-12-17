@@ -159,6 +159,12 @@ export class OperationalGovernanceService {
   getVerificationCoverageStatus() {
     const st = this.getStatus();
     const coreState = this.engine?.core?.state || {};
+    const activeReqs = (coreState.requirements || []).map((r) => r.id);
+    const declaredReqs = new Set(this.verificationObligations.filter((o) => o && o.mandatory !== false).map((o) => o.requirementId));
+    const missingRequirements = activeReqs.filter((id) => !declaredReqs.has(id));
+    if (this.verificationObligations.length > 0 && missingRequirements.length > 0) {
+      return { ok: false, reason: 'INCOMPLETE_MANDATORY_DECLARATION', missingRequirements, covered: [], uncovered: [] };
+    }
     const condToReq = new Map((coreState.acceptanceDefinitions || []).map((c) => [c.id, c.requirementId]));
     const mappedReceipts = this.executionReceipts.map((r) => ({
       ...r,
