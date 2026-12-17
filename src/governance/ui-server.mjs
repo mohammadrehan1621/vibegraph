@@ -69,6 +69,9 @@ export function createGovernanceUiServer(service) {
       if (req.method === 'GET' && req.url === '/api/evidence-status') {
         return sendJson(res, 200, service.getEvidenceStatus(), origin);
       }
+      if (req.method === 'GET' && req.url === '/api/semantic-status') {
+        return sendJson(res, 200, service.getSemanticCorrespondenceStatus(), origin);
+      }
       if (req.method === 'POST') {
         const parsed = await readJsonBody(req);
         switch (req.url) {
@@ -104,6 +107,8 @@ export function createGovernanceUiServer(service) {
             const safeDir = path.resolve(process.cwd(), '.local-tests', `stage3.3-evidence-${tag}`);
             return sendJson(res, 200, service.packageEvidence(safeDir), origin);
           }
+          case '/api/record-correspondence':
+            return sendJson(res, 200, service.recordSemanticCorrespondence(parsed), origin);
         }
       }
       return sendJson(res, 404, { error: 'NOT_FOUND' }, origin);

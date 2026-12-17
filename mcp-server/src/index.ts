@@ -1407,6 +1407,27 @@ server.tool('vg_gov_package_evidence', '[STATE_CHANGING] Collect, manifest, pack
   });
 });
 
+server.tool('vg_gov_semantic_status', '[READ_ONLY] Inspect Stage 4.1 semantic correspondence status.', {}, async () => {
+  return govCall('/api/semantic-status', 'GET', undefined, (svc) => svc.getSemanticCorrespondenceStatus());
+});
+
+server.tool(
+  'vg_gov_record_correspondence',
+  '[STATE_CHANGING] Record Stage 4.1 semantic correspondence with review metadata.',
+  {
+    projectId: z.string(),
+    revision: z.number(),
+    requirementId: z.string(),
+    discoveryNodeId: z.string(),
+    contractId: z.string(),
+    conditionId: z.string(),
+    status: z.string(),
+    humanReviewed: z.boolean().optional(),
+    review: z.any().optional(),
+  },
+  async (args) => govCall('/api/record-correspondence', 'POST', args, (svc) => svc.recordSemanticCorrespondence(args))
+);
+
 async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
