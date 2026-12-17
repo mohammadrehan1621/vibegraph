@@ -1,0 +1,27 @@
+﻿{
+    "stage":  "4.2",
+    "milestone":  "A",
+    "status":  "FROZEN_FOR_MILESTONE_B",
+    "criteria":  [
+                     {
+                         "description":  "Complete mandatory (requirementId, category) coverage permits bounded completion",
+                         "id":  "S42-01",
+                         "type":  "positive"
+                     },
+                     {
+                         "description":  "Passing gates with uncovered mandatory categories or empty declarations block coverage qualification",
+                         "id":  "S42-02",
+                         "type":  "negative"
+                     },
+                     {
+                         "description":  "Failed, missing, or duplicate receipts do not satisfy uncovered mandatory categories",
+                         "id":  "S42-03",
+                         "type":  "negative"
+                     },
+                     {
+                         "description":  "Requirement revision invalidates prior-revision coverage receipts until re-executed",
+                         "id":  "S42-04",
+                         "type":  "revision"
+                     }
+                 ]
+}
