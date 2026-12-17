@@ -115,6 +115,9 @@ export class OperationalGovernanceService {
   }
 
   completeProject() {
+    if (!this.engine.core.state) {
+      return { completed: false, reason: 'PROJECT_NOT_INITIALIZED' };
+    }
     return this.engine.core.completeProject();
   }
 
