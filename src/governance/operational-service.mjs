@@ -14,6 +14,7 @@ import {
   evaluateCorrespondenceSet,
 } from './semantic-correspondence.mjs';
 import { evaluateVerificationCoverage } from './verification-coverage.mjs';
+import { signStateEnvelope, verifyStateEnvelope } from './authenticated-state.mjs';
 
 export class OperationalGovernanceService {
   constructor(opts = {}) {
@@ -29,6 +30,9 @@ export class OperationalGovernanceService {
     this.verificationObligations = [];
     this.optionalCoverageCategories = [];
     this.coveragePolicy = { requireVerificationCoverage: Boolean(this.opts.requireVerificationCoverage) };
+    this.stateAuthKey = typeof opts.stateAuthKey === 'string' && opts.stateAuthKey.length > 0 ? opts.stateAuthKey : null;
+    this.authPolicy = { requireAuthenticatedState: Boolean(opts.requireAuthenticatedState) };
+    this.authSequence = 0;
   }
 
   registerApprovedScript(scriptPath) {
@@ -179,9 +183,19 @@ export class OperationalGovernanceService {
     });
   }
 
-  completeProject({ requireSemanticCorrespondence = false, requireVerificationCoverage = false } = {}) {
+  completeProject({ requireSemanticCorrespondence = false, requireVerificationCoverage = false, requireAuthenticatedState = false } = {}) {
     if (!this.engine.core.state) {
       return { completed: false, reason: 'PROJECT_NOT_INITIALIZED' };
+    }
+    if (this.authPolicy.requireAuthenticatedState || requireAuthenticatedState) {
+      if (!this.stateAuthKey) {
+        return { completed: false, reason: 'MISSING_STATE_AUTH_KEY' };
+      }
+      const env = this.exportAuthenticatedRecord();
+      const v = verifyStateEnvelope({ envelope: env, stateAuthKey: this.stateAuthKey, expectedProjectId: this.getStatus().projectId });
+      if (!v.ok) {
+        return { completed: false, reason: v.reason };
+      }
     }
     if (this.semanticPolicy.requireSemanticCorrespondence || requireSemanticCorrespondence) {
       const sem = this.getSemanticCorrespondenceStatus();
@@ -196,6 +210,41 @@ export class OperationalGovernanceService {
       }
     }
     return this.engine.core.completeProject();
+  }
+
+  exportAuthenticatedRecord() {
+    const st = this.getStatus();
+    if (!st.initialized) throw new Error('PROJECT_NOT_INITIALIZED');
+    if (!this.stateAuthKey) throw new Error('MISSING_STATE_AUTH_KEY');
+    this.authSequence += 1;
+    const payload = this.exportIntegratedRecord();
+    return signStateEnvelope({
+      projectId: st.projectId,
+      revision: st.revision,
+      sequence: this.authSequence,
+      payload,
+      stateAuthKey: this.stateAuthKey,
+    });
+  }
+
+  restoreAuthenticatedRecord({ unifiedStatePath, authorityStatePath, envelope, stateAuthKey = this.stateAuthKey }) {
+    const st = this.getStatus();
+    const v = verifyStateEnvelope({
+      envelope,
+      stateAuthKey,
+      expectedProjectId: st.initialized ? st.projectId : null,
+    });
+    if (!v.ok) {
+      throw new Error(`AUTHENTICATED_RESTORE_REJECTED:${v.reason}`);
+    }
+    if (this.authPolicy.requireAuthenticatedState && envelope.payload?.authPolicy?.requireAuthenticatedState === false) {
+      throw new Error('AUTH_POLICY_DOWNGRADE_REJECTED');
+    }
+    return this.restoreIntegratedRecord({
+      unifiedStatePath,
+      authorityStatePath,
+      exportedRecord: envelope.payload,
+    });
   }
 
   exportIntegratedRecord() {
