@@ -14,7 +14,9 @@ import {
   evaluateCorrespondenceSet,
 } from './semantic-correspondence.mjs';
 import { evaluateVerificationCoverage } from './verification-coverage.mjs';
-import { signStateEnvelope, verifyStateEnvelope } from './authenticated-state.mjs';
+import { signStateEnvelope, verifyStateEnvelope, canonicalize } from './authenticated-state.mjs';
+
+const AUTH_RESTORE_TOKEN = Symbol('AUTH_RESTORE_TOKEN');
 
 export class OperationalGovernanceService {
   constructor(opts = {}) {
@@ -227,6 +229,9 @@ export class OperationalGovernanceService {
     if (target.revision !== st.revision) {
       return { ok: false, reason: 'AUTHENTICATED_STATE_REVISION_MISMATCH', hasEnvelope: true, envelopeRevision: target.revision, currentRevision: st.revision };
     }
+    if (canonicalize(target.payload) !== canonicalize(this.exportIntegratedRecord())) {
+      return { ok: false, reason: 'AUTHENTICATED_STATE_PAYLOAD_MISMATCH', hasEnvelope: true };
+    }
     return {
       ok: true,
       reason: 'AUTHENTICATED_STATE_VERIFIED',
@@ -255,11 +260,14 @@ export class OperationalGovernanceService {
     return env;
   }
 
-  restoreAuthenticatedRecord({ unifiedStatePath, authorityStatePath, envelope, stateAuthKey = this.stateAuthKey }) {
+  restoreAuthenticatedRecord({ unifiedStatePath, authorityStatePath, envelope }) {
+    if (!this.stateAuthKey) {
+      throw new Error('AUTHENTICATED_RESTORE_REJECTED:MISSING_STATE_AUTH_KEY');
+    }
     const st = this.getStatus();
     const v = verifyStateEnvelope({
       envelope,
-      stateAuthKey,
+      stateAuthKey: this.stateAuthKey,
       expectedProjectId: st.initialized ? st.projectId : null,
     });
     if (!v.ok) {
@@ -268,11 +276,17 @@ export class OperationalGovernanceService {
     if (this.authPolicy.requireAuthenticatedState && envelope.payload?.authPolicy?.requireAuthenticatedState === false) {
       throw new Error('AUTH_POLICY_DOWNGRADE_REJECTED');
     }
+    if (this.semanticPolicy.requireSemanticCorrespondence && envelope.payload?.semanticPolicy?.requireSemanticCorrespondence === false) {
+      throw new Error('SEMANTIC_POLICY_DOWNGRADE_REJECTED');
+    }
+    if (this.coveragePolicy.requireVerificationCoverage && envelope.payload?.coveragePolicy?.requireVerificationCoverage === false) {
+      throw new Error('COVERAGE_POLICY_DOWNGRADE_REJECTED');
+    }
     const res = this.restoreIntegratedRecord({
       unifiedStatePath,
       authorityStatePath,
       exportedRecord: envelope.payload,
-      _authenticated: true,
+      _authToken: AUTH_RESTORE_TOKEN,
     });
     this.lastAuthenticatedEnvelope = envelope;
     return res;
@@ -319,8 +333,8 @@ export class OperationalGovernanceService {
     return verifyEvidencePackage(outputDir, expectedRevision);
   }
 
-  restoreIntegratedRecord({ unifiedStatePath, authorityStatePath, exportedRecord, _authenticated = false }) {
-    if (this.authPolicy.requireAuthenticatedState && !_authenticated) {
+  restoreIntegratedRecord({ unifiedStatePath, authorityStatePath, exportedRecord, _authToken = null }) {
+    if (this.authPolicy.requireAuthenticatedState && _authToken !== AUTH_RESTORE_TOKEN) {
       throw new Error('AUTHENTICATED_RESTORATION_REQUIRED');
     }
     this.engine = AuthoritativeGovernanceEngine.restoreIntegratedRecord({

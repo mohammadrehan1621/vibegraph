@@ -14,6 +14,10 @@ export function assertSupportedJsonValue(value) {
     return;
   }
   if (Array.isArray(value)) {
+    if (Object.getOwnPropertySymbols(value).length > 0) throw new Error('UNSUPPORTED_SYMBOL_PROPERTY');
+    for (const k of Object.getOwnPropertyNames(value)) {
+      if (k !== 'length' && !/^\d+$/.test(k)) throw new Error('UNSUPPORTED_ARRAY_PROPERTY');
+    }
     for (const item of value) assertSupportedJsonValue(item);
     return;
   }
@@ -22,7 +26,11 @@ export function assertSupportedJsonValue(value) {
     if (proto !== Object.prototype && proto !== null) {
       throw new Error('UNSUPPORTED_NON_PLAIN_OBJECT');
     }
-    for (const k of Object.keys(value)) {
+    if (Object.getOwnPropertySymbols(value).length > 0) throw new Error('UNSUPPORTED_SYMBOL_PROPERTY');
+    const ownNames = Object.getOwnPropertyNames(value);
+    const enumKeys = Object.keys(value);
+    if (ownNames.length !== enumKeys.length) throw new Error('UNSUPPORTED_NON_ENUMERABLE_PROPERTY');
+    for (const k of enumKeys) {
       assertSupportedJsonValue(value[k]);
     }
     return;
@@ -40,8 +48,8 @@ export function canonicalize(value) {
 
 function validateMetadata(projectId, revision, sequence) {
   if (typeof projectId !== 'string' || projectId.trim().length === 0) return 'INVALID_PROJECT_ID';
-  if (!Number.isInteger(revision) || revision < 0) return 'INVALID_REVISION';
-  if (!Number.isInteger(sequence) || sequence < 0) return 'INVALID_SEQUENCE';
+  if (!Number.isSafeInteger(revision) || revision < 0) return 'INVALID_REVISION';
+  if (!Number.isSafeInteger(sequence) || sequence < 0) return 'INVALID_SEQUENCE';
   return null;
 }
 
@@ -69,7 +77,10 @@ export function verifyStateEnvelope({ envelope, stateAuthKey, expectedProjectId 
   if (!envelope || typeof envelope !== 'object' || Array.isArray(envelope)) {
     return { ok: false, reason: 'MALFORMED_ENVELOPE' };
   }
-  for (const k of Object.keys(envelope)) {
+  if (Object.getOwnPropertySymbols(envelope).length > 0) {
+    return { ok: false, reason: 'UNSUPPORTED_SYMBOL_PROPERTY' };
+  }
+  for (const k of Object.getOwnPropertyNames(envelope)) {
     if (!ALLOWED_ENVELOPE_KEYS.has(k)) {
       return { ok: false, reason: 'UNDECLARED_ENVELOPE_FIELD', field: k };
     }
