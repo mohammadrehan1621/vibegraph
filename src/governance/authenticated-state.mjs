@@ -5,21 +5,54 @@
 import crypto from 'node:crypto';
 
 export const ENVELOPE_VERSION = '1.0';
+const ALLOWED_ENVELOPE_KEYS = new Set(['version', 'algorithm', 'projectId', 'revision', 'sequence', 'payload', 'mac']);
+
+export function assertSupportedJsonValue(value) {
+  if (value === null || typeof value === 'boolean' || typeof value === 'string') return;
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value)) throw new Error('UNSUPPORTED_NON_FINITE_NUMBER');
+    return;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) assertSupportedJsonValue(item);
+    return;
+  }
+  if (typeof value === 'object') {
+    const proto = Object.getPrototypeOf(value);
+    if (proto !== Object.prototype && proto !== null) {
+      throw new Error('UNSUPPORTED_NON_PLAIN_OBJECT');
+    }
+    for (const k of Object.keys(value)) {
+      assertSupportedJsonValue(value[k]);
+    }
+    return;
+  }
+  throw new Error(`UNSUPPORTED_VALUE_TYPE:${typeof value}`);
+}
 
 export function canonicalize(value) {
+  assertSupportedJsonValue(value);
   if (value === null || typeof value !== 'object') return JSON.stringify(value);
   if (Array.isArray(value)) return `[${value.map((v) => canonicalize(v)).join(',')}]`;
   const keys = Object.keys(value).sort();
   return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalize(value[k])}`).join(',')}}`;
 }
 
+function validateMetadata(projectId, revision, sequence) {
+  if (typeof projectId !== 'string' || projectId.trim().length === 0) return 'INVALID_PROJECT_ID';
+  if (!Number.isInteger(revision) || revision < 0) return 'INVALID_REVISION';
+  if (!Number.isInteger(sequence) || sequence < 0) return 'INVALID_SEQUENCE';
+  return null;
+}
+
 export function signStateEnvelope({ projectId, revision, sequence = 0, payload, stateAuthKey }) {
-  if (!projectId || typeof revision !== 'number' || payload === undefined) {
-    throw new Error('INVALID_ENVELOPE_INPUT');
-  }
+  const metaErr = validateMetadata(projectId, revision, sequence);
+  if (metaErr) throw new Error(metaErr);
+  if (payload === undefined) throw new Error('INVALID_ENVELOPE_INPUT');
   if (typeof stateAuthKey !== 'string' || stateAuthKey.length === 0) {
     throw new Error('MISSING_STATE_AUTH_KEY');
   }
+  assertSupportedJsonValue(payload);
   const body = {
     version: ENVELOPE_VERSION,
     algorithm: 'HMAC-SHA256',
@@ -33,12 +66,19 @@ export function signStateEnvelope({ projectId, revision, sequence = 0, payload, 
 }
 
 export function verifyStateEnvelope({ envelope, stateAuthKey, expectedProjectId = null }) {
-  if (!envelope || typeof envelope !== 'object') {
+  if (!envelope || typeof envelope !== 'object' || Array.isArray(envelope)) {
     return { ok: false, reason: 'MALFORMED_ENVELOPE' };
+  }
+  for (const k of Object.keys(envelope)) {
+    if (!ALLOWED_ENVELOPE_KEYS.has(k)) {
+      return { ok: false, reason: 'UNDECLARED_ENVELOPE_FIELD', field: k };
+    }
   }
   if (envelope.version !== ENVELOPE_VERSION || envelope.algorithm !== 'HMAC-SHA256') {
     return { ok: false, reason: 'UNSUPPORTED_ENVELOPE_VERSION' };
   }
+  const metaErr = validateMetadata(envelope.projectId, envelope.revision, envelope.sequence);
+  if (metaErr) return { ok: false, reason: metaErr };
   if (typeof stateAuthKey !== 'string' || stateAuthKey.length === 0) {
     return { ok: false, reason: 'MISSING_STATE_AUTH_KEY' };
   }
@@ -47,6 +87,11 @@ export function verifyStateEnvelope({ envelope, stateAuthKey, expectedProjectId 
   }
   if (expectedProjectId && envelope.projectId !== expectedProjectId) {
     return { ok: false, reason: 'CROSS_PROJECT_SUBSTITUTION' };
+  }
+  try {
+    assertSupportedJsonValue(envelope.payload);
+  } catch (err) {
+    return { ok: false, reason: err.message };
   }
   const body = {
     version: envelope.version,
