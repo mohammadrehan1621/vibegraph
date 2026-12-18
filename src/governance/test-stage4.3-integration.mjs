@@ -45,9 +45,11 @@ svc.defineAcceptanceConditions([{ id: 'UNIT', requirementId: 'REQ-1', mandatory:
 svc.defineVerificationObligations([{ requirementId: 'REQ-1', category: 'UNIT' }]);
 
 // Valid auth does not bypass incomplete coverage
+svc.exportAuthenticatedRecord();
 assert.equal(svc.completeProject().reason, 'VERIFICATION_COVERAGE_UNQUALIFIED');
 
 svc.executeAndRecordLocalAcceptance({ scriptPath: okScript, conditionId: 'UNIT' });
+svc.exportAuthenticatedRecord();
 assert.equal(svc.completeProject().completed, true);
 
 const env = svc.exportAuthenticatedRecord();

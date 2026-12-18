@@ -33,6 +33,7 @@ export class OperationalGovernanceService {
     this.stateAuthKey = typeof opts.stateAuthKey === 'string' && opts.stateAuthKey.length > 0 ? opts.stateAuthKey : null;
     this.authPolicy = { requireAuthenticatedState: Boolean(opts.requireAuthenticatedState) };
     this.authSequence = 0;
+    this.lastAuthenticatedEnvelope = null;
   }
 
   registerApprovedScript(scriptPath) {
@@ -183,7 +184,7 @@ export class OperationalGovernanceService {
     });
   }
 
-  completeProject({ requireSemanticCorrespondence = false, requireVerificationCoverage = false, requireAuthenticatedState = false } = {}) {
+  completeProject({ requireSemanticCorrespondence = false, requireVerificationCoverage = false, requireAuthenticatedState = false, envelope = null } = {}) {
     if (!this.engine.core.state) {
       return { completed: false, reason: 'PROJECT_NOT_INITIALIZED' };
     }
@@ -191,10 +192,9 @@ export class OperationalGovernanceService {
       if (!this.stateAuthKey) {
         return { completed: false, reason: 'MISSING_STATE_AUTH_KEY' };
       }
-      const env = this.exportAuthenticatedRecord();
-      const v = verifyStateEnvelope({ envelope: env, stateAuthKey: this.stateAuthKey, expectedProjectId: this.getStatus().projectId });
-      if (!v.ok) {
-        return { completed: false, reason: v.reason };
+      const authStatus = this.getAuthenticatedStateStatus({ envelope });
+      if (!authStatus.ok) {
+        return { completed: false, reason: authStatus.reason };
       }
     }
     if (this.semanticPolicy.requireSemanticCorrespondence || requireSemanticCorrespondence) {
@@ -212,19 +212,47 @@ export class OperationalGovernanceService {
     return this.engine.core.completeProject();
   }
 
+  getAuthenticatedStateStatus({ envelope = null } = {}) {
+    const st = this.getStatus();
+    if (!st.initialized) return { ok: false, reason: 'PROJECT_NOT_INITIALIZED', hasEnvelope: false };
+    if (!this.stateAuthKey) return { ok: false, reason: 'MISSING_STATE_AUTH_KEY', hasEnvelope: false };
+    const target = envelope || this.lastAuthenticatedEnvelope;
+    if (!target) return { ok: false, reason: 'AUTHENTICATED_STATE_REQUIRED', hasEnvelope: false };
+    const v = verifyStateEnvelope({
+      envelope: target,
+      stateAuthKey: this.stateAuthKey,
+      expectedProjectId: st.projectId,
+    });
+    if (!v.ok) return { ok: false, reason: v.reason, hasEnvelope: true };
+    if (target.revision !== st.revision) {
+      return { ok: false, reason: 'AUTHENTICATED_STATE_REVISION_MISMATCH', hasEnvelope: true, envelopeRevision: target.revision, currentRevision: st.revision };
+    }
+    return {
+      ok: true,
+      reason: 'AUTHENTICATED_STATE_VERIFIED',
+      hasEnvelope: true,
+      projectId: target.projectId,
+      revision: target.revision,
+      sequence: target.sequence,
+      signedAt: target.signedAt,
+    };
+  }
+
   exportAuthenticatedRecord() {
     const st = this.getStatus();
     if (!st.initialized) throw new Error('PROJECT_NOT_INITIALIZED');
     if (!this.stateAuthKey) throw new Error('MISSING_STATE_AUTH_KEY');
     this.authSequence += 1;
     const payload = this.exportIntegratedRecord();
-    return signStateEnvelope({
+    const env = signStateEnvelope({
       projectId: st.projectId,
       revision: st.revision,
       sequence: this.authSequence,
       payload,
       stateAuthKey: this.stateAuthKey,
     });
+    this.lastAuthenticatedEnvelope = env;
+    return env;
   }
 
   restoreAuthenticatedRecord({ unifiedStatePath, authorityStatePath, envelope, stateAuthKey = this.stateAuthKey }) {
@@ -240,11 +268,14 @@ export class OperationalGovernanceService {
     if (this.authPolicy.requireAuthenticatedState && envelope.payload?.authPolicy?.requireAuthenticatedState === false) {
       throw new Error('AUTH_POLICY_DOWNGRADE_REJECTED');
     }
-    return this.restoreIntegratedRecord({
+    const res = this.restoreIntegratedRecord({
       unifiedStatePath,
       authorityStatePath,
       exportedRecord: envelope.payload,
+      _authenticated: true,
     });
+    this.lastAuthenticatedEnvelope = envelope;
+    return res;
   }
 
   exportIntegratedRecord() {
@@ -288,7 +319,10 @@ export class OperationalGovernanceService {
     return verifyEvidencePackage(outputDir, expectedRevision);
   }
 
-  restoreIntegratedRecord({ unifiedStatePath, authorityStatePath, exportedRecord }) {
+  restoreIntegratedRecord({ unifiedStatePath, authorityStatePath, exportedRecord, _authenticated = false }) {
+    if (this.authPolicy.requireAuthenticatedState && !_authenticated) {
+      throw new Error('AUTHENTICATED_RESTORATION_REQUIRED');
+    }
     this.engine = AuthoritativeGovernanceEngine.restoreIntegratedRecord({
       unifiedStatePath,
       authorityStatePath,

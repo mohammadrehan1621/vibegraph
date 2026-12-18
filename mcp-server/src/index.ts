@@ -1442,6 +1442,25 @@ server.tool(
   async (args) => govCall('/api/define-obligations', 'POST', args, (svc) => svc.defineVerificationObligations(args.obligations, args.optionalCategories || []))
 );
 
+server.tool('vg_gov_auth_status', '[READ_ONLY] Inspect Stage 4.3 authenticated-state status.', {}, async () => {
+  return govCall('/api/auth-status', 'GET', undefined, (svc) => svc.getAuthenticatedStateStatus());
+});
+
+server.tool('vg_gov_export_authenticated', '[STATE_CHANGING] Export MAC-authenticated governance state envelope.', {}, async () => {
+  return govCall('/api/export-authenticated', 'POST', {}, (svc) => svc.exportAuthenticatedRecord());
+});
+
+server.tool(
+  'vg_gov_restore_authenticated',
+  '[STATE_CHANGING] Verify and restore a MAC-authenticated governance state envelope.',
+  {
+    envelope: z.any(),
+    unifiedStatePath: z.string().optional(),
+    authorityStatePath: z.string().optional(),
+  },
+  async (args) => govCall('/api/restore-authenticated', 'POST', args, (svc) => svc.restoreAuthenticatedRecord(args))
+);
+
 async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);

@@ -8,6 +8,7 @@ export function GovernancePage({ apiBase: propApiBase = '' }: GovernancePageProp
   const apiBase = propApiBase || (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('apiBase') || '' : '');
   const [status, setStatus] = useState<any>(null);
   const [coverageStatus, setCoverageStatus] = useState<any>(null);
+  const [authStatus, setAuthStatus] = useState<any>(null);
   const [log, setLog] = useState<string>('');
   const [projectId, setProjectId] = useState('portfolio-site');
   const [initialIntent, setInitialIntent] = useState('Build deterministic portfolio website');
@@ -21,13 +22,15 @@ export function GovernancePage({ apiBase: propApiBase = '' }: GovernancePageProp
 
   const refreshStatus = useCallback(async () => {
     try {
-      const [res, covRes] = await Promise.all([
+      const [res, covRes, authRes] = await Promise.all([
         fetch(`${apiBase}/api/status`),
         fetch(`${apiBase}/api/coverage-status`),
+        fetch(`${apiBase}/api/auth-status`),
       ]);
-      const [data, covData] = await Promise.all([res.json(), covRes.json()]);
+      const [data, covData, authData] = await Promise.all([res.json(), covRes.json(), authRes.json()]);
       setStatus(data);
       setCoverageStatus(covData);
+      setAuthStatus(authData);
     } catch (err: any) {
       setLog(`Status error: ${err?.message || err}`);
     }
@@ -236,6 +239,26 @@ export function GovernancePage({ apiBase: propApiBase = '' }: GovernancePageProp
               <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-300 mb-2">Verification Coverage</h2>
               <pre data-testid="gov-coverage-json" className="text-xs text-cyan-300 bg-zinc-950 p-3 rounded overflow-auto max-h-48">
                 {JSON.stringify(coverageStatus, null, 2)}
+              </pre>
+            </div>
+            <div className="bg-zinc-900/60 border border-zinc-800 rounded-lg p-4">
+              <div className="flex items-center justify-between mb-2">
+                <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-300">Authenticated State</h2>
+                <button
+                  data-testid="btn-export-auth"
+                  onClick={async () => {
+                    const r = await fetch(`${apiBase}/api/export-authenticated`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+                    const d = await r.json();
+                    setLog(`exportAuthenticated: ${JSON.stringify(d, null, 2)}`);
+                    await refreshStatus();
+                  }}
+                  className="px-2 py-1 text-xs bg-amber-700 hover:bg-amber-600 text-white rounded"
+                >
+                  Export Authenticated
+                </button>
+              </div>
+              <pre data-testid="gov-auth-json" className="text-xs text-amber-300 bg-zinc-950 p-3 rounded overflow-auto max-h-48">
+                {JSON.stringify(authStatus, null, 2)}
               </pre>
             </div>
             <div className="bg-zinc-900/60 border border-zinc-800 rounded-lg p-4">
