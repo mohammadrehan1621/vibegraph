@@ -331,10 +331,12 @@ export class OperationalGovernanceService {
     if (!this.stateAuthKey) {
       return { ok: false, reason: 'MISSING_STATE_AUTH_KEY', requireTrustedRecovery: this.recoveryPolicy.requireTrustedRecovery };
     }
+    const st = this.getStatus();
     const rec = recoverTrustedCheckpoint({
       anchorPath: this.anchorPath,
       checkpointPath: this.checkpointPath,
       stateAuthKey: this.stateAuthKey,
+      expectedProjectId: st.initialized ? st.projectId : null,
     });
     if (!rec.recovered) {
       return { ok: false, reason: rec.reason, requireTrustedRecovery: this.recoveryPolicy.requireTrustedRecovery };
@@ -396,6 +398,8 @@ export class OperationalGovernanceService {
       verificationObligations: this.verificationObligations,
       optionalCoverageCategories: this.optionalCoverageCategories,
       coveragePolicy: this.coveragePolicy,
+      authPolicy: this.authPolicy,
+      recoveryPolicy: this.recoveryPolicy,
     };
   }
 
@@ -446,7 +450,9 @@ export class OperationalGovernanceService {
     if (exportedRecord?.semanticPolicy) { this.semanticPolicy = { ...exportedRecord.semanticPolicy }; }
     if (Array.isArray(exportedRecord?.verificationObligations)) { this.verificationObligations = [...exportedRecord.verificationObligations]; }
     if (Array.isArray(exportedRecord?.optionalCoverageCategories)) { this.optionalCoverageCategories = [...exportedRecord.optionalCoverageCategories]; }
-    if (exportedRecord?.coveragePolicy) { this.coveragePolicy = { ...exportedRecord.coveragePolicy }; }
+    if (exportedRecord?.coveragePolicy) { this.coveragePolicy = { ...this.coveragePolicy, ...exportedRecord.coveragePolicy, requireVerificationCoverage: Boolean(this.coveragePolicy.requireVerificationCoverage || exportedRecord.coveragePolicy.requireVerificationCoverage) }; }
+    if (exportedRecord?.authPolicy) { this.authPolicy = { ...this.authPolicy, ...exportedRecord.authPolicy, requireAuthenticatedState: Boolean(this.authPolicy.requireAuthenticatedState || exportedRecord.authPolicy.requireAuthenticatedState) }; }
+    if (exportedRecord?.recoveryPolicy) { this.recoveryPolicy = { ...this.recoveryPolicy, ...exportedRecord.recoveryPolicy, requireTrustedRecovery: Boolean(this.recoveryPolicy.requireTrustedRecovery || exportedRecord.recoveryPolicy.requireTrustedRecovery) }; }
     return this.getStatus();
   }
 }

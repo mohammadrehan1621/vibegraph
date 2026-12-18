@@ -131,7 +131,40 @@ try {
   });
   assert.throws(() => missingAnchorSvc.restoreAuthenticatedRecord({ unifiedStatePath: uPath, authorityStatePath: aPath, envelope: env1 }), /TRUSTED_RECOVERY_REJECTED:MISSING_CONTINUITY_ANCHOR/);
 
-  console.log(JSON.stringify({ ok: true, milestone: '4.4-C-entry', scenariosPassed: 10 }, null, 2));
+  // 11. D-IR-001: Recovery into a fresh service with weaker startup policies preserves mandatory protections
+  const weakStartupSvc = new OperationalGovernanceService({
+    unifiedStatePath: uPath,
+    authorityStatePath: aPath,
+    operatorSecret: 'sec',
+    expectedOperatorId: 'Mohammad Rehan',
+    stateAuthKey: KEY,
+    requireAuthenticatedState: false,
+    requireTrustedRecovery: false,
+    requireSemanticCorrespondence: false,
+    requireVerificationCoverage: false,
+  });
+  weakStartupSvc.recoverFromTrustedCheckpoint();
+  assert.equal(weakStartupSvc.authPolicy.requireAuthenticatedState, true);
+  assert.equal(weakStartupSvc.recoveryPolicy.requireTrustedRecovery, true);
+  assert.equal(weakStartupSvc.semanticPolicy.requireSemanticCorrespondence, true);
+  assert.equal(weakStartupSvc.coveragePolicy.requireVerificationCoverage, true);
+
+  // 12. D-IR-002: Cross-project recovery status correspondence
+  const otherProjSvc = new OperationalGovernanceService({
+    unifiedStatePath: uPath,
+    authorityStatePath: aPath,
+    operatorSecret: 'sec',
+    expectedOperatorId: 'Mohammad Rehan',
+    stateAuthKey: KEY,
+    requireAuthenticatedState: true,
+    requireTrustedRecovery: true,
+  });
+  otherProjSvc.initializeProject({ projectId: 'other-proj', workspaceRoot: d, conversationId: 'c2', sessionId: 's2', intent: 'Build deterministic portfolio website' });
+  const crossSt = otherProjSvc.getTrustedRecoveryStatus();
+  assert.equal(crossSt.ok, false);
+  assert.equal(crossSt.reason, 'CROSS_PROJECT_SUBSTITUTION');
+
+  console.log(JSON.stringify({ ok: true, milestone: '4.4-E', scenariosPassed: 12 }, null, 2));
 } finally {
   fs.rmSync(d, { recursive: true, force: true });
 }
