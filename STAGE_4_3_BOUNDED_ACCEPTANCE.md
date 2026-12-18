@@ -13,7 +13,7 @@
 - **Final Qualification Archive:** `.local-tests/stage4.3-final-qualification-v1.0.zip`
 - **Archive Size:** `33333` bytes
 - **Archive SHA-256:** `6187a2d7c11a8a0c0c89f610a801a25927d913b9ad986e6c01ff005c2d63f8fc`
-- **Google Drive Preservation (`01 — VibeGraph`, ID `1Mv0fjtFJx1rlUA8GTB_TbQRLnFXch8ws`):** `OUTSTANDING_OFFSITE_PRESERVATION_OBLIGATION` — `gdrive.cmd` upload failed with `403 RATE_LIMIT_EXCEEDED` on `drive.googleapis.com` (project `1071006060591`). This is an off-site preservation obligation, not an engineering qualification failure; the verified local archive `.local-tests/stage4.3-final-qualification-v1.0.zip` is preserved unchanged.
+- **Google Drive Preservation (`01 — VibeGraph`, ID `1Mv0fjtFJx1rlUA8GTB_TbQRLnFXch8ws`):** `PENDING — API_RATE_LIMIT_EXCEEDED` (`gdrive.cmd` upload failed with `403 RATE_LIMIT_EXCEEDED` on `drive.googleapis.com` for project `1071006060591`; not an engineering qualification failure; verified local archive `.local-tests/stage4.3-final-qualification-v1.0.zip` preserved unchanged).
 
 ## 2. Frozen Acceptance Criteria Mapping (S43-01–S43-04)
 - **S43-01 (HMAC-SHA256 State Envelope & RFC 4231):** Verified via `test-stage4.3-auth-state.mjs` (8/8 fixtures, `rfc4231Verified: true`).
