@@ -80,7 +80,18 @@ try {
   assert.equal(svc.semanticPolicy.requireSemanticCorrespondence, true);
   assert.equal(svc.coveragePolicy.requireVerificationCoverage, true);
   assert.equal(svc.authPolicy.requireAuthenticatedState, true);
-  assert.equal(svc.getAuthenticatedStateStatus().ok, true);
+  const authSt = svc.getAuthenticatedStateStatus();
+  assert.equal(authSt.ok, true);
+  assert.equal('signedAt' in authSt, false);
+
+  const covDowngradeEnv = signStateEnvelope({
+    projectId: 's43-e',
+    revision: validEnv.revision,
+    sequence: 100,
+    payload: { ...validEnv.payload, coveragePolicy: { requireVerificationCoverage: false } },
+    stateAuthKey: KEY,
+  });
+  assert.throws(() => svc.restoreAuthenticatedRecord({ unifiedStatePath: uPath, authorityStatePath: aPath, envelope: covDowngradeEnv }), /COVERAGE_POLICY_DOWNGRADE_REJECTED/);
 
   // 8. Schema & serialization closure
   assert.throws(() => signStateEnvelope({ projectId: 's43-e', revision: Number.MAX_SAFE_INTEGER + 1, sequence: 0, payload: {}, stateAuthKey: KEY }), /INVALID_REVISION/);
@@ -88,6 +99,12 @@ try {
   const namedArr = [1, 2];
   namedArr.extra = 'bad';
   assert.throws(() => assertSupportedJsonValue(namedArr), /UNSUPPORTED_ARRAY_PROPERTY/);
+  const leadingZeroArr = [1];
+  leadingZeroArr['01'] = 2;
+  assert.throws(() => assertSupportedJsonValue(leadingZeroArr), /UNSUPPORTED_ARRAY_PROPERTY/);
+  const accessorObj = {};
+  Object.defineProperty(accessorObj, 'x', { get() { return 1; }, enumerable: true });
+  assert.throws(() => assertSupportedJsonValue(accessorObj), /UNSUPPORTED_ACCESSOR_PROPERTY/);
   assert.throws(() => assertSupportedJsonValue({ [Symbol('s')]: 1 }), /UNSUPPORTED_SYMBOL_PROPERTY/);
   const nonEnumEnv = { ...validEnv };
   Object.defineProperty(nonEnumEnv, 'hidden', { value: 1, enumerable: false });

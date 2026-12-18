@@ -16,7 +16,12 @@ export function assertSupportedJsonValue(value) {
   if (Array.isArray(value)) {
     if (Object.getOwnPropertySymbols(value).length > 0) throw new Error('UNSUPPORTED_SYMBOL_PROPERTY');
     for (const k of Object.getOwnPropertyNames(value)) {
-      if (k !== 'length' && !/^\d+$/.test(k)) throw new Error('UNSUPPORTED_ARRAY_PROPERTY');
+      if (k === 'length') continue;
+      if (!/^(0|[1-9]\d*)$/.test(k) || Number(k) >= 4294967295) {
+        throw new Error('UNSUPPORTED_ARRAY_PROPERTY');
+      }
+      const desc = Object.getOwnPropertyDescriptor(value, k);
+      if (desc && ('get' in desc || 'set' in desc)) throw new Error('UNSUPPORTED_ACCESSOR_PROPERTY');
     }
     for (const item of value) assertSupportedJsonValue(item);
     return;
@@ -31,6 +36,8 @@ export function assertSupportedJsonValue(value) {
     const enumKeys = Object.keys(value);
     if (ownNames.length !== enumKeys.length) throw new Error('UNSUPPORTED_NON_ENUMERABLE_PROPERTY');
     for (const k of enumKeys) {
+      const desc = Object.getOwnPropertyDescriptor(value, k);
+      if (desc && ('get' in desc || 'set' in desc)) throw new Error('UNSUPPORTED_ACCESSOR_PROPERTY');
       assertSupportedJsonValue(value[k]);
     }
     return;

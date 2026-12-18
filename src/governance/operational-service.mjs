@@ -239,7 +239,6 @@ export class OperationalGovernanceService {
       projectId: target.projectId,
       revision: target.revision,
       sequence: target.sequence,
-      signedAt: target.signedAt,
     };
   }
 
