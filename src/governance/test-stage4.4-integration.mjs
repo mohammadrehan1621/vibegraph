@@ -164,7 +164,10 @@ try {
   assert.equal(crossSt.ok, false);
   assert.equal(crossSt.reason, 'CROSS_PROJECT_SUBSTITUTION');
 
-  console.log(JSON.stringify({ ok: true, milestone: '4.4-E', scenariosPassed: 12 }, null, 2));
+  // 13. Restoration-ordering defect closure: weaker startup config rejects older envelope with requireTrustedRecovery: true
+  assert.throws(() => weakStartupSvc.restoreAuthenticatedRecord({ unifiedStatePath: uPath, authorityStatePath: aPath, envelope: env1 }), /TRUSTED_RECOVERY_REJECTED:(NOT_COMMITTED_CHECKPOINT|STALE_OR_ROLLBACK_REJECTED)/);
+
+  console.log(JSON.stringify({ ok: true, milestone: '4.4-E-closure', scenariosPassed: 13 }, null, 2));
 } finally {
   fs.rmSync(d, { recursive: true, force: true });
 }

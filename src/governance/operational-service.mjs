@@ -282,7 +282,10 @@ export class OperationalGovernanceService {
     if (!v.ok) {
       throw new Error(`AUTHENTICATED_RESTORE_REJECTED:${v.reason}`);
     }
-    if (this.recoveryPolicy.requireTrustedRecovery) {
+    const effectiveRequireTrustedRecovery = Boolean(
+      this.recoveryPolicy.requireTrustedRecovery || envelope.payload?.recoveryPolicy?.requireTrustedRecovery
+    );
+    if (effectiveRequireTrustedRecovery) {
       if (!this.anchorPath || !this.checkpointPath) {
         throw new Error('TRUSTED_RECOVERY_REJECTED:MISSING_RECOVERY_PATHS');
       }

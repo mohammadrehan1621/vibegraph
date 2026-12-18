@@ -10,6 +10,8 @@
 - **Branch:** `feat/phase4-stage4.4-trusted-recovery`
 - **Public `origin/master`:** Unchanged (`0916c3605b49a11d6d745cde9b8d9fcd28d42d16`)
 - **MCP Tool Inventory:** `52` tools (49 preserved + `vg_gov_recovery_status`, `vg_gov_commit_checkpoint`, `vg_gov_recover_checkpoint`)
+- **Qualified Operating Mode:** Connected HTTP/MCP mode (`VIBEGRAPH_GOV_API_URL` -> `OperationalGovernanceService`); standalone recovery is not independently established.
+- **Preserved Archive:** `.local-tests/stage4.4-final-qualification-v1.0.zip` (`41775` bytes, SHA-256 `9749b5bcec1a63deaf157d9fa401bb67b0329d2f4d7017f09eb3fe8420d7ebb6`)
 
 ## 2. Frozen Acceptance Criteria Traceability (`S44-01`–`S44-04`)
 | Criterion | Property | Implementing Source | Qualification | Disposition |
