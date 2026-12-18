@@ -7,8 +7,67 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { canonicalize, verifyStateEnvelope } from './authenticated-state.mjs';
 
+export const ANCHOR_VERSION = '1.0';
+const ANCHOR_DOMAIN = 'vibegraph-continuity-anchor-v1';
+
 export function computeEnvelopeDigest(envelope) {
   return crypto.createHash('sha256').update(canonicalize(envelope)).digest('hex');
+}
+
+export function getDigestCheckpointPath(checkpointPath, digest) {
+  return `${checkpointPath}.${digest.slice(0, 16)}.json`;
+}
+
+function computeAnchorMac(anchorBody, stateAuthKey) {
+  const derivedKey = crypto.createHmac('sha256', stateAuthKey).update(ANCHOR_DOMAIN).digest();
+  return crypto.createHmac('sha256', derivedKey).update(canonicalize(anchorBody)).digest('hex');
+}
+
+export function signContinuityAnchor({ projectId, revision, sequence, envelopeDigest, checkpointFile }, stateAuthKey) {
+  const body = {
+    version: ANCHOR_VERSION,
+    projectId,
+    revision,
+    sequence,
+    envelopeDigest,
+    checkpointFile,
+  };
+  return { ...body, mac: computeAnchorMac(body, stateAuthKey) };
+}
+
+export function verifyContinuityAnchor(anchor, stateAuthKey) {
+  if (
+    !anchor ||
+    typeof anchor !== 'object' ||
+    Array.isArray(anchor) ||
+    anchor.version !== ANCHOR_VERSION ||
+    typeof anchor.projectId !== 'string' ||
+    anchor.projectId.trim().length === 0 ||
+    !Number.isSafeInteger(anchor.revision) || anchor.revision < 0 ||
+    !Number.isSafeInteger(anchor.sequence) || anchor.sequence < 0 ||
+    typeof anchor.envelopeDigest !== 'string' ||
+    !/^[0-9a-f]{64}$/i.test(anchor.envelopeDigest) ||
+    typeof anchor.checkpointFile !== 'string' ||
+    typeof anchor.mac !== 'string' ||
+    !/^[0-9a-f]{64}$/i.test(anchor.mac)
+  ) {
+    return { ok: false, reason: 'INVALID_CONTINUITY_ANCHOR' };
+  }
+  const body = {
+    version: anchor.version,
+    projectId: anchor.projectId,
+    revision: anchor.revision,
+    sequence: anchor.sequence,
+    envelopeDigest: anchor.envelopeDigest,
+    checkpointFile: anchor.checkpointFile,
+  };
+  const expected = computeAnchorMac(body, stateAuthKey);
+  const a = Buffer.from(anchor.mac, 'hex');
+  const b = Buffer.from(expected, 'hex');
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return { ok: false, reason: 'ANCHOR_MAC_MISMATCH' };
+  }
+  return { ok: true };
 }
 
 export function atomicWriteJson(filePath, data) {
@@ -43,32 +102,13 @@ export function readJsonStrict(filePath) {
   }
 }
 
-function isValidAnchor(anchor) {
-  return Boolean(
-    anchor &&
-    typeof anchor === 'object' &&
-    !Array.isArray(anchor) &&
-    typeof anchor.projectId === 'string' &&
-    anchor.projectId.trim().length > 0 &&
-    Number.isSafeInteger(anchor.revision) && anchor.revision >= 0 &&
-    Number.isSafeInteger(anchor.sequence) && anchor.sequence >= 0 &&
-    typeof anchor.envelopeDigest === 'string' &&
-    /^[0-9a-f]{64}$/i.test(anchor.envelopeDigest)
-  );
-}
-
-function compareMonotonic(aRev, aSeq, bRev, bSeq) {
-  if (aRev !== bRev) return aRev < bRev ? -1 : 1;
-  if (aSeq !== bSeq) return aSeq < bSeq ? -1 : 1;
-  return 0;
-}
-
 export function evaluateRecoveryEligibility({ envelope, anchor, stateAuthKey, expectedProjectId = null }) {
   if (typeof stateAuthKey !== 'string' || stateAuthKey.length === 0) {
     return { eligible: false, reason: 'MISSING_STATE_AUTH_KEY' };
   }
-  if (!isValidAnchor(anchor)) {
-    return { eligible: false, reason: 'INVALID_CONTINUITY_ANCHOR' };
+  const anchorCheck = verifyContinuityAnchor(anchor, stateAuthKey);
+  if (!anchorCheck.ok) {
+    return { eligible: false, reason: anchorCheck.reason };
   }
   const v = verifyStateEnvelope({ envelope, stateAuthKey, expectedProjectId });
   if (!v.ok) {
@@ -78,15 +118,17 @@ export function evaluateRecoveryEligibility({ envelope, anchor, stateAuthKey, ex
     return { eligible: false, reason: 'CROSS_PROJECT_ANCHOR_MISMATCH' };
   }
   const digest = computeEnvelopeDigest(envelope);
-  const cmp = compareMonotonic(envelope.revision, envelope.sequence, anchor.revision, anchor.sequence);
-  if (cmp < 0) {
-    return { eligible: false, reason: 'STALE_OR_ROLLBACK_REJECTED', digest };
-  }
-  if (cmp === 0) {
+  if (envelope.revision === anchor.revision && envelope.sequence === anchor.sequence) {
     if (digest !== anchor.envelopeDigest) {
       return { eligible: false, reason: 'CONFLICTING_CHECKPOINT_EQUIVOCATION', digest };
     }
     return { eligible: true, status: 'IDEMPOTENT_COMMITTED_CHECKPOINT', digest };
+  }
+  if (envelope.revision < anchor.revision || envelope.sequence < anchor.sequence) {
+    return { eligible: false, reason: 'STALE_OR_ROLLBACK_REJECTED', digest };
+  }
+  if (envelope.sequence === anchor.sequence) {
+    return { eligible: false, reason: 'SEQUENCE_REGRESSION_REJECTED', digest };
   }
   return { eligible: false, reason: 'UNCOMMITTED_NEWER_CHECKPOINT', digest };
 }
@@ -116,43 +158,62 @@ export function commitTrustedCheckpoint({
     if (!allowFirstInitialization) {
       throw new Error('MISSING_CONTINUITY_ANCHOR');
     }
+    if (fs.existsSync(checkpointPath)) {
+      throw new Error('EXISTING_CHECKPOINT_WITHOUT_ANCHOR');
+    }
   } else {
     const anchor = existing.data;
-    if (!isValidAnchor(anchor)) {
-      throw new Error('INVALID_CONTINUITY_ANCHOR');
+    const anchorCheck = verifyContinuityAnchor(anchor, stateAuthKey);
+    if (!anchorCheck.ok) {
+      throw new Error(anchorCheck.reason);
     }
     if (anchor.projectId !== envelope.projectId) {
       throw new Error('CROSS_PROJECT_ANCHOR_MISMATCH');
     }
-    const cmp = compareMonotonic(envelope.revision, envelope.sequence, anchor.revision, anchor.sequence);
-    if (cmp < 0) {
-      throw new Error('STALE_OR_ROLLBACK_REJECTED');
-    }
-    if (cmp === 0) {
+    if (envelope.revision === anchor.revision && envelope.sequence === anchor.sequence) {
       if (digest !== anchor.envelopeDigest) {
         throw new Error('CONFLICTING_CHECKPOINT_EQUIVOCATION');
       }
+      const committedCp = readJsonStrict(anchor.checkpointFile);
+      if (!committedCp.ok || computeEnvelopeDigest(committedCp.data) !== anchor.envelopeDigest) {
+        throw new Error('COMMITTED_CHECKPOINT_UNAVAILABLE');
+      }
       return { committed: true, idempotent: true, revision: envelope.revision, sequence: envelope.sequence, envelopeDigest: digest };
+    }
+    if (envelope.revision < anchor.revision || envelope.sequence <= anchor.sequence) {
+      throw new Error(envelope.revision > anchor.revision ? 'SEQUENCE_REGRESSION_REJECTED' : 'STALE_OR_ROLLBACK_REJECTED');
     }
   }
 
-  const nextAnchor = {
+  const digestPath = getDigestCheckpointPath(checkpointPath, digest);
+  const nextAnchor = signContinuityAnchor({
     projectId: envelope.projectId,
     revision: envelope.revision,
     sequence: envelope.sequence,
     envelopeDigest: digest,
-  };
-  writeFn(checkpointPath, envelope);
+    checkpointFile: digestPath,
+  }, stateAuthKey);
+
+  writeFn(digestPath, envelope);
   writeFn(anchorPath, nextAnchor);
+  writeFn(checkpointPath, envelope);
   return { committed: true, idempotent: false, ...nextAnchor };
 }
 
 export function recoverTrustedCheckpoint({ anchorPath, checkpointPath, stateAuthKey, expectedProjectId = null }) {
+  if (typeof stateAuthKey !== 'string' || stateAuthKey.length === 0) {
+    return { recovered: false, reason: 'MISSING_STATE_AUTH_KEY' };
+  }
   const anchorRes = readJsonStrict(anchorPath);
   if (!anchorRes.ok) {
     return { recovered: false, reason: anchorRes.reason === 'FILE_NOT_FOUND' ? 'MISSING_CONTINUITY_ANCHOR' : 'CORRUPTED_CONTINUITY_ANCHOR' };
   }
-  const cpRes = readJsonStrict(checkpointPath);
+  const anchorCheck = verifyContinuityAnchor(anchorRes.data, stateAuthKey);
+  if (!anchorCheck.ok) {
+    return { recovered: false, reason: anchorCheck.reason };
+  }
+  const targetCp = anchorRes.data.checkpointFile || checkpointPath;
+  const cpRes = readJsonStrict(targetCp);
   if (!cpRes.ok) {
     return { recovered: false, reason: cpRes.reason === 'FILE_NOT_FOUND' ? 'MISSING_CHECKPOINT' : 'CORRUPTED_CHECKPOINT' };
   }

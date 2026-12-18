@@ -80,6 +80,7 @@ try {
   assert.equal(shaFile(checkpointPath), cpHashBefore);
 
   // 11. Interrupted or failed checkpoint persistence (simulated crash before anchor write)
+  // B-IR-001: Previous committed checkpoint (rev 2) MUST still be recovered!
   assert.throws(() => commitTrustedCheckpoint({
     envelope: env3Uncommitted,
     anchorPath,
@@ -90,18 +91,40 @@ try {
       atomicWriteJson(targetPath, data);
     },
   }), /SIMULATED_IO_FAILURE/);
-  // Anchor remains at rev 2, so uncommitted rev 3 checkpoint is rejected on recovery
   const rAfterCrash = recoverTrustedCheckpoint({ anchorPath, checkpointPath, stateAuthKey: KEY });
-  assert.equal(rAfterCrash.recovered, false);
-  assert.equal(rAfterCrash.reason, 'UNCOMMITTED_NEWER_CHECKPOINT');
+  assert.equal(rAfterCrash.recovered, true);
+  assert.equal(rAfterCrash.envelope.revision, 2);
 
   // 12. Corrupted checkpoint & corrupted anchor
-  fs.writeFileSync(checkpointPath, '{bad-json', 'utf8');
+  const committedCpPath = JSON.parse(fs.readFileSync(anchorPath, 'utf8')).checkpointFile;
+  fs.writeFileSync(committedCpPath, '{bad-json', 'utf8');
   assert.equal(recoverTrustedCheckpoint({ anchorPath, checkpointPath, stateAuthKey: KEY }).reason, 'CORRUPTED_CHECKPOINT');
+
+  // B-IR-002: Idempotent commit must fail when committed checkpoint is corrupted/unavailable
+  assert.throws(() => commitTrustedCheckpoint({ envelope: env2, anchorPath, checkpointPath, stateAuthKey: KEY }), /COMMITTED_CHECKPOINT_UNAVAILABLE/);
+
+  // B-IR-003: Global sequence monotonicity across advancing revisions (decreasing & repeated sequence)
+  fs.writeFileSync(committedCpPath, JSON.stringify(env2, null, 2), 'utf8');
+  const env3SeqRegress = signStateEnvelope({ projectId: 'proj-a', revision: 3, sequence: 1, payload: { step: 3 }, stateAuthKey: KEY });
+  const env3SeqRepeat = signStateEnvelope({ projectId: 'proj-a', revision: 3, sequence: 2, payload: { step: 3 }, stateAuthKey: KEY });
+  assert.throws(() => commitTrustedCheckpoint({ envelope: env3SeqRegress, anchorPath, checkpointPath, stateAuthKey: KEY }), /SEQUENCE_REGRESSION_REJECTED/);
+  assert.throws(() => commitTrustedCheckpoint({ envelope: env3SeqRepeat, anchorPath, checkpointPath, stateAuthKey: KEY }), /SEQUENCE_REGRESSION_REJECTED/);
+
+  // B-IR-004: Modified/unauthenticated anchor rejection
+  const tamperedAnchor = JSON.parse(fs.readFileSync(anchorPath, 'utf8'));
+  tamperedAnchor.sequence = 99;
+  fs.writeFileSync(anchorPath, JSON.stringify(tamperedAnchor, null, 2), 'utf8');
+  assert.equal(recoverTrustedCheckpoint({ anchorPath, checkpointPath, stateAuthKey: KEY }).reason, 'ANCHOR_MAC_MISMATCH');
+
+  // B-IR-004: Missing-anchor initialization rejected when existing checkpoint data exists
+  fs.unlinkSync(anchorPath);
+  assert.throws(() => commitTrustedCheckpoint({ envelope: env1, anchorPath, checkpointPath, stateAuthKey: KEY, allowFirstInitialization: true }), /EXISTING_CHECKPOINT_WITHOUT_ANCHOR/);
+
+  // Corrupted anchor
   fs.writeFileSync(anchorPath, '{bad-json', 'utf8');
   assert.equal(recoverTrustedCheckpoint({ anchorPath, checkpointPath, stateAuthKey: KEY }).reason, 'CORRUPTED_CONTINUITY_ANCHOR');
 
-  console.log(JSON.stringify({ ok: true, milestone: '4.4-B', fixturesPassed: 12, digestSample: computeEnvelopeDigest(env2).slice(0, 16) }, null, 2));
+  console.log(JSON.stringify({ ok: true, milestone: '4.4-B-corrective', fixturesPassed: 18, digestSample: computeEnvelopeDigest(env2).slice(0, 16) }, null, 2));
 } finally {
   fs.rmSync(d, { recursive: true, force: true });
 }
