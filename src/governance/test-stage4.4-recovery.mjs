@@ -1,0 +1,107 @@
+/*
+ * Copyright © 2026 Mohammad Rehan, trading as Rehan Quant Lab.
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { signStateEnvelope } from './authenticated-state.mjs';
+import {
+  atomicWriteJson,
+  commitTrustedCheckpoint,
+  computeEnvelopeDigest,
+  evaluateRecoveryEligibility,
+  recoverTrustedCheckpoint,
+} from './trusted-recovery.mjs';
+
+const d = fs.mkdtempSync(path.join(os.tmpdir(), 'vg-s44-b-'));
+const KEY = 'stage4.4-milestone-b-key-0123456789abcdef';
+const shaFile = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+
+try {
+  const anchorPath = path.join(d, 'continuity-anchor.json');
+  const checkpointPath = path.join(d, 'checkpoint.json');
+
+  const env1 = signStateEnvelope({ projectId: 'proj-a', revision: 1, sequence: 1, payload: { step: 1 }, stateAuthKey: KEY });
+  const env2 = signStateEnvelope({ projectId: 'proj-a', revision: 2, sequence: 2, payload: { step: 2 }, stateAuthKey: KEY });
+  const env2Conflict = signStateEnvelope({ projectId: 'proj-a', revision: 2, sequence: 2, payload: { step: 999 }, stateAuthKey: KEY });
+  const env3Uncommitted = signStateEnvelope({ projectId: 'proj-a', revision: 3, sequence: 3, payload: { step: 3 }, stateAuthKey: KEY });
+  const envOtherProj = signStateEnvelope({ projectId: 'proj-b', revision: 2, sequence: 2, payload: { step: 2 }, stateAuthKey: KEY });
+
+  // 1. Missing continuity anchor without allowFirstInitialization fails
+  assert.throws(() => commitTrustedCheckpoint({ envelope: env1, anchorPath, checkpointPath, stateAuthKey: KEY }), /MISSING_CONTINUITY_ANCHOR/);
+
+  // 2. First-time initialization + valid recovery
+  const c1 = commitTrustedCheckpoint({ envelope: env1, anchorPath, checkpointPath, stateAuthKey: KEY, allowFirstInitialization: true });
+  assert.equal(c1.committed, true);
+  assert.equal(c1.idempotent, false);
+  const r1 = recoverTrustedCheckpoint({ anchorPath, checkpointPath, stateAuthKey: KEY, expectedProjectId: 'proj-a' });
+  assert.equal(r1.recovered, true);
+  assert.equal(r1.status, 'IDEMPOTENT_COMMITTED_CHECKPOINT');
+
+  // 3. Advance to rev 2, seq 2
+  const c2 = commitTrustedCheckpoint({ envelope: env2, anchorPath, checkpointPath, stateAuthKey: KEY });
+  assert.equal(c2.revision, 2);
+  const anchorHashBefore = shaFile(anchorPath);
+  const cpHashBefore = shaFile(checkpointPath);
+
+  // 4. Older authenticated checkpoint rejection
+  assert.throws(() => commitTrustedCheckpoint({ envelope: env1, anchorPath, checkpointPath, stateAuthKey: KEY }), /STALE_OR_ROLLBACK_REJECTED/);
+  const rOld = evaluateRecoveryEligibility({ envelope: env1, anchor: JSON.parse(fs.readFileSync(anchorPath, 'utf8')), stateAuthKey: KEY });
+  assert.equal(rOld.eligible, false);
+  assert.equal(rOld.reason, 'STALE_OR_ROLLBACK_REJECTED');
+
+  // 5. Incorrect project identity
+  assert.throws(() => commitTrustedCheckpoint({ envelope: envOtherProj, anchorPath, checkpointPath, stateAuthKey: KEY }), /CROSS_PROJECT_ANCHOR_MISMATCH/);
+
+  // 6. Identical checkpoint idempotency
+  const c2Idem = commitTrustedCheckpoint({ envelope: env2, anchorPath, checkpointPath, stateAuthKey: KEY });
+  assert.equal(c2Idem.committed, true);
+  assert.equal(c2Idem.idempotent, true);
+
+  // 7. Conflicting checkpoint with identical revision and sequence
+  assert.throws(() => commitTrustedCheckpoint({ envelope: env2Conflict, anchorPath, checkpointPath, stateAuthKey: KEY }), /CONFLICTING_CHECKPOINT_EQUIVOCATION/);
+  const rConflict = evaluateRecoveryEligibility({ envelope: env2Conflict, anchor: JSON.parse(fs.readFileSync(anchorPath, 'utf8')), stateAuthKey: KEY });
+  assert.equal(rConflict.eligible, false);
+  assert.equal(rConflict.reason, 'CONFLICTING_CHECKPOINT_EQUIVOCATION');
+
+  // 8. Uncommitted newer checkpoint is NOT implicitly accepted during recovery
+  const rNew = evaluateRecoveryEligibility({ envelope: env3Uncommitted, anchor: JSON.parse(fs.readFileSync(anchorPath, 'utf8')), stateAuthKey: KEY });
+  assert.equal(rNew.eligible, false);
+  assert.equal(rNew.reason, 'UNCOMMITTED_NEWER_CHECKPOINT');
+
+  // 9. Missing authentication key
+  assert.equal(recoverTrustedCheckpoint({ anchorPath, checkpointPath, stateAuthKey: '' }).reason, 'MISSING_STATE_AUTH_KEY');
+
+  // 10. Preservation of previously committed state after rejection
+  assert.equal(shaFile(anchorPath), anchorHashBefore);
+  assert.equal(shaFile(checkpointPath), cpHashBefore);
+
+  // 11. Interrupted or failed checkpoint persistence (simulated crash before anchor write)
+  assert.throws(() => commitTrustedCheckpoint({
+    envelope: env3Uncommitted,
+    anchorPath,
+    checkpointPath,
+    stateAuthKey: KEY,
+    writeFn: (targetPath, data) => {
+      if (targetPath === anchorPath) throw new Error('SIMULATED_IO_FAILURE');
+      atomicWriteJson(targetPath, data);
+    },
+  }), /SIMULATED_IO_FAILURE/);
+  // Anchor remains at rev 2, so uncommitted rev 3 checkpoint is rejected on recovery
+  const rAfterCrash = recoverTrustedCheckpoint({ anchorPath, checkpointPath, stateAuthKey: KEY });
+  assert.equal(rAfterCrash.recovered, false);
+  assert.equal(rAfterCrash.reason, 'UNCOMMITTED_NEWER_CHECKPOINT');
+
+  // 12. Corrupted checkpoint & corrupted anchor
+  fs.writeFileSync(checkpointPath, '{bad-json', 'utf8');
+  assert.equal(recoverTrustedCheckpoint({ anchorPath, checkpointPath, stateAuthKey: KEY }).reason, 'CORRUPTED_CHECKPOINT');
+  fs.writeFileSync(anchorPath, '{bad-json', 'utf8');
+  assert.equal(recoverTrustedCheckpoint({ anchorPath, checkpointPath, stateAuthKey: KEY }).reason, 'CORRUPTED_CONTINUITY_ANCHOR');
+
+  console.log(JSON.stringify({ ok: true, milestone: '4.4-B', fixturesPassed: 12, digestSample: computeEnvelopeDigest(env2).slice(0, 16) }, null, 2));
+} finally {
+  fs.rmSync(d, { recursive: true, force: true });
+}
