@@ -15,6 +15,12 @@ import {
 } from './semantic-correspondence.mjs';
 import { evaluateVerificationCoverage } from './verification-coverage.mjs';
 import { signStateEnvelope, verifyStateEnvelope, canonicalize } from './authenticated-state.mjs';
+import {
+  commitTrustedCheckpoint,
+  recoverTrustedCheckpoint,
+  evaluateRecoveryEligibility,
+  readJsonStrict,
+} from './trusted-recovery.mjs';
 
 const AUTH_RESTORE_TOKEN = Symbol('AUTH_RESTORE_TOKEN');
 
@@ -34,6 +40,9 @@ export class OperationalGovernanceService {
     this.coveragePolicy = { requireVerificationCoverage: Boolean(this.opts.requireVerificationCoverage) };
     this.stateAuthKey = typeof opts.stateAuthKey === 'string' && opts.stateAuthKey.length > 0 ? opts.stateAuthKey : null;
     this.authPolicy = { requireAuthenticatedState: Boolean(opts.requireAuthenticatedState) };
+    this.recoveryPolicy = { requireTrustedRecovery: Boolean(opts.requireTrustedRecovery) };
+    this.anchorPath = opts.anchorPath || (opts.unifiedStatePath ? `${opts.unifiedStatePath}.anchor.json` : null);
+    this.checkpointPath = opts.checkpointPath || (opts.unifiedStatePath ? `${opts.unifiedStatePath}.checkpoint.json` : null);
     this.authSequence = 0;
     this.lastAuthenticatedEnvelope = null;
   }
@@ -272,6 +281,20 @@ export class OperationalGovernanceService {
     if (!v.ok) {
       throw new Error(`AUTHENTICATED_RESTORE_REJECTED:${v.reason}`);
     }
+    if (this.recoveryPolicy.requireTrustedRecovery && this.anchorPath) {
+      const anchorRes = readJsonStrict(this.anchorPath);
+      if (anchorRes.ok) {
+        const elig = evaluateRecoveryEligibility({
+          envelope,
+          anchor: anchorRes.data,
+          stateAuthKey: this.stateAuthKey,
+          expectedProjectId: st.initialized ? st.projectId : null,
+        });
+        if (!elig.eligible) {
+          throw new Error(`TRUSTED_RECOVERY_REJECTED:${elig.reason}`);
+        }
+      }
+    }
     if (this.authPolicy.requireAuthenticatedState && envelope.payload?.authPolicy?.requireAuthenticatedState === false) {
       throw new Error('AUTH_POLICY_DOWNGRADE_REJECTED');
     }
@@ -281,6 +304,9 @@ export class OperationalGovernanceService {
     if (this.coveragePolicy.requireVerificationCoverage && envelope.payload?.coveragePolicy?.requireVerificationCoverage === false) {
       throw new Error('COVERAGE_POLICY_DOWNGRADE_REJECTED');
     }
+    if (this.recoveryPolicy.requireTrustedRecovery && envelope.payload?.recoveryPolicy?.requireTrustedRecovery === false) {
+      throw new Error('RECOVERY_POLICY_DOWNGRADE_REJECTED');
+    }
     const res = this.restoreIntegratedRecord({
       unifiedStatePath,
       authorityStatePath,
@@ -288,7 +314,46 @@ export class OperationalGovernanceService {
       _authToken: AUTH_RESTORE_TOKEN,
     });
     this.lastAuthenticatedEnvelope = envelope;
+    if (Number.isSafeInteger(envelope.sequence) && envelope.sequence > this.authSequence) {
+      this.authSequence = envelope.sequence;
+    }
     return res;
+  }
+
+  commitTrustedCheckpoint({ allowFirstInitialization = false, writeFn } = {}) {
+    if (!this.anchorPath || !this.checkpointPath) {
+      throw new Error('MISSING_RECOVERY_PATHS');
+    }
+    const envelope = this.exportAuthenticatedRecord();
+    const res = commitTrustedCheckpoint({
+      envelope,
+      anchorPath: this.anchorPath,
+      checkpointPath: this.checkpointPath,
+      stateAuthKey: this.stateAuthKey,
+      expectedProjectId: this.getStatus().projectId,
+      allowFirstInitialization,
+      ...(writeFn ? { writeFn } : {}),
+    });
+    return res;
+  }
+
+  recoverFromTrustedCheckpoint({ unifiedStatePath = this.opts.unifiedStatePath, authorityStatePath = this.opts.authorityStatePath } = {}) {
+    if (!this.anchorPath || !this.checkpointPath) {
+      throw new Error('MISSING_RECOVERY_PATHS');
+    }
+    const rec = recoverTrustedCheckpoint({
+      anchorPath: this.anchorPath,
+      checkpointPath: this.checkpointPath,
+      stateAuthKey: this.stateAuthKey,
+    });
+    if (!rec.recovered) {
+      throw new Error(`TRUSTED_RECOVERY_REJECTED:${rec.reason}`);
+    }
+    return this.restoreAuthenticatedRecord({
+      unifiedStatePath,
+      authorityStatePath,
+      envelope: rec.envelope,
+    });
   }
 
   exportIntegratedRecord() {
@@ -335,6 +400,9 @@ export class OperationalGovernanceService {
   restoreIntegratedRecord({ unifiedStatePath, authorityStatePath, exportedRecord, _authToken = null }) {
     if (this.authPolicy.requireAuthenticatedState && _authToken !== AUTH_RESTORE_TOKEN) {
       throw new Error('AUTHENTICATED_RESTORATION_REQUIRED');
+    }
+    if (this.recoveryPolicy.requireTrustedRecovery && _authToken !== AUTH_RESTORE_TOKEN) {
+      throw new Error('TRUSTED_RECOVERY_REQUIRED');
     }
     this.engine = AuthoritativeGovernanceEngine.restoreIntegratedRecord({
       unifiedStatePath,

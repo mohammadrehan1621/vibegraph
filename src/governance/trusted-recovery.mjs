@@ -15,7 +15,7 @@ export function computeEnvelopeDigest(envelope) {
 }
 
 export function getDigestCheckpointPath(checkpointPath, digest) {
-  return `${checkpointPath}.${digest.slice(0, 16)}.json`;
+  return `${checkpointPath}.${digest}.json`;
 }
 
 function computeAnchorMac(anchorBody, stateAuthKey) {
@@ -158,7 +158,13 @@ export function commitTrustedCheckpoint({
     if (!allowFirstInitialization) {
       throw new Error('MISSING_CONTINUITY_ANCHOR');
     }
-    if (fs.existsSync(checkpointPath)) {
+    const cpDir = path.dirname(checkpointPath);
+    const cpBase = path.basename(checkpointPath);
+    const hasExisting = fs.existsSync(checkpointPath) || (
+      fs.existsSync(cpDir) &&
+      fs.readdirSync(cpDir).some((f) => f.startsWith(`${cpBase}.`) && f.endsWith('.json'))
+    );
+    if (hasExisting) {
       throw new Error('EXISTING_CHECKPOINT_WITHOUT_ANCHOR');
     }
   } else {
@@ -196,7 +202,6 @@ export function commitTrustedCheckpoint({
 
   writeFn(digestPath, envelope);
   writeFn(anchorPath, nextAnchor);
-  writeFn(checkpointPath, envelope);
   return { committed: true, idempotent: false, ...nextAnchor };
 }
 

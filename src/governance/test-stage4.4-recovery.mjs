@@ -45,7 +45,7 @@ try {
   const c2 = commitTrustedCheckpoint({ envelope: env2, anchorPath, checkpointPath, stateAuthKey: KEY });
   assert.equal(c2.revision, 2);
   const anchorHashBefore = shaFile(anchorPath);
-  const cpHashBefore = shaFile(checkpointPath);
+  const cpHashBefore = shaFile(c2.checkpointFile);
 
   // 4. Older authenticated checkpoint rejection
   assert.throws(() => commitTrustedCheckpoint({ envelope: env1, anchorPath, checkpointPath, stateAuthKey: KEY }), /STALE_OR_ROLLBACK_REJECTED/);
@@ -77,7 +77,7 @@ try {
 
   // 10. Preservation of previously committed state after rejection
   assert.equal(shaFile(anchorPath), anchorHashBefore);
-  assert.equal(shaFile(checkpointPath), cpHashBefore);
+  assert.equal(shaFile(c2.checkpointFile), cpHashBefore);
 
   // 11. Interrupted or failed checkpoint persistence (simulated crash before anchor write)
   // B-IR-001: Previous committed checkpoint (rev 2) MUST still be recovered!
