@@ -9,6 +9,7 @@ export function GovernancePage({ apiBase: propApiBase = '' }: GovernancePageProp
   const [status, setStatus] = useState<any>(null);
   const [coverageStatus, setCoverageStatus] = useState<any>(null);
   const [authStatus, setAuthStatus] = useState<any>(null);
+  const [recoveryStatus, setRecoveryStatus] = useState<any>(null);
   const [log, setLog] = useState<string>('');
   const [projectId, setProjectId] = useState('portfolio-site');
   const [initialIntent, setInitialIntent] = useState('Build deterministic portfolio website');
@@ -22,15 +23,17 @@ export function GovernancePage({ apiBase: propApiBase = '' }: GovernancePageProp
 
   const refreshStatus = useCallback(async () => {
     try {
-      const [res, covRes, authRes] = await Promise.all([
+      const [res, covRes, authRes, recRes] = await Promise.all([
         fetch(`${apiBase}/api/status`),
         fetch(`${apiBase}/api/coverage-status`),
         fetch(`${apiBase}/api/auth-status`),
+        fetch(`${apiBase}/api/recovery-status`),
       ]);
-      const [data, covData, authData] = await Promise.all([res.json(), covRes.json(), authRes.json()]);
+      const [data, covData, authData, recData] = await Promise.all([res.json(), covRes.json(), authRes.json(), recRes.json()]);
       setStatus(data);
       setCoverageStatus(covData);
       setAuthStatus(authData);
+      setRecoveryStatus(recData);
     } catch (err: any) {
       setLog(`Status error: ${err?.message || err}`);
     }
@@ -259,6 +262,26 @@ export function GovernancePage({ apiBase: propApiBase = '' }: GovernancePageProp
               </div>
               <pre data-testid="gov-auth-json" className="text-xs text-amber-300 bg-zinc-950 p-3 rounded overflow-auto max-h-48">
                 {JSON.stringify(authStatus, null, 2)}
+              </pre>
+            </div>
+            <div className="bg-zinc-900/60 border border-zinc-800 rounded-lg p-4">
+              <div className="flex items-center justify-between mb-2">
+                <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-300">Trusted Recovery</h2>
+                <button
+                  data-testid="btn-commit-checkpoint"
+                  onClick={async () => {
+                    const r = await fetch(`${apiBase}/api/commit-trusted-checkpoint`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ allowFirstInitialization: true }) });
+                    const d = await r.json();
+                    setLog(`commitTrustedCheckpoint: ${JSON.stringify(d, null, 2)}`);
+                    await refreshStatus();
+                  }}
+                  className="px-2 py-1 text-xs bg-indigo-700 hover:bg-indigo-600 text-white rounded"
+                >
+                  Commit Checkpoint
+                </button>
+              </div>
+              <pre data-testid="gov-recovery-json" className="text-xs text-indigo-300 bg-zinc-950 p-3 rounded overflow-auto max-h-48">
+                {JSON.stringify(recoveryStatus, null, 2)}
               </pre>
             </div>
             <div className="bg-zinc-900/60 border border-zinc-800 rounded-lg p-4">

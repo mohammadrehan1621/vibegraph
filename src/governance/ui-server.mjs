@@ -78,6 +78,9 @@ export function createGovernanceUiServer(service) {
       if (req.method === 'GET' && req.url === '/api/auth-status') {
         return sendJson(res, 200, service.getAuthenticatedStateStatus(), origin);
       }
+      if (req.method === 'GET' && req.url === '/api/recovery-status') {
+        return sendJson(res, 200, service.getTrustedRecoveryStatus(), origin);
+      }
       if (req.method === 'POST') {
         const parsed = await readJsonBody(req);
         switch (req.url) {
@@ -121,6 +124,10 @@ export function createGovernanceUiServer(service) {
             return sendJson(res, 200, service.exportAuthenticatedRecord(), origin);
           case '/api/restore-authenticated':
             return sendJson(res, 200, service.restoreAuthenticatedRecord(parsed), origin);
+          case '/api/commit-trusted-checkpoint':
+            return sendJson(res, 200, service.commitTrustedCheckpoint({ allowFirstInitialization: Boolean(parsed?.allowFirstInitialization) }), origin);
+          case '/api/recover-trusted-checkpoint':
+            return sendJson(res, 200, service.recoverFromTrustedCheckpoint(), origin);
         }
       }
       return sendJson(res, 404, { error: 'NOT_FOUND' }, origin);

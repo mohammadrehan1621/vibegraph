@@ -19,6 +19,7 @@ import {
   commitTrustedCheckpoint,
   recoverTrustedCheckpoint,
   evaluateRecoveryEligibility,
+  computeEnvelopeDigest,
   readJsonStrict,
 } from './trusted-recovery.mjs';
 
@@ -281,18 +282,21 @@ export class OperationalGovernanceService {
     if (!v.ok) {
       throw new Error(`AUTHENTICATED_RESTORE_REJECTED:${v.reason}`);
     }
-    if (this.recoveryPolicy.requireTrustedRecovery && this.anchorPath) {
-      const anchorRes = readJsonStrict(this.anchorPath);
-      if (anchorRes.ok) {
-        const elig = evaluateRecoveryEligibility({
-          envelope,
-          anchor: anchorRes.data,
-          stateAuthKey: this.stateAuthKey,
-          expectedProjectId: st.initialized ? st.projectId : null,
-        });
-        if (!elig.eligible) {
-          throw new Error(`TRUSTED_RECOVERY_REJECTED:${elig.reason}`);
-        }
+    if (this.recoveryPolicy.requireTrustedRecovery) {
+      if (!this.anchorPath || !this.checkpointPath) {
+        throw new Error('TRUSTED_RECOVERY_REJECTED:MISSING_RECOVERY_PATHS');
+      }
+      const rec = recoverTrustedCheckpoint({
+        anchorPath: this.anchorPath,
+        checkpointPath: this.checkpointPath,
+        stateAuthKey: this.stateAuthKey,
+        expectedProjectId: st.initialized ? st.projectId : null,
+      });
+      if (!rec.recovered) {
+        throw new Error(`TRUSTED_RECOVERY_REJECTED:${rec.reason}`);
+      }
+      if (computeEnvelopeDigest(envelope) !== rec.envelopeDigest) {
+        throw new Error('TRUSTED_RECOVERY_REJECTED:NOT_COMMITTED_CHECKPOINT');
       }
     }
     if (this.authPolicy.requireAuthenticatedState && envelope.payload?.authPolicy?.requireAuthenticatedState === false) {
@@ -318,6 +322,32 @@ export class OperationalGovernanceService {
       this.authSequence = envelope.sequence;
     }
     return res;
+  }
+
+  getTrustedRecoveryStatus() {
+    if (!this.anchorPath || !this.checkpointPath) {
+      return { ok: false, reason: 'MISSING_RECOVERY_PATHS', requireTrustedRecovery: this.recoveryPolicy.requireTrustedRecovery };
+    }
+    if (!this.stateAuthKey) {
+      return { ok: false, reason: 'MISSING_STATE_AUTH_KEY', requireTrustedRecovery: this.recoveryPolicy.requireTrustedRecovery };
+    }
+    const rec = recoverTrustedCheckpoint({
+      anchorPath: this.anchorPath,
+      checkpointPath: this.checkpointPath,
+      stateAuthKey: this.stateAuthKey,
+    });
+    if (!rec.recovered) {
+      return { ok: false, reason: rec.reason, requireTrustedRecovery: this.recoveryPolicy.requireTrustedRecovery };
+    }
+    return {
+      ok: true,
+      status: rec.status,
+      projectId: rec.anchor.projectId,
+      committedRevision: rec.anchor.revision,
+      committedSequence: rec.anchor.sequence,
+      envelopeDigest: rec.envelopeDigest,
+      requireTrustedRecovery: this.recoveryPolicy.requireTrustedRecovery,
+    };
   }
 
   commitTrustedCheckpoint({ allowFirstInitialization = false, writeFn } = {}) {

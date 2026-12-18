@@ -50,7 +50,7 @@ try {
   assert.equal(c2.sequence, 2);
 
   // 3. Rejection of older authenticated record when requireTrustedRecovery is enabled
-  assert.throws(() => svc.restoreAuthenticatedRecord({ unifiedStatePath: uPath, authorityStatePath: aPath, envelope: env1 }), /TRUSTED_RECOVERY_REJECTED:STALE_OR_ROLLBACK_REJECTED/);
+  assert.throws(() => svc.restoreAuthenticatedRecord({ unifiedStatePath: uPath, authorityStatePath: aPath, envelope: env1 }), /TRUSTED_RECOVERY_REJECTED:(NOT_COMMITTED_CHECKPOINT|STALE_OR_ROLLBACK_REJECTED)/);
 
   // 4. Rejection of unauthenticated restoreIntegratedRecord
   assert.throws(() => svc.restoreIntegratedRecord({ unifiedStatePath: uPath, authorityStatePath: aPath, exportedRecord: svc.exportIntegratedRecord() }), /AUTHENTICATED_RESTORATION_REQUIRED/);
@@ -119,7 +119,19 @@ try {
   });
   assert.throws(() => svcNoKey.recoverFromTrustedCheckpoint(), /TRUSTED_RECOVERY_REJECTED:MISSING_STATE_AUTH_KEY/);
 
-  console.log(JSON.stringify({ ok: true, milestone: '4.4-C', scenariosPassed: 9 }, null, 2));
+  // 10. C-IR-001/003: Direct restoreAuthenticatedRecord fails closed when anchor is missing or corrupted
+  const missingAnchorSvc = new OperationalGovernanceService({
+    unifiedStatePath: path.join(d, 'u-missing.json'),
+    authorityStatePath: path.join(d, 'a-missing.json'),
+    operatorSecret: 'sec',
+    expectedOperatorId: 'Mohammad Rehan',
+    stateAuthKey: KEY,
+    requireAuthenticatedState: true,
+    requireTrustedRecovery: true,
+  });
+  assert.throws(() => missingAnchorSvc.restoreAuthenticatedRecord({ unifiedStatePath: uPath, authorityStatePath: aPath, envelope: env1 }), /TRUSTED_RECOVERY_REJECTED:MISSING_CONTINUITY_ANCHOR/);
+
+  console.log(JSON.stringify({ ok: true, milestone: '4.4-C-entry', scenariosPassed: 10 }, null, 2));
 } finally {
   fs.rmSync(d, { recursive: true, force: true });
 }

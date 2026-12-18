@@ -1461,6 +1461,21 @@ server.tool(
   async (args) => govCall('/api/restore-authenticated', 'POST', args, (svc) => svc.restoreAuthenticatedRecord(args))
 );
 
+server.tool('vg_gov_recovery_status', '[READ_ONLY] Inspect Stage 4.4 trusted-recovery status.', {}, async () => {
+  return govCall('/api/recovery-status', 'GET', undefined, (svc) => svc.getTrustedRecoveryStatus());
+});
+
+server.tool(
+  'vg_gov_commit_checkpoint',
+  '[STATE_CHANGING] Commit a monotonic trusted checkpoint and continuity anchor.',
+  { allowFirstInitialization: z.boolean().optional() },
+  async (args) => govCall('/api/commit-trusted-checkpoint', 'POST', args, (svc) => svc.commitTrustedCheckpoint({ allowFirstInitialization: Boolean(args.allowFirstInitialization) }))
+);
+
+server.tool('vg_gov_recover_checkpoint', '[STATE_CHANGING] Recover authoritative state from the committed trusted checkpoint.', {}, async () => {
+  return govCall('/api/recover-trusted-checkpoint', 'POST', {}, (svc) => svc.recoverFromTrustedCheckpoint());
+});
+
 async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
