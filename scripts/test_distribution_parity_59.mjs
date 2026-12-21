@@ -10,8 +10,10 @@ import path from 'node:path';
 import { Client } from '../mcp-server/node_modules/@modelcontextprotocol/sdk/dist/esm/client/index.js';
 import { StdioClientTransport } from '../mcp-server/node_modules/@modelcontextprotocol/sdk/dist/esm/client/stdio.js';
 
+const mcpPkg = JSON.parse(fs.readFileSync(path.resolve('mcp-server/package.json'), 'utf8'));
+const expectedVersion = mcpPkg.version;
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vg-parity-59-'));
-const tarball = path.resolve(process.env.VIBEGRAPH_TARBALL_PATH || 'mcp-server/vibegraph-mcp-0.3.0.tgz');
+const tarball = path.resolve(process.env.VIBEGRAPH_TARBALL_PATH || `mcp-server/vibegraph-mcp-${expectedVersion}.tgz`);
 const pluginEntry = path.resolve('plugin/runtime/dist/index.js');
 const npmBin = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 
@@ -41,8 +43,8 @@ try {
   const plugTools = (await plugClient.listTools()).tools.map((t) => t.name).sort();
   await plugClient.close();
 
-  assert.equal(npmInfo?.version, '0.3.0', `Expected npm server version 0.3.0, got ${npmInfo?.version}`);
-  assert.equal(plugInfo?.version, '0.3.0', `Expected plugin server version 0.3.0, got ${plugInfo?.version}`);
+  assert.equal(npmInfo?.version, expectedVersion, `Expected npm server version ${expectedVersion}, got ${npmInfo?.version}`);
+  assert.equal(plugInfo?.version, expectedVersion, `Expected plugin server version ${expectedVersion}, got ${plugInfo?.version}`);
   assert.equal(npmTools.length, 59, `Expected 59 npm tools, got ${npmTools.length}`);
   assert.equal(plugTools.length, 59, `Expected 59 plugin tools, got ${plugTools.length}`);
   assert.deepEqual(npmTools, plugTools);

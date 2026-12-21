@@ -92,6 +92,12 @@ jobs:
           VIBEGRAPH_TARBALL_PATH="${{ steps.pack.outputs.tarball_path }}" \
           node scripts/test_distribution_parity_59.mjs 2>&1 | tee tarball-parity.log
 
+      - name: Mandatory documentation & packaged README consistency check
+        run: |
+          set -euo pipefail
+          VIBEGRAPH_TARBALL_PATH="${{ steps.pack.outputs.tarball_path }}" \
+          node scripts/test_docs_consistency.mjs 2>&1 | tee docs-consistency.log
+
       - name: Preserve release test logs & tarball checksums (even on failure)
         if: always()
         uses: actions/upload-artifact@v4
@@ -101,6 +107,7 @@ jobs:
           path: |
             regression-test.log
             tarball-parity.log
+            docs-consistency.log
             tarball-sha256.txt
             tarball-sha1.txt
 

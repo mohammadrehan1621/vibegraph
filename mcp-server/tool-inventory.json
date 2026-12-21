@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "packageVersion": "0.2.1",
+  "packageVersion": "0.3.1",
   "sourceOfTruth": "mcp-server/src/index.ts",
   "toolCount": 28,
   "exceptions": [],
