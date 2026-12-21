@@ -1,0 +1,52 @@
+{
+  "stage": "4.7",
+  "title": "Integrated Architectural Qualification",
+  "version": "1.0.0",
+  "status": "FROZEN_FOR_DEVELOPMENT",
+  "baselineCheckpoint": "4cfb0fbdbaa4b054ac2f9fbca432aa0451727014",
+  "acceptanceCommit": "5537b5e10ccc631649aa42acb79ee1e3684254dd",
+  "acceptanceTag": "vibegraph-phase4.6-bounded-accepted-v1",
+  "mcpBaselineToolCount": 59,
+  "criteria": [
+    {
+      "id": "S47-01",
+      "title": "Collective six-policy lifecycle enforcement and completion separation",
+      "requiredProperty": "All six mandatory governance policies (semantic correspondence, verification coverage, authenticated state, trusted recovery, independent authority, recursive governance) operate simultaneously in OperationalGovernanceService without bypassing any gate, and strictly separate completion, promotion eligibility, actual promotion, and release authorization.",
+      "preconditions": "All six mandatory policies enabled simultaneously in connected HTTP/MCP mode.",
+      "procedure": "Execute complete lifecycle verifying sequential rejection of each unsatisfied gate and completion only when all six pass; verify actualPromoted remains false and actualVerifiedComplete remains false.",
+      "expectedOutcome": "Every unsatisfied gate blocks completion; valid collective state completes; separation flags remain false.",
+      "failureCondition": "Any gate is bypassed or eligibility triggers actual promotion or release authorization.",
+      "qualificationBoundary": "Fixture Ed25519 credentials and scripted semantic review records; does not establish genuine human participation."
+    },
+    {
+      "id": "S47-02",
+      "title": "Coherent collective invalidation and snapshot immutability across revisions",
+      "requiredProperty": "Revising requirements or mutating authoritative state cleanly invalidates dependent states (semantic, authorization, authenticated envelope, recursive eligibility) without corrupting historical authenticated envelopes via shared mutable references.",
+      "preconditions": "Completed 6-policy state with exported authenticated envelope and committed trusted checkpoint.",
+      "procedure": "Revise a requirement and inspect status across all six subsystems, confirming deterministic revision-mismatch/invalidation classifications rather than spurious MAC corruption.",
+      "expectedOutcome": "Every dependent subsystem fails closed with accurate classification; previously exported envelope retains intact MAC verification.",
+      "failureCondition": "Any stale authorization/envelope stays valid or mutating live state corrupts prior exported envelope MAC.",
+      "qualificationBoundary": "Bounded to in-process service state and committed Stage 4.4 checkpoints."
+    },
+    {
+      "id": "S47-03",
+      "title": "Cross-layer consistency and recovery preservation across Service, HTTP, MCP, and UI",
+      "requiredProperty": "Authoritative service, HTTP endpoints, all 59 MCP tools, and GovernancePage reflect identical state across normal progression, revocation, candidate drift, and trusted checkpoint recovery into a weaker-startup service.",
+      "preconditions": "Connected HTTP/MCP server and Playwright Edge UI operating against a single OperationalGovernanceService.",
+      "procedure": "Exercise full lifecycle across MCP and GovernancePage, commit checkpoint, recover into a fresh service with disabled startup flags, and verify monotonic policy preservation and secret non-disclosure.",
+      "expectedOutcome": "Consistent status across all layers; zero secret/private-key leakage; mandatory policies preserved monotonically.",
+      "failureCondition": "Interface divergence, key leakage, or silent policy downgrade on recovery.",
+      "qualificationBoundary": "Connected HTTP/MCP mode; does not establish standalone durability or OS/compromised-host security."
+    },
+    {
+      "id": "S47-04",
+      "title": "Clean-worktree reproducibility and complete Phase 4 regression preservation",
+      "requiredProperty": "The final qualified checkpoint builds cleanly from an isolated Git worktree with locked dependencies, synchronized plugin runtime, exact 59-tool inventory, and zero regressions across all Stage 4.1-4.7 and unit test suites.",
+      "preconditions": "Clean detached Git worktree at final implementation checkpoint.",
+      "procedure": "Run npm ci (root + mcp-server), app and MCP builds, package_plugin.mjs hash verification, and all qualification suites.",
+      "expectedOutcome": "All builds, sync checks, and suites exit 0 with verified SHA-256 archive manifest.",
+      "failureCondition": "Any build, sync, or regression check fails or provenance is missing.",
+      "qualificationBoundary": "Local deterministic verification; does not establish scientific superiority or production release authorization."
+    }
+  ]
+}
