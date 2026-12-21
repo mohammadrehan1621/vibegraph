@@ -28,6 +28,12 @@ import {
   consumeChallengeAndAuthorize,
   evaluateAuthorizationValidity,
 } from './independent-authority.mjs';
+import {
+  validateRecursiveIsolation,
+  computeCandidateManifestDigest,
+  createRecursiveTaskSpec,
+  evaluateRecursivePromotion,
+} from './recursive-governance.mjs';
 
 const AUTH_RESTORE_TOKEN = Symbol('AUTH_RESTORE_TOKEN');
 
@@ -60,6 +66,12 @@ export class OperationalGovernanceService {
     this.revokedReceiptIds = new Set();
     this.independentAuthorizations = [];
     this.clockFn = typeof opts.clockFn === 'function' ? opts.clockFn : () => Date.now();
+    this.recursiveGovernancePolicy = { requireRecursiveGovernance: Boolean(opts.requireRecursiveGovernance) };
+    this.recursiveTaskSpec = null;
+    this.recursiveVerification = null;
+    this.recursiveCandidateRoot = null;
+    this.recursiveRelativeFiles = [];
+    this.recursiveIsolation = null;
   }
 
   registerApprovedScript(scriptPath) {
@@ -110,6 +122,109 @@ export class OperationalGovernanceService {
       throw new Error('INDEPENDENT_AUTHORITY_REQUIRED');
     }
     return this.engine.core.authorizeWork(params);
+  }
+
+  registerRecursiveTask({
+    taskId,
+    intent,
+    requirements,
+    governingRef,
+    candidateRoot,
+    candidateCommit = null,
+    relativeFiles = [],
+    frozenCriteriaDigest,
+    requiredRegressionSuites = [],
+  }) {
+    const statePaths = [
+      this.opts.unifiedStatePath,
+      this.opts.authorityStatePath,
+      this.anchorPath,
+      this.checkpointPath,
+    ].filter(Boolean);
+    const approvedScripts = this.opts.approvedScripts ? [...this.opts.approvedScripts] : [];
+    const isolation = validateRecursiveIsolation({
+      governingReferenceRoot: governingRef?.root,
+      candidateWorkspaceRoot: candidateRoot,
+      statePaths,
+      approvedScripts,
+    });
+    if (!isolation.ok) {
+      throw new Error(`RECURSIVE_ISOLATION_REJECTED:${isolation.reason}`);
+    }
+    const manifestDigest = computeCandidateManifestDigest(candidateRoot, relativeFiles);
+    const taskSpec = createRecursiveTaskSpec({
+      taskId,
+      intent,
+      requirements,
+      governingRef,
+      candidateRef: { commit: candidateCommit, manifestDigest },
+      frozenCriteriaDigest,
+      requiredRegressionSuites,
+    });
+    this.recursiveIsolation = isolation;
+    this.recursiveCandidateRoot = path.resolve(candidateRoot);
+    this.recursiveRelativeFiles = [...relativeFiles];
+    this.recursiveTaskSpec = taskSpec;
+    this.recursiveVerification = null;
+    return taskSpec;
+  }
+
+  recordRecursiveVerification({ source, governingCommit, suiteResults }) {
+    if (!this.recursiveTaskSpec) {
+      throw new Error('RECURSIVE_TASK_NOT_REGISTERED');
+    }
+    const entry = {
+      source,
+      governingCommit,
+      suiteResults: suiteResults || {},
+      recordedAt: new Date(this.clockFn()).toISOString(),
+    };
+    this.recursiveVerification = entry;
+    return entry;
+  }
+
+  getRecursiveGovernanceStatus({ actualFrozenCriteriaDigest = null } = {}) {
+    if (!this.recursiveTaskSpec) {
+      return {
+        eligible: false,
+        reason: 'RECURSIVE_TASK_NOT_REGISTERED',
+        requireRecursiveGovernance: this.recursiveGovernancePolicy.requireRecursiveGovernance,
+        actualPromoted: false,
+      };
+    }
+    let actualCandidateManifestDigest;
+    try {
+      actualCandidateManifestDigest = computeCandidateManifestDigest(
+        this.recursiveCandidateRoot,
+        this.recursiveRelativeFiles
+      );
+    } catch (err) {
+      return {
+        eligible: false,
+        reason: err.message,
+        requireRecursiveGovernance: this.recursiveGovernancePolicy.requireRecursiveGovernance,
+        actualPromoted: false,
+      };
+    }
+    const indAuth = this.independentAuthorityPolicy.requireIndependentAuthority
+      ? this.getIndependentAuthorityStatus()
+      : { ok: false, reason: 'INDEPENDENT_AUTHORITY_NOT_CONFIGURED' };
+    const promo = evaluateRecursivePromotion({
+      taskSpec: this.recursiveTaskSpec,
+      actualFrozenCriteriaDigest: actualFrozenCriteriaDigest ?? this.recursiveTaskSpec.frozenCriteriaDigest,
+      actualCandidateManifestDigest,
+      governingVerification: this.recursiveVerification,
+      independentAuthValid: indAuth.ok === true,
+    });
+    return {
+      ...promo,
+      requireRecursiveGovernance: this.recursiveGovernancePolicy.requireRecursiveGovernance,
+      actualPromoted: false,
+      independentAuthorityStatus: indAuth.reason,
+      governingCommit: this.recursiveTaskSpec.governingRef.commit,
+      candidateManifestDigest: actualCandidateManifestDigest,
+      intentType: this.recursiveTaskSpec.intentType,
+    };
   }
 
   _getAuthorizationPolicies() {
@@ -360,9 +475,15 @@ export class OperationalGovernanceService {
     });
   }
 
-  completeProject({ requireSemanticCorrespondence = false, requireVerificationCoverage = false, requireAuthenticatedState = false, requireIndependentAuthority = false, requiredAction = 'AUTHORIZE_WORK', requiredScope = null, envelope = null } = {}) {
+  completeProject({ requireSemanticCorrespondence = false, requireVerificationCoverage = false, requireAuthenticatedState = false, requireIndependentAuthority = false, requireRecursiveGovernance = false, requiredAction = 'AUTHORIZE_WORK', requiredScope = null, envelope = null } = {}) {
     if (!this.engine.core.state) {
       return { completed: false, reason: 'PROJECT_NOT_INITIALIZED' };
+    }
+    if (this.recursiveGovernancePolicy.requireRecursiveGovernance || requireRecursiveGovernance) {
+      const recGov = this.getRecursiveGovernanceStatus();
+      if (!recGov.eligible) {
+        return { completed: false, reason: recGov.reason };
+      }
     }
     if (this.independentAuthorityPolicy.requireIndependentAuthority || requireIndependentAuthority) {
       const ind = this.getIndependentAuthorityStatus({ action: requiredAction, scope: requiredScope });
@@ -487,6 +608,9 @@ export class OperationalGovernanceService {
     if (this.independentAuthorityPolicy.requireIndependentAuthority && envelope.payload?.independentAuthorityPolicy?.requireIndependentAuthority === false) {
       throw new Error('INDEPENDENT_AUTHORITY_POLICY_DOWNGRADE_REJECTED');
     }
+    if (this.recursiveGovernancePolicy.requireRecursiveGovernance && envelope.payload?.recursiveGovernancePolicy?.requireRecursiveGovernance === false) {
+      throw new Error('RECURSIVE_POLICY_DOWNGRADE_REJECTED');
+    }
     const res = this.restoreIntegratedRecord({
       unifiedStatePath,
       authorityStatePath,
@@ -582,6 +706,11 @@ export class OperationalGovernanceService {
       usedReceiptIds: [...this.usedReceiptIds],
       revokedReceiptIds: [...this.revokedReceiptIds],
       independentAuthorizations: this.independentAuthorizations,
+      recursiveGovernancePolicy: this.recursiveGovernancePolicy,
+      recursiveTaskSpec: this.recursiveTaskSpec,
+      recursiveVerification: this.recursiveVerification,
+      recursiveCandidateRoot: this.recursiveCandidateRoot,
+      recursiveRelativeFiles: this.recursiveRelativeFiles,
     };
   }
 
@@ -641,6 +770,11 @@ export class OperationalGovernanceService {
     if (Array.isArray(exportedRecord?.usedReceiptIds)) { this.usedReceiptIds = new Set(exportedRecord.usedReceiptIds); }
     if (Array.isArray(exportedRecord?.revokedReceiptIds)) { this.revokedReceiptIds = new Set(exportedRecord.revokedReceiptIds); }
     if (Array.isArray(exportedRecord?.independentAuthorizations)) { this.independentAuthorizations = [...exportedRecord.independentAuthorizations]; }
+    if (exportedRecord?.recursiveGovernancePolicy) { this.recursiveGovernancePolicy = { ...this.recursiveGovernancePolicy, ...exportedRecord.recursiveGovernancePolicy, requireRecursiveGovernance: Boolean(this.recursiveGovernancePolicy.requireRecursiveGovernance || exportedRecord.recursiveGovernancePolicy.requireRecursiveGovernance) }; }
+    if (exportedRecord?.recursiveTaskSpec !== undefined) { this.recursiveTaskSpec = exportedRecord.recursiveTaskSpec; }
+    if (exportedRecord?.recursiveVerification !== undefined) { this.recursiveVerification = exportedRecord.recursiveVerification; }
+    if (exportedRecord?.recursiveCandidateRoot !== undefined) { this.recursiveCandidateRoot = exportedRecord.recursiveCandidateRoot; }
+    if (Array.isArray(exportedRecord?.recursiveRelativeFiles)) { this.recursiveRelativeFiles = [...exportedRecord.recursiveRelativeFiles]; }
     return this.getStatus();
   }
 }
