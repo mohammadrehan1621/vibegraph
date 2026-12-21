@@ -163,7 +163,63 @@ try {
   legacySvc.compileAndBind({ gateBindings: gates });
   assert.doesNotThrow(() => legacySvc.authorizeWork({ operatorId: 'Mohammad Rehan', scope: 'DEMO', mode: 'SCRIPTED_DEMO' }));
 
-  console.log(JSON.stringify({ ok: true, milestone: '4.5-C', scenariosPassed: 10 }, null, 2));
+  // 11. D-IR-001 & D-IR-002: All five mandatory policies enabled simultaneously + action/scope mismatch
+  const fiveSvc = new OperationalGovernanceService({
+    unifiedStatePath: path.join(d, 'u-five.json'),
+    authorityStatePath: path.join(d, 'a-five.json'),
+    operatorSecret: 'unused',
+    expectedOperatorId: 'Mohammad Rehan',
+    stateAuthKey: KEY,
+    operatorPublicKeyPem: opPubPem,
+    requireSemanticCorrespondence: true,
+    requireVerificationCoverage: true,
+    requireAuthenticatedState: true,
+    requireTrustedRecovery: true,
+    requireIndependentAuthority: true,
+    approvedScripts: [okScript],
+    clockFn: () => 20000,
+  });
+  fiveSvc.initializeProject({ projectId: 's45-five', workspaceRoot: d, conversationId: 'c5', sessionId: 's5', intent: 'Build deterministic portfolio website' });
+  fiveSvc.defineRequirement({ id: 'REQ-1', title: 'Hero', spec: 'Render <main>' });
+  fiveSvc.confirmNode({ nodeId: 'req-objective' });
+  fiveSvc.compileAndBind({ gateBindings: gates });
+  fiveSvc.defineAcceptanceConditions([{ id: 'UNIT', requirementId: 'REQ-1', mandatory: true }]);
+  fiveSvc.defineVerificationObligations([{ requirementId: 'REQ-1', category: 'UNIT' }]);
+  const chFive = fiveSvc.requestAuthorizationChallenge({ action: 'AUTHORIZE_WORK', scope: 'EXACT_SCOPE', ttlMs: 60000 });
+  fiveSvc.submitIndependentAuthorization({ receipt: signFixtureReceipt({ challenge: chFive, receiptId: 'rcpt-five', nowMs: 20000 }) });
+  // Wrong scope rejected even with valid signature
+  assert.equal(fiveSvc.getIndependentAuthorityStatus({ action: 'AUTHORIZE_WORK', scope: 'WRONG_SCOPE' }).reason, 'SCOPE_MISMATCH');
+  assert.equal(fiveSvc.getIndependentAuthorityStatus({ action: 'OTHER_ACTION', scope: 'EXACT_SCOPE' }).reason, 'ACTION_MISMATCH');
+  // Valid independent auth does NOT bypass missing authenticated state
+  assert.equal(fiveSvc.completeProject({ requiredAction: 'AUTHORIZE_WORK', requiredScope: 'EXACT_SCOPE' }).reason, 'AUTHENTICATED_STATE_REQUIRED');
+  // Once auth state exported, semantic correspondence still blocks completion
+  fiveSvc.exportAuthenticatedRecord();
+  assert.equal(fiveSvc.completeProject({ requiredAction: 'AUTHORIZE_WORK', requiredScope: 'EXACT_SCOPE' }).reason, 'SEMANTIC_CORRESPONDENCE_UNQUALIFIED');
+
+  // 12. D-IR-003: Committed revocation record preserved across trusted recovery into a fresh service
+  fiveSvc.revokeIndependentAuthorization({ receiptId: 'rcpt-five' });
+  fiveSvc.commitTrustedCheckpoint({ allowFirstInitialization: true });
+  const recFive = new OperationalGovernanceService({
+    unifiedStatePath: path.join(d, 'u-five.json'),
+    authorityStatePath: path.join(d, 'a-five.json'),
+    operatorSecret: 'unused',
+    expectedOperatorId: 'Mohammad Rehan',
+    stateAuthKey: KEY,
+    operatorPublicKeyPem: opPubPem,
+    requireSemanticCorrespondence: false,
+    requireVerificationCoverage: false,
+    requireAuthenticatedState: false,
+    requireTrustedRecovery: false,
+    requireIndependentAuthority: false,
+    clockFn: () => 20000,
+  });
+  recFive.recoverFromTrustedCheckpoint();
+  assert.equal(recFive.revokedReceiptIds.has('rcpt-five'), true);
+  assert.equal(recFive.independentAuthorityPolicy.requireIndependentAuthority, true);
+  assert.equal(recFive.semanticPolicy.requireSemanticCorrespondence, true);
+  assert.equal(recFive.getIndependentAuthorityStatus({ action: 'AUTHORIZE_WORK', scope: 'EXACT_SCOPE' }).reason, 'AUTHORIZATION_REVOKED');
+
+  console.log(JSON.stringify({ ok: true, milestone: '4.5-E', scenariosPassed: 12 }, null, 2));
 } finally {
   fs.rmSync(d, { recursive: true, force: true });
 }

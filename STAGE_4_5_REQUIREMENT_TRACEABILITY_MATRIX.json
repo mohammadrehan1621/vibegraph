@@ -1,0 +1,41 @@
+{
+  "stage": "4.5",
+  "title": "Independent Authority",
+  "criteriaVersion": "1.0.0",
+  "status": "NOT_ACCEPTED",
+  "mcpToolCount": 56,
+  "traceability": [
+    {
+      "id": "S45-01",
+      "property": "Independent Ed25519 authority and credential separation",
+      "implementingSource": ["src/governance/independent-authority.mjs", "src/governance/operational-service.mjs"],
+      "verification": ["test-stage4.5-authority.mjs (18/18)", "test-stage4.5-integration.mjs (12/12)", "test_stage4.5_live_authority.mjs (56 tools)"],
+      "result": "VERIFIED_WITHIN_BOUNDARY",
+      "limitations": "Proves key separation and signature validity, not observed human comprehension."
+    },
+    {
+      "id": "S45-02",
+      "property": "Authorization authenticity and exact scope/action/policy correspondence",
+      "implementingSource": ["src/governance/independent-authority.mjs", "src/governance/operational-service.mjs"],
+      "verification": ["test-stage4.5-authority.mjs (18/18)", "test-stage4.5-integration.mjs (scenarios 3, 11)"],
+      "result": "VERIFIED_WITHIN_BOUNDARY",
+      "limitations": "Bounded to canonicalized context digest fields."
+    },
+    {
+      "id": "S45-03",
+      "property": "Rejection of unauthorized, stale, replayed, expired, revoked, or substituted approval",
+      "implementingSource": ["src/governance/independent-authority.mjs", "src/governance/operational-service.mjs"],
+      "verification": ["test-stage4.5-authority.mjs (18/18)", "test-stage4.5-integration.mjs (scenarios 5, 7, 8, 9, 12)"],
+      "result": "VERIFIED_WITHIN_BOUNDARY",
+      "limitations": "Cross-restart replay/revocation persistence requires committing a Stage 4.4 trusted checkpoint."
+    },
+    {
+      "id": "S45-04",
+      "property": "Authoritative operational integration and preservation of Stage 4.1-4.4 protections and 52+ MCP tools",
+      "implementingSource": ["src/governance/operational-service.mjs", "src/governance/ui-server.mjs", "mcp-server/src/index.ts", "src/pages/GovernancePage.tsx"],
+      "verification": ["test_stage4.5_live_authority.mjs (56 tools)", "test-stage4.5-integration.mjs (scenario 11 simultaneous 5-policy enforcement)", "Stage 4.1-4.4 & vitest regressions (exit 0)"],
+      "result": "VERIFIED_WITHIN_BOUNDARY",
+      "limitations": "Connected HTTP/MCP operating mode; full operational restart durability and compromised-host resistance remain NOT_ESTABLISHED."
+    }
+  ]
+}
