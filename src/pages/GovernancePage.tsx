@@ -11,6 +11,7 @@ export function GovernancePage({ apiBase: propApiBase = '' }: GovernancePageProp
   const [authStatus, setAuthStatus] = useState<any>(null);
   const [recoveryStatus, setRecoveryStatus] = useState<any>(null);
   const [indAuthStatus, setIndAuthStatus] = useState<any>(null);
+  const [recursiveStatus, setRecursiveStatus] = useState<any>(null);
   const [log, setLog] = useState<string>('');
   const [projectId, setProjectId] = useState('portfolio-site');
   const [initialIntent, setInitialIntent] = useState('Build deterministic portfolio website');
@@ -24,19 +25,21 @@ export function GovernancePage({ apiBase: propApiBase = '' }: GovernancePageProp
 
   const refreshStatus = useCallback(async () => {
     try {
-      const [res, covRes, authRes, recRes, indRes] = await Promise.all([
+      const [res, covRes, authRes, recRes, indRes, regRes] = await Promise.all([
         fetch(`${apiBase}/api/status`),
         fetch(`${apiBase}/api/coverage-status`),
         fetch(`${apiBase}/api/auth-status`),
         fetch(`${apiBase}/api/recovery-status`),
         fetch(`${apiBase}/api/independent-authority-status`),
+        fetch(`${apiBase}/api/recursive-governance-status`),
       ]);
-      const [data, covData, authData, recData, indData] = await Promise.all([res.json(), covRes.json(), authRes.json(), recRes.json(), indRes.json()]);
+      const [data, covData, authData, recData, indData, regData] = await Promise.all([res.json(), covRes.json(), authRes.json(), recRes.json(), indRes.json(), regRes.json()]);
       setStatus(data);
       setCoverageStatus(covData);
       setAuthStatus(authData);
       setRecoveryStatus(recData);
       setIndAuthStatus(indData);
+      setRecursiveStatus(regData);
     } catch (err: any) {
       setLog(`Status error: ${err?.message || err}`);
     }
@@ -305,6 +308,12 @@ export function GovernancePage({ apiBase: propApiBase = '' }: GovernancePageProp
               </div>
               <pre data-testid="gov-ind-auth-json" className="text-xs text-rose-300 bg-zinc-950 p-3 rounded overflow-auto max-h-48">
                 {JSON.stringify(indAuthStatus, null, 2)}
+              </pre>
+            </div>
+            <div className="bg-zinc-900/60 border border-zinc-800 rounded-lg p-4">
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-300 mb-2">Recursive Governance (Eligible != Promoted)</h2>
+              <pre data-testid="gov-recursive-json" className="text-xs text-violet-300 bg-zinc-950 p-3 rounded overflow-auto max-h-48">
+                {JSON.stringify(recursiveStatus, null, 2)}
               </pre>
             </div>
             <div className="bg-zinc-900/60 border border-zinc-800 rounded-lg p-4">

@@ -182,6 +182,7 @@ try {
     requireTrustedRecovery: false,
     requireIndependentAuthority: false,
     requireRecursiveGovernance: false,
+    approvedScripts: [govScript],
     clockFn: () => clock,
   });
   recoveredSvc.recoverFromTrustedCheckpoint();
@@ -190,11 +191,30 @@ try {
   assert.equal(recoveredSvc.getRecursiveGovernanceStatus().eligible, true);
   assert.equal(recoveredSvc.getRecursiveGovernanceStatus().actualPromoted, false);
 
-  // 10. Candidate source drift detected after recovery
+  // 10. C46-IR-002: Simultaneous 6-policy completion succeeds when all conditions are satisfied
+  const st6 = recoveredSvc.getStatus();
+  recoveredSvc.recordSemanticCorrespondence({
+    projectId: st6.projectId,
+    contractId: st6.contractId,
+    revision: st6.revision,
+    requirementId: 'REQ-1',
+    discoveryNodeId: 'req-objective',
+    conditionId: 'UNIT',
+    status: 'VALID',
+    humanReviewed: true,
+    review: { reviewer: 'Mohammad Rehan', mode: 'SCRIPTED_DEMO', decision: 'APPROVED', rationale: 'Fixture correspondence (not actual human sign-off)' },
+  });
+  recoveredSvc.executeAndRecordLocalAcceptance({ scriptPath: govScript, conditionId: 'UNIT' });
+  recoveredSvc.exportAuthenticatedRecord();
+  const comp6 = recoveredSvc.completeProject();
+  assert.equal(comp6.completed, true);
+  assert.equal(comp6.reason, 'ALL_MANDATORY_CONDITIONS_VERIFIED');
+
+  // 11. Candidate source drift detected after recovery
   fs.writeFileSync(candFile, 'export const version = 2;\n', 'utf8');
   assert.equal(recoveredSvc.getRecursiveGovernanceStatus().reason, 'CANDIDATE_SOURCE_DRIFT');
 
-  console.log(JSON.stringify({ ok: true, milestone: '4.6-C', scenariosPassed: 10 }, null, 2));
+  console.log(JSON.stringify({ ok: true, milestone: '4.6-C-extended', scenariosPassed: 11 }, null, 2));
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
 }

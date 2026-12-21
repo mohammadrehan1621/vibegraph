@@ -84,6 +84,9 @@ export function createGovernanceUiServer(service) {
       if (req.method === 'GET' && req.url === '/api/independent-authority-status') {
         return sendJson(res, 200, service.getIndependentAuthorityStatus(), origin);
       }
+      if (req.method === 'GET' && req.url === '/api/recursive-governance-status') {
+        return sendJson(res, 200, service.getRecursiveGovernanceStatus(), origin);
+      }
       if (req.method === 'POST') {
         const parsed = await readJsonBody(req);
         switch (req.url) {
@@ -137,6 +140,10 @@ export function createGovernanceUiServer(service) {
             return sendJson(res, 200, service.submitIndependentAuthorization({ receipt: parsed?.receipt ?? parsed }), origin);
           case '/api/revoke-auth':
             return sendJson(res, 200, service.revokeIndependentAuthorization({ receiptId: parsed?.receiptId }), origin);
+          case '/api/register-recursive-task':
+            return sendJson(res, 200, service.registerRecursiveTask(parsed || {}), origin);
+          case '/api/record-recursive-verification':
+            return sendJson(res, 200, service.recordRecursiveVerification(parsed || {}), origin);
         }
       }
       return sendJson(res, 404, { error: 'NOT_FOUND' }, origin);

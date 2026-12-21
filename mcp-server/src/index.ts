@@ -1505,6 +1505,38 @@ server.tool(
   async (args) => govCall('/api/revoke-auth', 'POST', args, (svc) => svc.revokeIndependentAuthorization(args))
 );
 
+server.tool('vg_gov_recursive_status', '[READ_ONLY] Inspect Stage 4.6 prospective recursive governance status and promotion eligibility.', {}, async () => {
+  return govCall('/api/recursive-governance-status', 'GET', undefined, (svc) => svc.getRecursiveGovernanceStatus());
+});
+
+server.tool(
+  'vg_gov_register_recursive_task',
+  '[STATE_CHANGING] Register a non-website SELF_EVOLUTION_ENGINEERING recursive task with strict governing/candidate isolation.',
+  {
+    taskId: z.string(),
+    intent: z.string(),
+    requirements: z.array(z.string()),
+    governingRef: z.object({ commit: z.string(), root: z.string(), tag: z.string().optional() }),
+    candidateRoot: z.string(),
+    candidateCommit: z.string().optional(),
+    relativeFiles: z.array(z.string()),
+    frozenCriteriaDigest: z.string(),
+    requiredRegressionSuites: z.array(z.string()).optional(),
+  },
+  async (args) => govCall('/api/register-recursive-task', 'POST', args, (svc) => svc.registerRecursiveTask(args))
+);
+
+server.tool(
+  'vg_gov_record_recursive_verification',
+  '[STATE_CHANGING] Record governing-reference verification results for a registered recursive task.',
+  {
+    source: z.string(),
+    governingCommit: z.string(),
+    suiteResults: z.record(z.any()),
+  },
+  async (args) => govCall('/api/record-recursive-verification', 'POST', args, (svc) => svc.recordRecursiveVerification(args))
+);
+
 async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
