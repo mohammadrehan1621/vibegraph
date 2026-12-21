@@ -1,0 +1,44 @@
+{
+  "stage": "4.7",
+  "title": "Integrated Architectural Qualification",
+  "criteriaVersion": "1.0.0",
+  "status": "NOT_ACCEPTED",
+  "qualifiedImplementationCheckpoint": "dedd0036a8d2138fd7ff6ab3c1bfa1156220a6aa",
+  "mcpToolCount": 59,
+  "traceability": [
+    {
+      "id": "S47-01",
+      "property": "Collective six-policy lifecycle enforcement and completion separation",
+      "verification": ["scripts/test_stage4.7_integrated_qualification.mjs (exit 0)", "src/governance/test-stage4.7-baseline.mjs (exit 0)"],
+      "result": "VERIFIED_WITHIN_BOUNDARY",
+      "limitations": "Fixture Ed25519 credentials and scripted semantic reviews; actualPromoted and actualVerifiedComplete remain false."
+    },
+    {
+      "id": "S47-02",
+      "property": "Coherent collective invalidation and snapshot immutability across revisions",
+      "verification": ["src/governance/operational-service.mjs:551", "scripts/test_stage4.7_integrated_qualification.mjs (historicalEnvelopeMacIntact: true)", "src/governance/test-stage4.7-baseline.mjs (AUTHENTICATED_STATE_REVISION_MISMATCH)"],
+      "result": "VERIFIED_WITHIN_BOUNDARY",
+      "limitations": "In-process deep clone snapshot; does not protect against compromised host memory."
+    },
+    {
+      "id": "S47-03",
+      "property": "Cross-layer consistency and recovery preservation across Service, HTTP, MCP, and UI",
+      "verification": ["scripts/test_stage4.7_integrated_qualification.mjs (59 tools, UI consistency, monotonic 6-policy recovery, zero key leakage)", "scripts/test_stage4.6_live_recursive.mjs (exit 0)"],
+      "result": "VERIFIED_WITHIN_BOUNDARY",
+      "limitations": "Connected HTTP/MCP operating mode; full operational restart durability remains NOT_ESTABLISHED."
+    },
+    {
+      "id": "S47-04",
+      "property": "Clean-worktree reproducibility and complete Phase 4 regression preservation",
+      "verification": ["Clean detached worktree at dedd0036a8d2138fd7ff6ab3c1bfa1156220a6aa", "plugin sync f33c27d8...", "16/18 suites exit 0 (2 historical live scripts expected 52/56 tools vs current 59)"],
+      "result": "VERIFIED_WITHIN_BOUNDARY",
+      "limitations": "Historical Stage 4.4/4.5 live scripts preserved unchanged with their original tool-count assertions."
+    }
+  ],
+  "reviewObligations": {
+    "B47-IR-001": "CLOSED (JSON deep-clone snapshot matches authenticated-state serialization contract)",
+    "B47-IR-002": "CLOSED (classified as previously unqualified integrated lifecycle condition; Stage 4.3 record unchanged)",
+    "B47-IR-003": "CLOSED (clean detached worktree build + SYNC_MATCH=True)",
+    "B47-IR-004": "CLOSED (Stage 4.7 and Phase 4 consolidated RTMs delivered)"
+  }
+}
