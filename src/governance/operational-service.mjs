@@ -548,7 +548,7 @@ export class OperationalGovernanceService {
     if (!st.initialized) throw new Error('PROJECT_NOT_INITIALIZED');
     if (!this.stateAuthKey) throw new Error('MISSING_STATE_AUTH_KEY');
     this.authSequence += 1;
-    const payload = this.exportIntegratedRecord();
+    const payload = JSON.parse(JSON.stringify(this.exportIntegratedRecord()));
     const env = signStateEnvelope({
       projectId: st.projectId,
       revision: st.revision,
