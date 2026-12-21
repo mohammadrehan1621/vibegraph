@@ -132,7 +132,7 @@ const PRESETS = {
 
 const server = new McpServer({
   name: 'vibegraph-mcp',
-  version: '0.1.0',
+  version: '0.3.0',
 });
 
 server.tool(
@@ -230,6 +230,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, statSync, readdirSync, readFileSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
 import {
+  canonicalizeWorkspace,
   computeTaskState,
   getGitState,
   getNextAuthorizedAction,
@@ -262,15 +263,47 @@ function parseConformanceOutput(command: string, output: string) {
   return null;
 }
 
-function hashArtifacts(projectDir: string): Record<string, string> {
+function hashArtifacts(projectDir: string, requiredArtifacts: string[] = []): { hashes: Record<string, string>; errors: string[] } {
   const hashes: Record<string, string> = {};
+  const errors: string[] = [];
+  const wsCanon = canonicalizeWorkspace(projectDir);
   for (const rel of ['dist/index.html', 'publication/The_Fuse_Complete_First_Draft_v1.0.pdf', 'publication/The_Fuse_Complete_First_Draft_v1.0.epub']) {
     const full = join(projectDir, rel);
     if (existsSync(full) && statSync(full).isFile()) {
       hashes[rel] = createHash('sha256').update(readFileSync(full)).digest('hex');
     }
   }
-  return hashes;
+  for (const rawRel of requiredArtifacts) {
+    if (typeof rawRel !== 'string' || rawRel.trim().length === 0 || path.isAbsolute(rawRel) || rawRel.includes('\0')) {
+      errors.push(`Invalid or non-relative requiredArtifact path: '${rawRel}'`);
+      continue;
+    }
+    const candidate = path.resolve(projectDir, rawRel);
+    const relFromRoot = path.relative(path.resolve(projectDir), candidate);
+    if (!relFromRoot || relFromRoot.startsWith('..') || path.isAbsolute(relFromRoot)) {
+      errors.push(`requiredArtifact escapes workspace boundary: '${rawRel}'`);
+      continue;
+    }
+    if (!existsSync(candidate) || !statSync(candidate).isFile()) {
+      errors.push(`Missing requiredArtifact: '${rawRel}'`);
+      continue;
+    }
+    let realCanon = candidate;
+    try {
+      realCanon = fs.realpathSync(candidate);
+    } catch {
+      errors.push(`Unresolvable requiredArtifact: '${rawRel}'`);
+      continue;
+    }
+    const realNorm = process.platform === 'win32' ? realCanon.toLowerCase() : realCanon;
+    if (!realNorm.startsWith(wsCanon + path.sep) && realNorm !== wsCanon) {
+      errors.push(`requiredArtifact symlink/junction escapes workspace: '${rawRel}'`);
+      continue;
+    }
+    const normKey = rawRel.replace(/\\/g, '/');
+    hashes[normKey] = createHash('sha256').update(readFileSync(realCanon)).digest('hex');
+  }
+  return { hashes, errors };
 }
 
 server.tool(
@@ -291,6 +324,7 @@ server.tool(
     if (!isAbsolute(projectDir) || !existsSync(projectDir) || !statSync(projectDir).isDirectory()) {
       return { content: [{ type: 'text', text: JSON.stringify({ error: `Invalid projectDir boundary: ${projectDir}` }) }] };
     }
+    let requiredArtifacts: string[] = [];
     if (taskId) {
       if (!gateId) return { isError: true, content: [{ type: 'text', text: 'Contract-bound run_gate_check requires gateId' }] };
       let ct: any;
@@ -299,6 +333,9 @@ server.tool(
       if (!gt) return { isError: true, content: [{ type: 'text', text: `Unknown gateId '${gateId}' in task contract '${taskId}'` }] };
       if (typeof gt.command === 'string' && gt.command.trim().length > 0 && command !== gt.command) {
         return { isError: true, content: [{ type: 'text', text: `Command substitution rejected: supplied command does not match registered gate '${gateId}' command` }] };
+      }
+      if (Array.isArray(gt.requiredArtifacts)) {
+        requiredArtifacts = gt.requiredArtifacts;
       }
     }
 
@@ -333,7 +370,12 @@ server.tool(
 
     const gitState = getGitState(projectDir);
     const conformance = parseConformanceOutput(command, output);
-    const artifactHashes = hashArtifacts(projectDir);
+    const { hashes: artifactHashes, errors: artifactErrors } = hashArtifacts(projectDir, requiredArtifacts);
+    if (artifactErrors.length > 0) {
+      passed = false;
+      if (exitCode === 0) exitCode = 1;
+      output = (output + '\n[ARTIFACT_INTEGRITY_ERROR] ' + artifactErrors.join('; ')).trim().slice(-maxOutputBytes);
+    }
 
     const durationMs = Date.now() - start;
     const historyDir = join(projectDir, '.vibegraph');
@@ -1180,6 +1222,319 @@ server.tool(
       content: [{ type: 'text', text: JSON.stringify({ passed: chapterCount > 0 && hasTitle && hasParagraphs, chapterCount, booksPath }, null, 2) }],
     };
   }
+);
+
+// ============================================================================
+// Stage 3.2 Governance Tools (12 tools, READ_ONLY / STATE_CHANGING classified)
+// ============================================================================
+let _govServicePromise: Promise<any> | null = null;
+async function getGovService() {
+  if (!_govServicePromise) {
+    _govServicePromise = (async () => {
+      const govPath = path.resolve(process.cwd(), 'src/governance/operational-service.mjs');
+      const { OperationalGovernanceService } = await import(
+        process.platform === 'win32' ? `file:///${govPath.replace(/\\/g, '/')}` : govPath
+      );
+      const stateDir = process.env.VIBEGRAPH_GOV_STATE_DIR || path.resolve(process.cwd(), '.local-tests/phase3.2-mcp-state');
+      const approved = process.env.VIBEGRAPH_GOV_APPROVED_SCRIPTS
+        ? process.env.VIBEGRAPH_GOV_APPROVED_SCRIPTS.split(',').map((s) => s.trim()).filter(Boolean)
+        : [];
+      return new OperationalGovernanceService({
+        unifiedStatePath: path.join(stateDir, 'unified-state.json'),
+        authorityStatePath: path.join(stateDir, 'authority-state.json'),
+        operatorSecret: process.env.VIBEGRAPH_GOV_SECRET || 'vibegraph-stage3.2-local-secret',
+        expectedOperatorId: process.env.VIBEGRAPH_GOV_OPERATOR || 'Mohammad Rehan',
+        approvedScripts: approved.length > 0 ? approved : undefined,
+      });
+    })();
+  }
+  return _govServicePromise;
+}
+
+function govResult(data: unknown) {
+  return { content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }] };
+}
+
+async function govCall(endpoint: string, method: 'GET' | 'POST', body: unknown, localFn: (svc: any) => unknown) {
+  const apiUrl = process.env.VIBEGRAPH_GOV_API_URL;
+  if (apiUrl) {
+    const res = await fetch(`${apiUrl}${endpoint}`, {
+      method,
+      headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data?.error || `HTTP_${res.status}`);
+    }
+    return govResult(data);
+  }
+  const svc = await getGovService();
+  return govResult(localFn(svc));
+}
+
+server.tool('vg_gov_status', '[READ_ONLY] Inspect current authoritative governance state.', {}, async () => {
+  return govCall('/api/status', 'GET', undefined, (svc) => svc.getStatus());
+});
+
+server.tool(
+  'vg_gov_init',
+  '[STATE_CHANGING] Initialize project and discovery session.',
+  { projectId: z.string(), workspacePath: z.string().optional(), initialIntent: z.string() },
+  async (args) => {
+    const payload = {
+      projectId: args.projectId,
+      workspaceRoot: args.workspacePath || process.cwd(),
+      conversationId: `conv-${args.projectId}`,
+      sessionId: `sess-${args.projectId}`,
+      intent: args.initialIntent,
+      rawIntent: args.initialIntent,
+      initialIntent: args.initialIntent,
+    };
+    return govCall('/api/init', 'POST', payload, (svc) => svc.initializeProject(payload));
+  }
+);
+
+server.tool(
+  'vg_gov_define_req',
+  '[STATE_CHANGING] Define structured requirement.',
+  { id: z.string(), title: z.string(), description: z.string().optional(), category: z.string().optional() },
+  async (args) => {
+    const payload = { id: args.id, title: args.title, spec: args.description || args.title };
+    return govCall('/api/define-req', 'POST', payload, (svc) => svc.defineRequirement(payload));
+  }
+);
+
+server.tool(
+  'vg_gov_confirm',
+  '[STATE_CHANGING] Confirm discovery node.',
+  { nodeId: z.string() },
+  async (args) => govCall('/api/confirm', 'POST', args, (svc) => svc.confirmNode(args))
+);
+
+server.tool(
+  'vg_gov_compile_bind',
+  '[STATE_CHANGING] Compile deterministic contract and bind offline pipeline.',
+  { gateBindings: z.array(z.any()).optional(), gates: z.array(z.any()).optional(), targetFiles: z.array(z.string()).optional() },
+  async (args) => {
+    const payload = { ...args, gateBindings: args.gateBindings || args.gates };
+    return govCall('/api/compile-bind', 'POST', payload, (svc) => svc.compileAndBind(payload));
+  }
+);
+
+server.tool(
+  'vg_gov_authorize',
+  '[STATE_CHANGING] Record cooperative authorization.',
+  {
+    actor: z.string().optional(),
+    operatorId: z.string().optional(),
+    decision: z.string().optional(),
+    scope: z.string().optional(),
+    mode: z.string().optional(),
+    note: z.string().optional(),
+  },
+  async (args) => {
+    const payload = {
+      operatorId: args.operatorId || args.actor,
+      scope: args.scope || args.decision || 'STAGE_3_2_OPERATIONAL',
+      mode: args.mode || 'SCRIPTED_DEMO',
+    };
+    return govCall('/api/authorize', 'POST', payload, (svc) => svc.authorizeWork(payload));
+  }
+);
+
+server.tool(
+  'vg_gov_define_conditions',
+  '[STATE_CHANGING] Define mandatory acceptance conditions.',
+  { conditions: z.array(z.object({ id: z.string(), requirementId: z.string(), description: z.string().optional(), suite: z.string().optional(), mandatory: z.boolean().optional(), required: z.boolean().optional() })) },
+  async (args) => govCall('/api/define-conditions', 'POST', args, (svc) => svc.defineAcceptanceConditions(args.conditions))
+);
+
+server.tool(
+  'vg_gov_run_acceptance',
+  '[STATE_CHANGING] Execute bounded local acceptance script.',
+  { scriptPath: z.string(), conditionId: z.string().optional() },
+  async (args) => govCall('/api/run-acceptance', 'POST', args, (svc) => svc.executeAndRecordLocalAcceptance(args))
+);
+
+server.tool(
+  'vg_gov_revise',
+  '[STATE_CHANGING] Revise requirement and invalidate prior authorization.',
+  {
+    unifiedReqId: z.string().optional(),
+    discoveryNodeId: z.string().optional(),
+    requirementId: z.string().optional(),
+    nodeId: z.string().optional(),
+    newSpec: z.string().optional(),
+    newDescription: z.string().optional(),
+    reason: z.string().optional(),
+  },
+  async (args) => {
+    const payload = {
+      unifiedReqId: args.unifiedReqId || args.requirementId || args.nodeId,
+      discoveryNodeId: args.discoveryNodeId || 'req-objective',
+      newSpec: args.newSpec || args.newDescription,
+      reason: args.reason,
+    };
+    return govCall('/api/revise', 'POST', payload, (svc) => svc.reviseRequirement(payload));
+  }
+);
+
+server.tool('vg_gov_complete', '[STATE_CHANGING] Evaluate completion gate.', {}, async () => {
+  return govCall('/api/complete', 'POST', {}, (svc) => svc.completeProject());
+});
+
+server.tool('vg_gov_export', '[READ_ONLY] Export portable integrated record.', {}, async () => {
+  return govCall('/api/export', 'GET', undefined, (svc) => svc.exportIntegratedRecord());
+});
+
+server.tool(
+  'vg_gov_restore',
+  '[STATE_CHANGING] Restore portable integrated record.',
+  { unifiedStatePath: z.string().optional(), authorityStatePath: z.string().optional(), exportedRecord: z.any().optional() },
+  async (args) => govCall('/api/restore', 'POST', args, (svc) => svc.restoreIntegratedRecord(args))
+);
+
+server.tool('vg_gov_evidence_status', '[READ_ONLY] Inspect Stage 3.3 evidence status and latest package metadata.', {}, async () => {
+  return govCall('/api/evidence-status', 'GET', undefined, (svc) => svc.getEvidenceStatus());
+});
+
+server.tool('vg_gov_package_evidence', '[STATE_CHANGING] Collect, manifest, package, and verify Stage 3.3 evidence ZIP.', {}, async () => {
+  return govCall('/api/package-evidence', 'POST', {}, (svc) => {
+    const st = svc.getStatus();
+    const safeDir = path.resolve(process.cwd(), '.local-tests', `stage3.3-evidence-${st.projectId || 'proj'}-rev${st.revision || 0}-${Date.now()}`);
+    return svc.packageEvidence(safeDir);
+  });
+});
+
+server.tool('vg_gov_semantic_status', '[READ_ONLY] Inspect Stage 4.1 semantic correspondence status.', {}, async () => {
+  return govCall('/api/semantic-status', 'GET', undefined, (svc) => svc.getSemanticCorrespondenceStatus());
+});
+
+server.tool(
+  'vg_gov_record_correspondence',
+  '[STATE_CHANGING] Record Stage 4.1 semantic correspondence with review metadata.',
+  {
+    projectId: z.string(),
+    revision: z.number(),
+    requirementId: z.string(),
+    discoveryNodeId: z.string(),
+    contractId: z.string(),
+    conditionId: z.string(),
+    status: z.string(),
+    humanReviewed: z.boolean().optional(),
+    review: z.any().optional(),
+  },
+  async (args) => govCall('/api/record-correspondence', 'POST', args, (svc) => svc.recordSemanticCorrespondence(args))
+);
+
+server.tool('vg_gov_coverage_status', '[READ_ONLY] Inspect Stage 4.2 verification coverage status.', {}, async () => {
+  return govCall('/api/coverage-status', 'GET', undefined, (svc) => svc.getVerificationCoverageStatus());
+});
+
+server.tool(
+  'vg_gov_define_obligations',
+  '[STATE_CHANGING] Define Stage 4.2 mandatory verification obligations.',
+  {
+    obligations: z.array(z.object({ requirementId: z.string(), category: z.string(), mandatory: z.boolean().optional() })),
+    optionalCategories: z.array(z.string()).optional(),
+  },
+  async (args) => govCall('/api/define-obligations', 'POST', args, (svc) => svc.defineVerificationObligations(args.obligations, args.optionalCategories || []))
+);
+
+server.tool('vg_gov_auth_status', '[READ_ONLY] Inspect Stage 4.3 authenticated-state status.', {}, async () => {
+  return govCall('/api/auth-status', 'GET', undefined, (svc) => svc.getAuthenticatedStateStatus());
+});
+
+server.tool('vg_gov_export_authenticated', '[STATE_CHANGING] Export MAC-authenticated governance state envelope.', {}, async () => {
+  return govCall('/api/export-authenticated', 'POST', {}, (svc) => svc.exportAuthenticatedRecord());
+});
+
+server.tool(
+  'vg_gov_restore_authenticated',
+  '[STATE_CHANGING] Verify and restore a MAC-authenticated governance state envelope.',
+  {
+    envelope: z.any(),
+    unifiedStatePath: z.string().optional(),
+    authorityStatePath: z.string().optional(),
+  },
+  async (args) => govCall('/api/restore-authenticated', 'POST', args, (svc) => svc.restoreAuthenticatedRecord(args))
+);
+
+server.tool('vg_gov_recovery_status', '[READ_ONLY] Inspect Stage 4.4 trusted-recovery status.', {}, async () => {
+  return govCall('/api/recovery-status', 'GET', undefined, (svc) => svc.getTrustedRecoveryStatus());
+});
+
+server.tool(
+  'vg_gov_commit_checkpoint',
+  '[STATE_CHANGING] Commit a monotonic trusted checkpoint and continuity anchor.',
+  { allowFirstInitialization: z.boolean().optional() },
+  async (args) => govCall('/api/commit-trusted-checkpoint', 'POST', args, (svc) => svc.commitTrustedCheckpoint({ allowFirstInitialization: Boolean(args.allowFirstInitialization) }))
+);
+
+server.tool('vg_gov_recover_checkpoint', '[STATE_CHANGING] Recover authoritative state from the committed trusted checkpoint.', {}, async () => {
+  return govCall('/api/recover-trusted-checkpoint', 'POST', {}, (svc) => svc.recoverFromTrustedCheckpoint());
+});
+
+server.tool('vg_gov_independent_auth_status', '[READ_ONLY] Inspect Stage 4.5 independent authority status.', {}, async () => {
+  return govCall('/api/independent-authority-status', 'GET', undefined, (svc) => svc.getIndependentAuthorityStatus());
+});
+
+server.tool(
+  'vg_gov_request_auth_challenge',
+  '[STATE_CHANGING] Issue a single-use authorization challenge for external operator signing.',
+  {
+    action: z.string().optional(),
+    scope: z.string().optional(),
+    ttlMs: z.number().optional(),
+  },
+  async (args) => govCall('/api/request-auth-challenge', 'POST', args, (svc) => svc.requestAuthorizationChallenge(args))
+);
+
+server.tool(
+  'vg_gov_submit_auth_receipt',
+  '[STATE_CHANGING] Submit an externally signed Ed25519 authorization receipt.',
+  { receipt: z.any() },
+  async (args) => govCall('/api/submit-auth-receipt', 'POST', args, (svc) => svc.submitIndependentAuthorization(args))
+);
+
+server.tool(
+  'vg_gov_revoke_auth',
+  '[STATE_CHANGING] Revoke an accepted independent authorization receipt by receiptId.',
+  { receiptId: z.string() },
+  async (args) => govCall('/api/revoke-auth', 'POST', args, (svc) => svc.revokeIndependentAuthorization(args))
+);
+
+server.tool('vg_gov_recursive_status', '[READ_ONLY] Inspect Stage 4.6 prospective recursive governance status and promotion eligibility.', {}, async () => {
+  return govCall('/api/recursive-governance-status', 'GET', undefined, (svc) => svc.getRecursiveGovernanceStatus());
+});
+
+server.tool(
+  'vg_gov_register_recursive_task',
+  '[STATE_CHANGING] Register a non-website SELF_EVOLUTION_ENGINEERING recursive task with strict governing/candidate isolation.',
+  {
+    taskId: z.string(),
+    intent: z.string(),
+    requirements: z.array(z.string()),
+    governingRef: z.object({ commit: z.string(), root: z.string(), tag: z.string().optional() }),
+    candidateRoot: z.string(),
+    candidateCommit: z.string().optional(),
+    relativeFiles: z.array(z.string()),
+    frozenCriteriaDigest: z.string(),
+    requiredRegressionSuites: z.array(z.string()).optional(),
+  },
+  async (args) => govCall('/api/register-recursive-task', 'POST', args, (svc) => svc.registerRecursiveTask(args))
+);
+
+server.tool(
+  'vg_gov_record_recursive_verification',
+  '[STATE_CHANGING] Record governing-reference verification results for a registered recursive task.',
+  {
+    source: z.string(),
+    governingCommit: z.string(),
+    suiteResults: z.record(z.any()),
+  },
+  async (args) => govCall('/api/record-recursive-verification', 'POST', args, (svc) => svc.recordRecursiveVerification(args))
 );
 
 async function main() {
