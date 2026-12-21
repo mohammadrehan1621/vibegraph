@@ -1,0 +1,51 @@
+{
+  "stage": "4.5",
+  "title": "Independent Authority",
+  "version": "1.0.0",
+  "status": "FROZEN_FOR_DEVELOPMENT",
+  "baselineCheckpoint": "82b51a105d95fc4f28bd5a175c1568efbf132670",
+  "acceptanceTag": "vibegraph-phase4.4-bounded-accepted-v1",
+  "mcpBaselineToolCount": 52,
+  "criteria": [
+    {
+      "id": "S45-01",
+      "title": "Independent authority and credential separation",
+      "requiredProperty": "Authorization verification uses an independently controlled asymmetric public key (Ed25519) while the governance service and automated agents do not possess or accept the operator private key.",
+      "preconditions": "requireIndependentAuthority enabled; operatorPublicKey configured; operatorPrivateKey held outside service/agent.",
+      "procedure": "Issue authorization challenge, attempt self-authorization via claimed operatorId or SCRIPTED_DEMO without private key, then submit receipt signed with the independent private key.",
+      "expectedOutcome": "Unauthenticated/claimed/SCRIPTED_DEMO attempts rejected; valid independently signed receipt accepted.",
+      "failureCondition": "Service holds private key, falls back to shared hardcoded secret, or accepts SCRIPTED_DEMO when independent authority is required.",
+      "qualificationBoundary": "Establishes cryptographic key separation, not proof of human comprehension or resistance to a compromised operator device."
+    },
+    {
+      "id": "S45-02",
+      "title": "Authorization authenticity and exact scope correspondence",
+      "requiredProperty": "Signed authorization receipts bind exact projectId, revision, contractId, action, scope, stateDigest, challengeNonce, issuedAt, and expiresAt.",
+      "preconditions": "Active compiled contract and pending challenge issued for current state.",
+      "procedure": "Verify valid receipt matching all bound fields and attempt receipts with tampered projectId, revision, contractId, action, scope, or stateDigest.",
+      "expectedOutcome": "Exact matching receipt verifies; any field mismatch is rejected fail-closed.",
+      "failureCondition": "Signature verifies without binding all required context fields or mismatched scope/contract is accepted.",
+      "qualificationBoundary": "Bounded to canonicalized payload fields included in the signed receipt."
+    },
+    {
+      "id": "S45-03",
+      "title": "Rejection of unauthorized, stale, replayed or substituted approval",
+      "requiredProperty": "Single-use challenges expire, cannot be replayed, cannot be substituted across projects/revisions/contracts, and revoked authorizations cannot satisfy completion.",
+      "preconditions": "Previously used challenge, expired receipt, revoked receipt, or receipt from another project/revision.",
+      "procedure": "Attempt replay of consumed nonce, expired receipt, cross-project receipt, stale revision receipt, and revoked receipt.",
+      "expectedOutcome": "All unauthorized, stale, replayed, expired, revoked, and substituted receipts are rejected with explicit error codes and zero state mutation.",
+      "failureCondition": "Any replayed, expired, revoked, stale, or cross-project receipt satisfies authorization or completion.",
+      "qualificationBoundary": "Replay resistance is scoped to the authoritative service and its persisted recovery state (Stage 4.4)."
+    },
+    {
+      "id": "S45-04",
+      "title": "Authoritative operational integration and preservation of existing governance protections",
+      "requiredProperty": "OperationalGovernanceService remains the single authoritative owner; all 52 existing MCP tools and Stage 4.1-4.4 protections (semantic correspondence, verification coverage, authenticated state, trusted recovery) remain enforced and cannot be downgraded without policy compliance.",
+      "preconditions": "Connected HTTP/MCP operational mode with requireIndependentAuthority enabled alongside Stage 4.1-4.4 policies.",
+      "procedure": "Verify 52+ MCP tool preservation, live challenge/receipt flow across MCP and UI, private-key non-disclosure, policy downgrade rejection, and regression suites.",
+      "expectedOutcome": "Valid independent authorization enables progression only when Stage 4.1-4.4 gates also pass; no private keys appear in logs, exports, MCP, or UI.",
+      "failureCondition": "Independent authorization bypasses Stage 4.1-4.4 gates, duplicates authority in MCP/UI, leaks keys, or breaks existing tools.",
+      "qualificationBoundary": "Connected HTTP/MCP mode; does not establish full machine power-loss durability or compromised-host resistance."
+    }
+  ]
+}
