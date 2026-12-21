@@ -43,6 +43,6 @@
     "C46-IR-001": "VERIFIED_WITHIN_BOUNDARY (authoritative source check rejects CANDIDATE_SELF_CLAIM)",
     "C46-IR-002": "VERIFIED_WITHIN_BOUNDARY (scenario 10 demonstrates 6-policy completion)",
     "C46-IR-003": "VERIFIED_WITHIN_BOUNDARY (scenario 9 preserves recursive records and policy across Stage 4.4 recovery)",
-    "C46-IR-004": "PARTIALLY_SATISFIED (controlled local fixture candidate rather than independent production change; actualPromoted remains false)"
+    "C46-IR-004": "VERIFIED_WITHIN_BOUNDARY (scripts/test_stage4.6_c46_ir_004_demo.mjs governed genuine isolated copy of src/governance/semantic-correspondence.mjs from 4cfb0fb with frozen criteria fa37b888..., originalSourceSha256 c4ef0382..., finalSourceSha256 17c46753..., verification exit 0, FIXTURE_ED25519_NOT_HUMAN_APPROVAL, promotionEligible: true, actualPromoted: false, governingSourceUnchanged: true)"
   }
 }
