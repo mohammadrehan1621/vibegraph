@@ -1,0 +1,48 @@
+{
+  "stage": "4.6",
+  "title": "Prospective Recursive Governance",
+  "criteriaVersion": "1.0.0",
+  "status": "NOT_ACCEPTED",
+  "qualifiedImplementationCheckpoint": "4cfb0fbdbaa4b054ac2f9fbca432aa0451727014",
+  "mcpToolCount": 59,
+  "traceability": [
+    {
+      "id": "S46-01",
+      "property": "Strict separation of governing reference and candidate workspace",
+      "implementingSource": ["src/governance/recursive-governance.mjs", "src/governance/operational-service.mjs"],
+      "verification": ["test-stage4.6-recursive.mjs (fixtures 1-4)", "test-stage4.6-integration.mjs (scenario 1)"],
+      "result": "VERIFIED_WITHIN_BOUNDARY",
+      "limitations": "Application-level filesystem separation; not OS/container-enforced isolation."
+    },
+    {
+      "id": "S46-02",
+      "property": "Accurate non-website engineering intent and candidate source binding",
+      "implementingSource": ["src/governance/recursive-governance.mjs", "src/governance/operational-service.mjs"],
+      "verification": ["test-stage4.6-recursive.mjs (fixtures 5-7, 10)", "test-stage4.6-integration.mjs (scenarios 3, 11)", "test_stage4.6_live_recursive.mjs"],
+      "result": "VERIFIED_WITHIN_BOUNDARY",
+      "limitations": "Manifest digest detects source drift, not universal semantic correctness; live demo uses a controlled local fixture file."
+    },
+    {
+      "id": "S46-03",
+      "property": "Non-circular verification and regression preservation",
+      "implementingSource": ["src/governance/recursive-governance.mjs", "src/governance/operational-service.mjs"],
+      "verification": ["test-stage4.6-recursive.mjs (fixtures 8-9, 11-12)", "test-stage4.6-integration.mjs (scenarios 4-5, 7-8)", "test_stage4.6_live_recursive.mjs"],
+      "result": "VERIFIED_WITHIN_BOUNDARY",
+      "limitations": "Bounded to configured deterministic regression checks; actualPromoted always remains false."
+    },
+    {
+      "id": "S46-04",
+      "property": "Integrated enforcement under all Stage 4.1-4.5 policies and 56+ MCP tools",
+      "implementingSource": ["src/governance/operational-service.mjs", "src/governance/ui-server.mjs", "mcp-server/src/index.ts", "src/pages/GovernancePage.tsx"],
+      "verification": ["test-stage4.6-integration.mjs (scenarios 9-10: recovery + 6-policy positive completion)", "test_stage4.6_live_recursive.mjs (59 tools)", "Stage 4.1-4.5 & vitest regressions (exit 0)"],
+      "result": "VERIFIED_WITHIN_BOUNDARY",
+      "limitations": "Connected HTTP/MCP mode with fixture Ed25519 credentials; does not establish genuine human authorization or full operational restart durability."
+    }
+  ],
+  "reviewObligations": {
+    "C46-IR-001": "VERIFIED_WITHIN_BOUNDARY (authoritative source check rejects CANDIDATE_SELF_CLAIM)",
+    "C46-IR-002": "VERIFIED_WITHIN_BOUNDARY (scenario 10 demonstrates 6-policy completion)",
+    "C46-IR-003": "VERIFIED_WITHIN_BOUNDARY (scenario 9 preserves recursive records and policy across Stage 4.4 recovery)",
+    "C46-IR-004": "PARTIALLY_SATISFIED (controlled local fixture candidate rather than independent production change; actualPromoted remains false)"
+  }
+}
