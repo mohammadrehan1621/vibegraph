@@ -23,6 +23,7 @@
 - **Snapshot immutability & coherent invalidation:** Exported authenticated envelopes remain cryptographically valid after live requirement revisions while current-state checks accurately fail closed (`AUTHENTICATED_STATE_REVISION_MISMATCH`, `INDEPENDENT_AUTHORIZATION_REQUIRED`, `recursiveEligible: false`).
 - **Monotonic policy preservation:** Recovering a committed Stage 4.4 checkpoint into a fresh service with all six startup flags disabled preserves all six mandatory policies monotonically.
 - **Separation of concerns:** Engineering completion, recursive promotion eligibility (`actualPromoted: false`), and release authorization (`RELEASE_AUTHORIZED: false`) remain strictly distinct.
+- **Historical live compatibility closure:** Original Milestone C clean-worktree execution (`16/18` exit `0`, with historical `test_stage4.4_live_recovery.mjs` expecting `52` and `test_stage4.5_live_authority.mjs` expecting `56` vs current `59` tools) is preserved unchanged. Dedicated compatibility counterparts (`scripts/test_stage4.4_live_recovery_s47_compat.mjs` and `scripts/test_stage4.5_live_authority_s47_compat.mjs`) both passed with exit code `0` (`mcpTools: 59, liveVerified: true`) against unchanged production implementation `dedd0036a8d2138fd7ff6ab3c1bfa1156220a6aa`.
 
 ## 3. Explicit Residual Limitations & Off-Site Preservation
 - `INDEPENDENT_HUMAN_AUTHORIZATION: NOT_ESTABLISHED` (Ed25519 key verification does not prove human comprehension or absence of coercion).

@@ -30,9 +30,14 @@
     {
       "id": "S47-04",
       "property": "Clean-worktree reproducibility and complete Phase 4 regression preservation",
-      "verification": ["Clean detached worktree at dedd0036a8d2138fd7ff6ab3c1bfa1156220a6aa", "plugin sync f33c27d8...", "16/18 suites exit 0 (2 historical live scripts expected 52/56 tools vs current 59)"],
+      "verification": [
+        "Clean detached worktree at dedd0036a8d2138fd7ff6ab3c1bfa1156220a6aa",
+        "plugin sync f33c27d8...",
+        "Original clean-worktree execution: 16/18 suites exit 0 (2 historical live scripts expected 52/56 tools vs current 59)",
+        "Compatibility counterparts: scripts/test_stage4.4_live_recovery_s47_compat.mjs (EXIT_44=0, mcpTools: 59) and scripts/test_stage4.5_live_authority_s47_compat.mjs (EXIT_45=0, mcpTools: 59)"
+      ],
       "result": "VERIFIED_WITHIN_BOUNDARY",
-      "limitations": "Historical Stage 4.4/4.5 live scripts preserved unchanged with their original tool-count assertions."
+      "limitations": "Original historical Stage 4.4/4.5 live scripts preserved unchanged with their original tool-count assertions (52/56); compatibility counterparts confirm behavioural compatibility against 59 tools."
     }
   ],
   "reviewObligations": {
