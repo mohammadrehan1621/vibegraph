@@ -104,6 +104,12 @@ jobs:
             tarball-sha256.txt
             tarball-sha1.txt
 
+      - name: Verify production dependency audit (fail on high/critical)
+        run: |
+          set -euo pipefail
+          (cd mcp-server && npm audit --omit=dev --audit-level=high)
+          (cd plugin/runtime && npm audit --omit=dev --audit-level=high)
+
       - name: Verify tarball checksum immediately before OIDC staging & stage exact tarball
         run: |
           set -euo pipefail

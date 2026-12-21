@@ -1532,7 +1532,7 @@ server.tool(
   {
     source: z.string(),
     governingCommit: z.string(),
-    suiteResults: z.record(z.any()),
+    suiteResults: z.record(z.string(), z.any()),
   },
   async (args) => govCall('/api/record-recursive-verification', 'POST', args, (svc) => svc.recordRecursiveVerification(args))
 );
