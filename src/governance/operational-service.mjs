@@ -22,6 +22,12 @@ import {
   computeEnvelopeDigest,
   readJsonStrict,
 } from './trusted-recovery.mjs';
+import {
+  validateOperatorPublicKey,
+  createAuthorizationChallenge,
+  consumeChallengeAndAuthorize,
+  evaluateAuthorizationValidity,
+} from './independent-authority.mjs';
 
 const AUTH_RESTORE_TOKEN = Symbol('AUTH_RESTORE_TOKEN');
 
@@ -46,6 +52,14 @@ export class OperationalGovernanceService {
     this.checkpointPath = opts.checkpointPath || (opts.unifiedStatePath ? `${opts.unifiedStatePath}.checkpoint.json` : null);
     this.authSequence = 0;
     this.lastAuthenticatedEnvelope = null;
+    this.operatorPublicKeyPem = typeof opts.operatorPublicKeyPem === 'string' && opts.operatorPublicKeyPem.trim().length > 0 ? opts.operatorPublicKeyPem : null;
+    this.independentAuthorityPolicy = { requireIndependentAuthority: Boolean(opts.requireIndependentAuthority) };
+    this.pendingChallenges = new Map();
+    this.consumedNonces = new Set();
+    this.usedReceiptIds = new Set();
+    this.revokedReceiptIds = new Set();
+    this.independentAuthorizations = [];
+    this.clockFn = typeof opts.clockFn === 'function' ? opts.clockFn : () => Date.now();
   }
 
   registerApprovedScript(scriptPath) {
@@ -92,7 +106,149 @@ export class OperationalGovernanceService {
   }
 
   authorizeWork(params) {
+    if (this.independentAuthorityPolicy.requireIndependentAuthority) {
+      throw new Error('INDEPENDENT_AUTHORITY_REQUIRED');
+    }
     return this.engine.core.authorizeWork(params);
+  }
+
+  _getAuthorizationPolicies() {
+    return {
+      requireSemanticCorrespondence: this.semanticPolicy.requireSemanticCorrespondence,
+      requireVerificationCoverage: this.coveragePolicy.requireVerificationCoverage,
+      requireAuthenticatedState: this.authPolicy.requireAuthenticatedState,
+      requireTrustedRecovery: this.recoveryPolicy.requireTrustedRecovery,
+      requireIndependentAuthority: this.independentAuthorityPolicy.requireIndependentAuthority,
+    };
+  }
+
+  requestAuthorizationChallenge({ action = 'AUTHORIZE_WORK', scope = 'GOVERNED_WORK', ttlMs = 300000 } = {}) {
+    const st = this.getStatus();
+    if (!st.initialized) throw new Error('PROJECT_NOT_INITIALIZED');
+    if (!st.contractId) throw new Error('CONTRACT_REQUIRED_BEFORE_AUTHORIZATION');
+    const challenge = createAuthorizationChallenge({
+      projectId: st.projectId,
+      revision: st.revision,
+      contractId: st.contractId,
+      action,
+      scope,
+      policies: this._getAuthorizationPolicies(),
+      ttlMs,
+      nowMs: this.clockFn(),
+    });
+    this.pendingChallenges.set(challenge.challengeNonce, challenge);
+    return challenge;
+  }
+
+  submitIndependentAuthorization({ receipt } = {}) {
+    const st = this.getStatus();
+    if (!st.initialized) return { ok: false, reason: 'PROJECT_NOT_INITIALIZED' };
+    if (!st.contractId) return { ok: false, reason: 'CONTRACT_REQUIRED_BEFORE_AUTHORIZATION' };
+    const keyCheck = validateOperatorPublicKey(this.operatorPublicKeyPem);
+    if (!keyCheck.ok) return keyCheck;
+    const nonce = receipt?.challengeNonce;
+    const challenge = typeof nonce === 'string' ? this.pendingChallenges.get(nonce) : null;
+    if (!challenge) return { ok: false, reason: 'UNKNOWN_CHALLENGE' };
+    const expectedContext = {
+      projectId: st.projectId,
+      revision: st.revision,
+      contractId: st.contractId,
+      action: challenge.action,
+      scope: challenge.scope,
+      policies: this._getAuthorizationPolicies(),
+    };
+    const res = consumeChallengeAndAuthorize({
+      receipt,
+      challenge,
+      operatorPublicKeyPem: this.operatorPublicKeyPem,
+      expectedContext,
+      consumedNonces: this.consumedNonces,
+      usedReceiptIds: this.usedReceiptIds,
+      revokedReceiptIds: this.revokedReceiptIds,
+      nowMs: this.clockFn(),
+    });
+    if (!res.ok) return res;
+    this.pendingChallenges.delete(challenge.challengeNonce);
+    this.independentAuthorizations.push(res.authorization);
+    this.engine.core.state.authorizations.push({
+      operatorId: `ed25519:${res.authorization.operatorKeyFingerprint.slice(0, 16)}`,
+      receiptId: res.authorization.receiptId,
+      scope: res.authorization.scope,
+      action: res.authorization.action,
+      mode: 'INDEPENDENT_KEY_SIGNED',
+      revision: res.authorization.revision,
+      contractId: res.authorization.contractId,
+      valid: true,
+      authorizedAt: new Date(res.authorization.issuedAt).toISOString(),
+    });
+    this.engine.core.state.lifecyclePhase = 'AUTHORIZED';
+    this.engine.core.save();
+    return {
+      ok: true,
+      receiptId: res.authorization.receiptId,
+      operatorKeyFingerprint: res.authorization.operatorKeyFingerprint,
+      revision: res.authorization.revision,
+      contractId: res.authorization.contractId,
+      scope: res.authorization.scope,
+      expiresAt: res.authorization.expiresAt,
+    };
+  }
+
+  revokeIndependentAuthorization({ receiptId } = {}) {
+    if (typeof receiptId !== 'string' || receiptId.trim().length === 0) {
+      throw new Error('INVALID_RECEIPT_ID');
+    }
+    this.revokedReceiptIds.add(receiptId);
+    for (const auth of this.independentAuthorizations) {
+      if (auth.receiptId === receiptId) auth.valid = false;
+    }
+    if (this.engine.core.state?.authorizations) {
+      for (const a of this.engine.core.state.authorizations) {
+        if (a.receiptId === receiptId) a.valid = false;
+      }
+      this.engine.core.save();
+    }
+    return { ok: true, revoked: true, receiptId };
+  }
+
+  getIndependentAuthorityStatus() {
+    const st = this.getStatus();
+    const keyCheck = this.operatorPublicKeyPem ? validateOperatorPublicKey(this.operatorPublicKeyPem) : { ok: false, reason: 'MISSING_OPERATOR_PUBLIC_KEY' };
+    const base = {
+      requireIndependentAuthority: this.independentAuthorityPolicy.requireIndependentAuthority,
+      hasPublicKey: keyCheck.ok,
+      operatorKeyFingerprint: keyCheck.ok ? keyCheck.fingerprint : null,
+      pendingChallengesCount: this.pendingChallenges.size,
+      consumedNoncesCount: this.consumedNonces.size,
+      usedReceiptIdsCount: this.usedReceiptIds.size,
+      revokedReceiptIdsCount: this.revokedReceiptIds.size,
+    };
+    if (!st.initialized) return { ok: false, reason: 'PROJECT_NOT_INITIALIZED', ...base };
+    if (!keyCheck.ok) return { ok: false, reason: keyCheck.reason, ...base };
+    const latest = [...this.independentAuthorizations].reverse().find(
+      (a) => a.revision === st.revision && a.contractId === st.contractId && a.projectId === st.projectId
+    );
+    if (!latest) return { ok: false, reason: 'INDEPENDENT_AUTHORIZATION_REQUIRED', ...base };
+    if (this.revokedReceiptIds.has(latest.receiptId)) {
+      return { ok: false, reason: 'AUTHORIZATION_REVOKED', activeReceiptId: latest.receiptId, ...base };
+    }
+    const expectedContext = {
+      projectId: st.projectId,
+      revision: st.revision,
+      contractId: st.contractId,
+      action: latest.action,
+      scope: latest.scope,
+      policies: this._getAuthorizationPolicies(),
+    };
+    const v = evaluateAuthorizationValidity({
+      authRecord: latest,
+      operatorPublicKeyPem: this.operatorPublicKeyPem,
+      expectedContext,
+      revokedReceiptIds: this.revokedReceiptIds,
+      nowMs: this.clockFn(),
+    });
+    if (!v.ok) return { ok: false, reason: v.reason, activeReceiptId: latest.receiptId, ...base };
+    return { ok: true, reason: 'INDEPENDENT_AUTHORIZATION_VALID', activeReceiptId: latest.receiptId, expiresAt: latest.expiresAt, ...base };
   }
 
   defineAcceptanceConditions(conditions) {
@@ -196,9 +352,15 @@ export class OperationalGovernanceService {
     });
   }
 
-  completeProject({ requireSemanticCorrespondence = false, requireVerificationCoverage = false, requireAuthenticatedState = false, envelope = null } = {}) {
+  completeProject({ requireSemanticCorrespondence = false, requireVerificationCoverage = false, requireAuthenticatedState = false, requireIndependentAuthority = false, envelope = null } = {}) {
     if (!this.engine.core.state) {
       return { completed: false, reason: 'PROJECT_NOT_INITIALIZED' };
+    }
+    if (this.independentAuthorityPolicy.requireIndependentAuthority || requireIndependentAuthority) {
+      const ind = this.getIndependentAuthorityStatus();
+      if (!ind.ok) {
+        return { completed: false, reason: ind.reason };
+      }
     }
     if (this.authPolicy.requireAuthenticatedState || requireAuthenticatedState) {
       if (!this.stateAuthKey) {
@@ -314,6 +476,9 @@ export class OperationalGovernanceService {
     if (this.recoveryPolicy.requireTrustedRecovery && envelope.payload?.recoveryPolicy?.requireTrustedRecovery === false) {
       throw new Error('RECOVERY_POLICY_DOWNGRADE_REJECTED');
     }
+    if (this.independentAuthorityPolicy.requireIndependentAuthority && envelope.payload?.independentAuthorityPolicy?.requireIndependentAuthority === false) {
+      throw new Error('INDEPENDENT_AUTHORITY_POLICY_DOWNGRADE_REJECTED');
+    }
     const res = this.restoreIntegratedRecord({
       unifiedStatePath,
       authorityStatePath,
@@ -403,6 +568,12 @@ export class OperationalGovernanceService {
       coveragePolicy: this.coveragePolicy,
       authPolicy: this.authPolicy,
       recoveryPolicy: this.recoveryPolicy,
+      independentAuthorityPolicy: this.independentAuthorityPolicy,
+      pendingChallenges: [...this.pendingChallenges.entries()],
+      consumedNonces: [...this.consumedNonces],
+      usedReceiptIds: [...this.usedReceiptIds],
+      revokedReceiptIds: [...this.revokedReceiptIds],
+      independentAuthorizations: this.independentAuthorizations,
     };
   }
 
@@ -456,6 +627,12 @@ export class OperationalGovernanceService {
     if (exportedRecord?.coveragePolicy) { this.coveragePolicy = { ...this.coveragePolicy, ...exportedRecord.coveragePolicy, requireVerificationCoverage: Boolean(this.coveragePolicy.requireVerificationCoverage || exportedRecord.coveragePolicy.requireVerificationCoverage) }; }
     if (exportedRecord?.authPolicy) { this.authPolicy = { ...this.authPolicy, ...exportedRecord.authPolicy, requireAuthenticatedState: Boolean(this.authPolicy.requireAuthenticatedState || exportedRecord.authPolicy.requireAuthenticatedState) }; }
     if (exportedRecord?.recoveryPolicy) { this.recoveryPolicy = { ...this.recoveryPolicy, ...exportedRecord.recoveryPolicy, requireTrustedRecovery: Boolean(this.recoveryPolicy.requireTrustedRecovery || exportedRecord.recoveryPolicy.requireTrustedRecovery) }; }
+    if (exportedRecord?.independentAuthorityPolicy) { this.independentAuthorityPolicy = { ...this.independentAuthorityPolicy, ...exportedRecord.independentAuthorityPolicy, requireIndependentAuthority: Boolean(this.independentAuthorityPolicy.requireIndependentAuthority || exportedRecord.independentAuthorityPolicy.requireIndependentAuthority) }; }
+    if (Array.isArray(exportedRecord?.pendingChallenges)) { this.pendingChallenges = new Map(exportedRecord.pendingChallenges); }
+    if (Array.isArray(exportedRecord?.consumedNonces)) { this.consumedNonces = new Set(exportedRecord.consumedNonces); }
+    if (Array.isArray(exportedRecord?.usedReceiptIds)) { this.usedReceiptIds = new Set(exportedRecord.usedReceiptIds); }
+    if (Array.isArray(exportedRecord?.revokedReceiptIds)) { this.revokedReceiptIds = new Set(exportedRecord.revokedReceiptIds); }
+    if (Array.isArray(exportedRecord?.independentAuthorizations)) { this.independentAuthorizations = [...exportedRecord.independentAuthorizations]; }
     return this.getStatus();
   }
 }
