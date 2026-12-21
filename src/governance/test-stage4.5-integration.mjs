@@ -195,6 +195,27 @@ try {
   // Once auth state exported, semantic correspondence still blocks completion
   fiveSvc.exportAuthenticatedRecord();
   assert.equal(fiveSvc.completeProject({ requiredAction: 'AUTHORIZE_WORK', requiredScope: 'EXACT_SCOPE' }).reason, 'SEMANTIC_CORRESPONDENCE_UNQUALIFIED');
+  // Record semantic correspondence; verification coverage still blocks completion
+  const fiveSt = fiveSvc.getStatus();
+  fiveSvc.recordSemanticCorrespondence({
+    projectId: fiveSt.projectId,
+    contractId: fiveSt.contractId,
+    revision: fiveSt.revision,
+    requirementId: 'REQ-1',
+    discoveryNodeId: 'req-objective',
+    conditionId: 'UNIT',
+    status: 'VALID',
+    humanReviewed: true,
+    review: { reviewer: 'Mohammad Rehan', mode: 'SCRIPTED_DEMO', decision: 'APPROVED', rationale: 'Fixture correspondence (not actual human sign-off)' },
+  });
+  fiveSvc.exportAuthenticatedRecord();
+  assert.equal(fiveSvc.completeProject({ requiredAction: 'AUTHORIZE_WORK', requiredScope: 'EXACT_SCOPE' }).reason, 'VERIFICATION_COVERAGE_UNQUALIFIED');
+  // Satisfy acceptance execution & re-export authenticated state -> ALL 5 policies pass and project completes
+  fiveSvc.executeAndRecordLocalAcceptance({ scriptPath: okScript, conditionId: 'UNIT' });
+  fiveSvc.exportAuthenticatedRecord();
+  const fiveComplete = fiveSvc.completeProject({ requiredAction: 'AUTHORIZE_WORK', requiredScope: 'EXACT_SCOPE' });
+  assert.equal(fiveComplete.completed, true);
+  assert.equal(fiveComplete.reason, 'ALL_MANDATORY_CONDITIONS_VERIFIED');
 
   // 12. D-IR-003: Committed revocation record preserved across trusted recovery into a fresh service
   fiveSvc.revokeIndependentAuthorization({ receiptId: 'rcpt-five' });
