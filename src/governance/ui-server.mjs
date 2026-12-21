@@ -81,6 +81,9 @@ export function createGovernanceUiServer(service) {
       if (req.method === 'GET' && req.url === '/api/recovery-status') {
         return sendJson(res, 200, service.getTrustedRecoveryStatus(), origin);
       }
+      if (req.method === 'GET' && req.url === '/api/independent-authority-status') {
+        return sendJson(res, 200, service.getIndependentAuthorityStatus(), origin);
+      }
       if (req.method === 'POST') {
         const parsed = await readJsonBody(req);
         switch (req.url) {
@@ -128,6 +131,12 @@ export function createGovernanceUiServer(service) {
             return sendJson(res, 200, service.commitTrustedCheckpoint({ allowFirstInitialization: Boolean(parsed?.allowFirstInitialization) }), origin);
           case '/api/recover-trusted-checkpoint':
             return sendJson(res, 200, service.recoverFromTrustedCheckpoint(), origin);
+          case '/api/request-auth-challenge':
+            return sendJson(res, 200, service.requestAuthorizationChallenge(parsed || {}), origin);
+          case '/api/submit-auth-receipt':
+            return sendJson(res, 200, service.submitIndependentAuthorization({ receipt: parsed?.receipt ?? parsed }), origin);
+          case '/api/revoke-auth':
+            return sendJson(res, 200, service.revokeIndependentAuthorization({ receiptId: parsed?.receiptId }), origin);
         }
       }
       return sendJson(res, 404, { error: 'NOT_FOUND' }, origin);

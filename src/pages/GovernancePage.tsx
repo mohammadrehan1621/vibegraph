@@ -10,6 +10,7 @@ export function GovernancePage({ apiBase: propApiBase = '' }: GovernancePageProp
   const [coverageStatus, setCoverageStatus] = useState<any>(null);
   const [authStatus, setAuthStatus] = useState<any>(null);
   const [recoveryStatus, setRecoveryStatus] = useState<any>(null);
+  const [indAuthStatus, setIndAuthStatus] = useState<any>(null);
   const [log, setLog] = useState<string>('');
   const [projectId, setProjectId] = useState('portfolio-site');
   const [initialIntent, setInitialIntent] = useState('Build deterministic portfolio website');
@@ -23,17 +24,19 @@ export function GovernancePage({ apiBase: propApiBase = '' }: GovernancePageProp
 
   const refreshStatus = useCallback(async () => {
     try {
-      const [res, covRes, authRes, recRes] = await Promise.all([
+      const [res, covRes, authRes, recRes, indRes] = await Promise.all([
         fetch(`${apiBase}/api/status`),
         fetch(`${apiBase}/api/coverage-status`),
         fetch(`${apiBase}/api/auth-status`),
         fetch(`${apiBase}/api/recovery-status`),
+        fetch(`${apiBase}/api/independent-authority-status`),
       ]);
-      const [data, covData, authData, recData] = await Promise.all([res.json(), covRes.json(), authRes.json(), recRes.json()]);
+      const [data, covData, authData, recData, indData] = await Promise.all([res.json(), covRes.json(), authRes.json(), recRes.json(), indRes.json()]);
       setStatus(data);
       setCoverageStatus(covData);
       setAuthStatus(authData);
       setRecoveryStatus(recData);
+      setIndAuthStatus(indData);
     } catch (err: any) {
       setLog(`Status error: ${err?.message || err}`);
     }
@@ -282,6 +285,26 @@ export function GovernancePage({ apiBase: propApiBase = '' }: GovernancePageProp
               </div>
               <pre data-testid="gov-recovery-json" className="text-xs text-indigo-300 bg-zinc-950 p-3 rounded overflow-auto max-h-48">
                 {JSON.stringify(recoveryStatus, null, 2)}
+              </pre>
+            </div>
+            <div className="bg-zinc-900/60 border border-zinc-800 rounded-lg p-4">
+              <div className="flex items-center justify-between mb-2">
+                <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-300">Independent Authority</h2>
+                <button
+                  data-testid="btn-request-challenge"
+                  onClick={async () => {
+                    const r = await fetch(`${apiBase}/api/request-auth-challenge`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'AUTHORIZE_WORK', scope: 'GOVERNED_WORK' }) });
+                    const d = await r.json();
+                    setLog(`requestAuthorizationChallenge: ${JSON.stringify(d, null, 2)}`);
+                    await refreshStatus();
+                  }}
+                  className="px-2 py-1 text-xs bg-rose-700 hover:bg-rose-600 text-white rounded"
+                >
+                  Request Challenge
+                </button>
+              </div>
+              <pre data-testid="gov-ind-auth-json" className="text-xs text-rose-300 bg-zinc-950 p-3 rounded overflow-auto max-h-48">
+                {JSON.stringify(indAuthStatus, null, 2)}
               </pre>
             </div>
             <div className="bg-zinc-900/60 border border-zinc-800 rounded-lg p-4">

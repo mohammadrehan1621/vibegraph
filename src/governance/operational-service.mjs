@@ -211,7 +211,7 @@ export class OperationalGovernanceService {
     return { ok: true, revoked: true, receiptId };
   }
 
-  getIndependentAuthorityStatus() {
+  getIndependentAuthorityStatus({ action = 'AUTHORIZE_WORK', scope = null } = {}) {
     const st = this.getStatus();
     const keyCheck = this.operatorPublicKeyPem ? validateOperatorPublicKey(this.operatorPublicKeyPem) : { ok: false, reason: 'MISSING_OPERATOR_PUBLIC_KEY' };
     const base = {
@@ -222,13 +222,21 @@ export class OperationalGovernanceService {
       consumedNoncesCount: this.consumedNonces.size,
       usedReceiptIdsCount: this.usedReceiptIds.size,
       revokedReceiptIdsCount: this.revokedReceiptIds.size,
+      requestedAction: action,
+      requestedScope: scope,
+      projectId: st.initialized ? st.projectId : null,
+      revision: st.initialized ? st.revision : null,
+      contractId: st.initialized ? (st.contractId || null) : null,
     };
     if (!st.initialized) return { ok: false, reason: 'PROJECT_NOT_INITIALIZED', ...base };
     if (!keyCheck.ok) return { ok: false, reason: keyCheck.reason, ...base };
-    const latest = [...this.independentAuthorizations].reverse().find(
+    const revAuths = [...this.independentAuthorizations].reverse().filter(
       (a) => a.revision === st.revision && a.contractId === st.contractId && a.projectId === st.projectId
     );
+    const latest = revAuths.find((a) => a.action === action && (scope === null || a.scope === scope)) || revAuths[0];
     if (!latest) return { ok: false, reason: 'INDEPENDENT_AUTHORIZATION_REQUIRED', ...base };
+    if (latest.action !== action) return { ok: false, reason: 'ACTION_MISMATCH', activeReceiptId: latest.receiptId, ...base };
+    if (scope !== null && latest.scope !== scope) return { ok: false, reason: 'SCOPE_MISMATCH', activeReceiptId: latest.receiptId, ...base };
     if (this.revokedReceiptIds.has(latest.receiptId)) {
       return { ok: false, reason: 'AUTHORIZATION_REVOKED', activeReceiptId: latest.receiptId, ...base };
     }
@@ -248,7 +256,7 @@ export class OperationalGovernanceService {
       nowMs: this.clockFn(),
     });
     if (!v.ok) return { ok: false, reason: v.reason, activeReceiptId: latest.receiptId, ...base };
-    return { ok: true, reason: 'INDEPENDENT_AUTHORIZATION_VALID', activeReceiptId: latest.receiptId, expiresAt: latest.expiresAt, ...base };
+    return { ok: true, reason: 'INDEPENDENT_AUTHORIZATION_VALID', activeReceiptId: latest.receiptId, activeAction: latest.action, activeScope: latest.scope, expiresAt: latest.expiresAt, ...base };
   }
 
   defineAcceptanceConditions(conditions) {
@@ -352,12 +360,12 @@ export class OperationalGovernanceService {
     });
   }
 
-  completeProject({ requireSemanticCorrespondence = false, requireVerificationCoverage = false, requireAuthenticatedState = false, requireIndependentAuthority = false, envelope = null } = {}) {
+  completeProject({ requireSemanticCorrespondence = false, requireVerificationCoverage = false, requireAuthenticatedState = false, requireIndependentAuthority = false, requiredAction = 'AUTHORIZE_WORK', requiredScope = null, envelope = null } = {}) {
     if (!this.engine.core.state) {
       return { completed: false, reason: 'PROJECT_NOT_INITIALIZED' };
     }
     if (this.independentAuthorityPolicy.requireIndependentAuthority || requireIndependentAuthority) {
-      const ind = this.getIndependentAuthorityStatus();
+      const ind = this.getIndependentAuthorityStatus({ action: requiredAction, scope: requiredScope });
       if (!ind.ok) {
         return { completed: false, reason: ind.reason };
       }

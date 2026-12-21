@@ -1476,6 +1476,35 @@ server.tool('vg_gov_recover_checkpoint', '[STATE_CHANGING] Recover authoritative
   return govCall('/api/recover-trusted-checkpoint', 'POST', {}, (svc) => svc.recoverFromTrustedCheckpoint());
 });
 
+server.tool('vg_gov_independent_auth_status', '[READ_ONLY] Inspect Stage 4.5 independent authority status.', {}, async () => {
+  return govCall('/api/independent-authority-status', 'GET', undefined, (svc) => svc.getIndependentAuthorityStatus());
+});
+
+server.tool(
+  'vg_gov_request_auth_challenge',
+  '[STATE_CHANGING] Issue a single-use authorization challenge for external operator signing.',
+  {
+    action: z.string().optional(),
+    scope: z.string().optional(),
+    ttlMs: z.number().optional(),
+  },
+  async (args) => govCall('/api/request-auth-challenge', 'POST', args, (svc) => svc.requestAuthorizationChallenge(args))
+);
+
+server.tool(
+  'vg_gov_submit_auth_receipt',
+  '[STATE_CHANGING] Submit an externally signed Ed25519 authorization receipt.',
+  { receipt: z.any() },
+  async (args) => govCall('/api/submit-auth-receipt', 'POST', args, (svc) => svc.submitIndependentAuthorization(args))
+);
+
+server.tool(
+  'vg_gov_revoke_auth',
+  '[STATE_CHANGING] Revoke an accepted independent authorization receipt by receiptId.',
+  { receiptId: z.string() },
+  async (args) => govCall('/api/revoke-auth', 'POST', args, (svc) => svc.revokeIndependentAuthorization(args))
+);
+
 async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
