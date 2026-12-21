@@ -1,0 +1,52 @@
+{
+  "stage": "4.6",
+  "title": "Prospective Recursive Governance",
+  "version": "1.0.0",
+  "status": "FROZEN_FOR_DEVELOPMENT",
+  "baselineCheckpoint": "58475914e00d192303f9760c3f23bb369d2ed8dc",
+  "acceptanceCommit": "5e63f64b1ed7822c0ae9baa0aaef0d145e27190d",
+  "acceptanceTag": "vibegraph-phase4.5-bounded-accepted-v1",
+  "mcpBaselineToolCount": 56,
+  "criteria": [
+    {
+      "id": "S46-01",
+      "title": "Strict separation of governing reference and candidate workspace",
+      "requiredProperty": "The governing VibeGraph reference, its state/anchor/checkpoint files, and its approved acceptance scripts must be strictly isolated from the mutable candidate workspace being governed.",
+      "preconditions": "Separate governingReferenceRoot and candidateWorkspaceRoot directories configured.",
+      "procedure": "Attempt to register an acceptance script or persist governing state/anchor inside candidateWorkspaceRoot, then execute with scripts and state strictly inside governingReferenceRoot.",
+      "expectedOutcome": "Candidate-resident scripts and state paths are rejected fail-closed; strictly isolated governing artifacts are accepted.",
+      "failureCondition": "A candidate workspace can modify its own acceptance script, continuity anchor, or governing state.",
+      "qualificationBoundary": "Local filesystem boundary; does not protect against a compromised host OS/root account."
+    },
+    {
+      "id": "S46-02",
+      "title": "Accurate non-website engineering intent and candidate source binding",
+      "requiredProperty": "Prospective governance of VibeGraph's own evolution accurately represents software-engineering intent without substituting an unrelated portfolio-website objective, and binds contracts/evidence to explicit governing-reference and candidate source identities.",
+      "preconditions": "Governing reference commit/tag and candidate commit/manifest digest declared.",
+      "procedure": "Record and bind a non-website VibeGraph engineering task with explicit governing-reference and candidate source identities; test tampered candidate digest rejection.",
+      "expectedOutcome": "Accurate task intent and source identities are recorded and verified; mismatched candidate digests are rejected.",
+      "failureCondition": "System requires substituting an unrelated website objective or allows unverified candidate source drift.",
+      "qualificationBoundary": "Bounded to declared commit/file digests; does not prove universal semantic correctness."
+    },
+    {
+      "id": "S46-03",
+      "title": "Non-circular verification and regression preservation",
+      "requiredProperty": "Candidate promotion requires passing governing-reference verification (including preserved Stage 4.1-4.5 regression checks) and cannot rely solely on candidate self-claims or mutate governing criteria retrospectively.",
+      "preconditions": "Candidate change prepared with governing-reference acceptance criteria frozen prior to evaluation.",
+      "procedure": "Attempt completion with missing/failed regression evidence, candidate-only self-claim, or retrospective criterion mutation; then pass all frozen governing checks.",
+      "expectedOutcome": "Self-claims, missing regressions, and retrospective criterion edits fail closed; completion succeeds only when all frozen governing checks pass.",
+      "failureCondition": "Candidate self-validates or waives previously accepted Stage 4.1-4.5 guarantees.",
+      "qualificationBoundary": "Bounded to configured deterministic regression checks and frozen criteria."
+    },
+    {
+      "id": "S46-04",
+      "title": "Integrated enforcement under all five Stage 4.1-4.5 policies",
+      "requiredProperty": "Prospective recursive governance reuses OperationalGovernanceService as single authoritative owner with all five mandatory policies (semantic, coverage, authenticated state, trusted recovery, independent authority) and preserves all 56+ MCP tools.",
+      "preconditions": "Connected HTTP/MCP mode with all five mandatory policies enabled.",
+      "procedure": "Verify live operational flow, 56+ MCP tool preservation, no autonomous self-modification or private-key leakage, and all Stage 4.1-4.5 regressions.",
+      "expectedOutcome": "Prospective recursive task is governed end-to-end under all five policies without duplicating authority or breaking existing tools.",
+      "failureCondition": "Any Stage 4.1-4.5 policy is bypassed, autonomous self-authorization occurs, or existing tools regress.",
+      "qualificationBoundary": "Connected HTTP/MCP mode; does not establish autonomous self-governance, actual human comprehension, or full machine durability."
+    }
+  ]
+}
