@@ -1,0 +1,27 @@
+{
+  "censusDate": "2026-12-21",
+  "acceptedImplementation": "dedd0036a8d2138fd7ff6ab3c1bfa1156220a6aa",
+  "publicMaster": "0916c3605b49a11d6d745cde9b8d9fcd28d42d16",
+  "surfaces": {
+    "npmLive": { "name": "vibegraph-mcp", "version": "0.2.1", "distTag": "latest", "descriptionToolsClaimed": 28 },
+    "mcpLocalPackage": { "name": "vibegraph-mcp", "version": "0.2.1", "descriptionToolsClaimed": 59, "recommendedVersion": "0.3.0" },
+    "mcpInternalServer": { "file": "mcp-server/src/index.ts:135", "version": "0.1.0", "registeredTools": 59, "recommendedVersion": "0.3.0" },
+    "antigravityPlugin": { "name": "vibegraph", "version": "1.1.0", "skills": 28, "agents": 8, "rules": 1, "lifecycleHooks": 6, "recommendedVersion": "1.2.0" },
+    "webApp": { "name": "vibegraph", "version": "0.1.0", "pages": ["DocsPage.tsx", "EvidencePage.tsx", "GovernancePage.tsx", "HomePage.tsx", "LegalPage.tsx", "StudioPage.tsx"], "recommendedVersion": "0.2.0" }
+  },
+  "runtimeHashes": {
+    "mcpDistIndexJs": "f33c27d893add8baead18173587b0e5f286e2211ebbe00e6fa677fa7e1c1cdf2",
+    "pluginRuntimeDistIndexJs": "f33c27d893add8baead18173587b0e5f286e2211ebbe00e6fa677fa7e1c1cdf2",
+    "syncMatch": true
+  },
+  "ciWorkflow": ".github/workflows/publish-mcp.yml",
+  "releaseBlockers": [
+    "Internal McpServer version hardcoded to 0.1.0",
+    "Missing explicit files allowlist / .npmignore in mcp-server",
+    "publish-mcp.yml runs legacy 28-tool parity script and gates on master",
+    "Website pages need coordinated Phase 4 / 59-tool copy updates",
+    "Clean-tarball npx verification required on release branch before publish"
+  ],
+  "publicationAuthorized": false,
+  "releaseAuthorized": false
+}
