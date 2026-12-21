@@ -1,0 +1,28 @@
+{
+  "reviewDate": "2026-12-21",
+  "baselineCommit": "31382913e7d82c26d2134ae16e713b477c964f38",
+  "qualifiedImplementationCheckpoint": "dedd0036a8d2138fd7ff6ab3c1bfa1156220a6aa",
+  "census": {
+    "srcTotalFiles": 70,
+    "governanceTotalFiles": 50,
+    "governanceRuntimeModules": 19,
+    "governanceTestScripts": 30,
+    "mcpServerLines": 1548,
+    "mcpToolRegistrations": 59,
+    "pluginRuntimeSha256": "f33c27d893add8baead18173587b0e5f286e2211ebbe00e6fa677fa7e1c1cdf2"
+  },
+  "capabilities": [
+    { "domain": "I. Engineering representation", "capability": "React 19 + @xyflow/react Visual Studio & CW/ACW pipelines", "status": "IMPLEMENTED_AND_ACCEPTED_BOUNDED" },
+    { "domain": "I. Engineering representation", "capability": "Non-website SELF_EVOLUTION_ENGINEERING recursive task spec", "status": "IMPLEMENTED_AND_EMPIRICALLY_DEMONSTRATED" },
+    { "domain": "II. Engineering governance", "capability": "Semantic correspondence enforcement (Stage 4.1)", "status": "ACCEPTED_BOUNDED" },
+    { "domain": "II. Engineering governance", "capability": "Verification coverage enforcement (Stage 4.2)", "status": "ACCEPTED_BOUNDED" },
+    { "domain": "III. State and continuity", "capability": "HMAC-SHA256 authenticated state & immutable snapshot export (Stage 4.3/4.7)", "status": "ESTABLISHED_BOUNDED" },
+    { "domain": "III. State and continuity", "capability": "Monotonic continuity anchor & atomic checkpoint recovery (Stage 4.4)", "status": "ESTABLISHED_BOUNDED" },
+    { "domain": "III. State and continuity", "capability": "Full machine-level power-loss restart durability", "status": "NOT_ESTABLISHED" },
+    { "domain": "IV. Authority and assurance", "capability": "Ed25519 cryptographic authorization & single-use challenge receipts (Stage 4.5)", "status": "ESTABLISHED_BOUNDED" },
+    { "domain": "IV. Authority and assurance", "capability": "Genuine independent human participation / comprehension", "status": "NOT_ESTABLISHED" },
+    { "domain": "V. Prospective evolution", "capability": "Separated governing/candidate recursive governance (Stage 4.6)", "status": "ESTABLISHED_BOUNDED" },
+    { "domain": "V. Prospective evolution", "capability": "Autonomous self-modification / automatic promotion", "status": "NOT_ESTABLISHED_OUT_OF_SCOPE" },
+    { "domain": "VI. Integrated operation", "capability": "Single-owner HTTP/MCP (59 tools) & GovernancePage 6-policy lifecycle", "status": "ESTABLISHED_BOUNDED" }
+  ]
+}

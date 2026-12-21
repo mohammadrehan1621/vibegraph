@@ -1,0 +1,61 @@
+{
+  "reviewDate": "2026-12-21",
+  "limitations": [
+    {
+      "id": "LIM-01",
+      "name": "Genuine independent human authorization",
+      "status": "NOT_ESTABLISHED",
+      "classification": "NECESSARY_TRUST_BOUNDARY",
+      "detail": "Ed25519 verification proves key possession under startup-provisioned public key, not human comprehension or absence of coercion."
+    },
+    {
+      "id": "LIM-02",
+      "name": "Full operational restart durability",
+      "status": "NOT_ESTABLISHED",
+      "classification": "NECESSARY_TRUST_BOUNDARY",
+      "detail": "Bounded to atomic temp-write + fsync + rename of committed checkpoints; machine-level power-loss durability not qualified."
+    },
+    {
+      "id": "LIM-03",
+      "name": "OS-enforced isolation",
+      "status": "NOT_ESTABLISHED",
+      "classification": "OUTSIDE_CURRENT_RESPONSIBILITY",
+      "detail": "Recursive governing/candidate separation is enforced at the application filesystem layer, not by OS/container/VM sandboxing."
+    },
+    {
+      "id": "LIM-04",
+      "name": "Coordinated rollback & compromised-host resistance",
+      "status": "NOT_ESTABLISHED",
+      "classification": "NECESSARY_TRUST_BOUNDARY",
+      "detail": "Local continuity anchor cannot prevent a root/host attacker from rolling back both anchor and checkpoint or replacing verifier binaries."
+    },
+    {
+      "id": "LIM-05",
+      "name": "Autonomous self-modification & automatic promotion",
+      "status": "NOT_ESTABLISHED",
+      "classification": "OUTSIDE_CURRENT_RESPONSIBILITY",
+      "detail": "Intentionally excluded; recursive evaluation always reports actualPromoted: false."
+    },
+    {
+      "id": "LIM-06",
+      "name": "Off-site Google Drive preservation",
+      "status": "PENDING",
+      "classification": "OPERATIONAL_OBLIGATION",
+      "detail": "Local Stage 4.3-4.7 qualification archives are verified and preserved; off-site Drive upload remains pending."
+    },
+    {
+      "id": "LIM-07",
+      "name": "Scientific superiority & production release authorization",
+      "status": "NOT_ESTABLISHED",
+      "classification": "FUTURE_EMPIRICAL_EVALUATION",
+      "detail": "No comparative benchmark study proves scientific superiority; RELEASE_AUTHORIZED remains false."
+    },
+    {
+      "id": "LIM-08",
+      "name": "Stale package description metadata",
+      "status": "OBSERVED_MINOR_DRIFT",
+      "classification": "DOCUMENTATION_HYGIENE",
+      "detail": "mcp-server/package.json description still cites '28 MCP tools' while mcp-server/src/index.ts registers 59 tools."
+    }
+  ]
+}
