@@ -9,6 +9,9 @@ export const RECEIPT_VERSION = '1.0';
 export const RECEIPT_DOMAIN = 'vibegraph-independent-auth-v1';
 export const RECEIPT_ALGORITHM = 'Ed25519';
 
+const SPKI_PEM_REGEX = /^-----BEGIN PUBLIC KEY-----\r?\n[A-Za-z0-9+/=\r\n]+\r?\n-----END PUBLIC KEY-----$/;
+const CANONICAL_ED25519_SIG_B64_REGEX = /^[A-Za-z0-9+/]{86}==$/;
+
 const ALLOWED_RECEIPT_KEYS = new Set([
   'version',
   'domain',
@@ -31,12 +34,23 @@ function isNonEmptyString(v) {
   return typeof v === 'string' && v.trim().length > 0;
 }
 
+function isSafeTimestamp(v) {
+  return typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
+}
+
 export function validateOperatorPublicKey(publicKeyPem) {
   if (!isNonEmptyString(publicKeyPem)) {
     return { ok: false, reason: 'MISSING_OPERATOR_PUBLIC_KEY' };
   }
+  const trimmed = publicKeyPem.trim();
+  if (/PRIVATE\s+KEY/i.test(trimmed)) {
+    return { ok: false, reason: 'PRIVATE_KEY_REJECTED' };
+  }
+  if (!SPKI_PEM_REGEX.test(trimmed)) {
+    return { ok: false, reason: 'INVALID_OPERATOR_PUBLIC_KEY' };
+  }
   try {
-    const keyObj = crypto.createPublicKey(publicKeyPem);
+    const keyObj = crypto.createPublicKey({ key: trimmed, format: 'pem', type: 'spki' });
     if (keyObj.type !== 'public' || keyObj.asymmetricKeyType !== 'ed25519') {
       return { ok: false, reason: 'UNSUPPORTED_PUBLIC_KEY_TYPE' };
     }
@@ -83,7 +97,10 @@ export function createAuthorizationChallenge({
   nowMs = Date.now(),
 }) {
   if (!Number.isSafeInteger(ttlMs) || ttlMs <= 0) throw new Error('INVALID_CHALLENGE_TTL');
-  if (!Number.isSafeInteger(nowMs) || nowMs < 0) throw new Error('INVALID_TIMESTAMP');
+  if (!isSafeTimestamp(nowMs)) throw new Error('INVALID_TIMESTAMP');
+  if (nowMs > Number.MAX_SAFE_INTEGER - ttlMs || !isSafeTimestamp(nowMs + ttlMs)) {
+    throw new Error('TIMESTAMP_OVERFLOW');
+  }
   const contextDigest = computeAuthorizationContextDigest({
     projectId,
     revision,
@@ -169,13 +186,31 @@ function validateReceiptSchema(receipt) {
     typeof receipt.operatorKeyFingerprint !== 'string' || !/^[0-9a-f]{64}$/i.test(receipt.operatorKeyFingerprint) ||
     typeof receipt.challengeNonce !== 'string' || !/^[0-9a-f]{64}$/i.test(receipt.challengeNonce) ||
     typeof receipt.contextDigest !== 'string' || !/^[0-9a-f]{64}$/i.test(receipt.contextDigest) ||
-    !Number.isSafeInteger(receipt.issuedAt) || receipt.issuedAt < 0 ||
-    !Number.isSafeInteger(receipt.expiresAt) || receipt.expiresAt <= receipt.issuedAt
+    !isSafeTimestamp(receipt.issuedAt) ||
+    !isSafeTimestamp(receipt.expiresAt) || receipt.expiresAt <= receipt.issuedAt
   ) {
     return { ok: false, reason: 'INVALID_RECEIPT_METADATA' };
   }
   if (typeof receipt.signature !== 'string' || receipt.signature.trim().length === 0) {
     return { ok: false, reason: 'MISSING_SIGNATURE' };
+  }
+  return { ok: true };
+}
+
+function validateChallengeMetadata(challenge) {
+  if (!challenge || typeof challenge !== 'object' || Array.isArray(challenge)) {
+    return { ok: false, reason: 'UNKNOWN_CHALLENGE' };
+  }
+  if (
+    challenge.version !== RECEIPT_VERSION ||
+    challenge.domain !== RECEIPT_DOMAIN ||
+    typeof challenge.challengeNonce !== 'string' || !/^[0-9a-f]{64}$/i.test(challenge.challengeNonce) ||
+    typeof challenge.contextDigest !== 'string' || !/^[0-9a-f]{64}$/i.test(challenge.contextDigest) ||
+    !isSafeTimestamp(challenge.issuedAt) ||
+    !isSafeTimestamp(challenge.expiresAt) ||
+    challenge.expiresAt <= challenge.issuedAt
+  ) {
+    return { ok: false, reason: 'INVALID_CHALLENGE_METADATA' };
   }
   return { ok: true };
 }
@@ -186,28 +221,41 @@ export function verifyAuthorizationReceipt({
   operatorPublicKeyPem,
   expectedContext,
   consumedNonces = new Set(),
+  usedReceiptIds = new Set(),
   revokedReceiptIds = new Set(),
   nowMs = Date.now(),
+  checkChallengeConsumption = true,
+  checkChallengeExpiry = true,
+  checkReceiptIdUniqueness = true,
 }) {
+  if (!isSafeTimestamp(nowMs)) {
+    return { ok: false, reason: 'INVALID_TIMESTAMP' };
+  }
   const keyCheck = validateOperatorPublicKey(operatorPublicKeyPem);
   if (!keyCheck.ok) return keyCheck;
 
   const schemaCheck = validateReceiptSchema(receipt);
   if (!schemaCheck.ok) return schemaCheck;
 
-  if (!challenge || typeof challenge !== 'object' || Array.isArray(challenge)) {
-    return { ok: false, reason: 'UNKNOWN_CHALLENGE' };
-  }
+  const challengeCheck = validateChallengeMetadata(challenge);
+  if (!challengeCheck.ok) return challengeCheck;
+
   if (receipt.operatorKeyFingerprint !== keyCheck.fingerprint) {
     return { ok: false, reason: 'PUBLIC_KEY_SUBSTITUTION_REJECTED' };
   }
   if (receipt.challengeNonce !== challenge.challengeNonce) {
     return { ok: false, reason: 'CHALLENGE_NONCE_MISMATCH' };
   }
-  if (consumedNonces.has(receipt.challengeNonce)) {
+  if (checkChallengeConsumption && consumedNonces.has(receipt.challengeNonce)) {
     return { ok: false, reason: 'CHALLENGE_ALREADY_CONSUMED' };
   }
-  if (!Number.isSafeInteger(challenge.expiresAt) || nowMs >= challenge.expiresAt) {
+  if (checkReceiptIdUniqueness && usedReceiptIds.has(receipt.receiptId)) {
+    return { ok: false, reason: 'DUPLICATE_RECEIPT_ID' };
+  }
+  if (receipt.issuedAt < challenge.issuedAt || receipt.issuedAt >= challenge.expiresAt) {
+    return { ok: false, reason: 'RECEIPT_CHRONOLOGY_INVALID' };
+  }
+  if (checkChallengeExpiry && nowMs >= challenge.expiresAt) {
     return { ok: false, reason: 'CHALLENGE_EXPIRED' };
   }
   if (revokedReceiptIds.has(receipt.receiptId)) {
@@ -242,13 +290,11 @@ export function verifyAuthorizationReceipt({
     return { ok: false, reason: 'CONTEXT_DIGEST_MISMATCH' };
   }
 
-  let sigBytes;
-  try {
-    sigBytes = Buffer.from(receipt.signature, 'base64');
-    if (sigBytes.length !== 64) {
-      return { ok: false, reason: 'MALFORMED_SIGNATURE' };
-    }
-  } catch {
+  if (!CANONICAL_ED25519_SIG_B64_REGEX.test(receipt.signature)) {
+    return { ok: false, reason: 'MALFORMED_SIGNATURE' };
+  }
+  const sigBytes = Buffer.from(receipt.signature, 'base64');
+  if (sigBytes.length !== 64 || sigBytes.toString('base64') !== receipt.signature) {
     return { ok: false, reason: 'MALFORMED_SIGNATURE' };
   }
 
@@ -279,6 +325,7 @@ export function consumeChallengeAndAuthorize({
   operatorPublicKeyPem,
   expectedContext,
   consumedNonces,
+  usedReceiptIds = new Set(),
   revokedReceiptIds = new Set(),
   nowMs = Date.now(),
 }) {
@@ -288,11 +335,13 @@ export function consumeChallengeAndAuthorize({
     operatorPublicKeyPem,
     expectedContext,
     consumedNonces,
+    usedReceiptIds,
     revokedReceiptIds,
     nowMs,
   });
   if (!res.ok) return res;
   consumedNonces.add(receipt.challengeNonce);
+  usedReceiptIds.add(receipt.receiptId);
   return {
     ok: true,
     authorization: {
@@ -309,34 +358,49 @@ export function consumeChallengeAndAuthorize({
       expiresAt: receipt.expiresAt,
       mode: 'INDEPENDENT_KEY_SIGNED',
       valid: true,
+      receipt: JSON.parse(JSON.stringify(receipt)),
+      challenge: JSON.parse(JSON.stringify(challenge)),
     },
   };
 }
 
 export function evaluateAuthorizationValidity({
   authRecord,
+  operatorPublicKeyPem,
   expectedContext,
   revokedReceiptIds = new Set(),
   nowMs = Date.now(),
 }) {
+  if (!isSafeTimestamp(nowMs)) {
+    return { ok: false, reason: 'INVALID_TIMESTAMP' };
+  }
   if (!authRecord || typeof authRecord !== 'object' || authRecord.valid !== true) {
     return { ok: false, reason: 'AUTHORIZATION_INVALID' };
   }
   if (authRecord.mode !== 'INDEPENDENT_KEY_SIGNED') {
     return { ok: false, reason: 'INDEPENDENT_AUTHORITY_REQUIRED' };
   }
-  if (revokedReceiptIds.has(authRecord.receiptId)) {
-    return { ok: false, reason: 'AUTHORIZATION_REVOKED' };
+  if (!authRecord.receipt || !authRecord.challenge) {
+    return { ok: false, reason: 'MISSING_CRYPTOGRAPHIC_PROVENANCE' };
   }
-  if (!Number.isSafeInteger(authRecord.expiresAt) || nowMs >= authRecord.expiresAt) {
-    return { ok: false, reason: 'AUTHORIZATION_EXPIRED' };
+  const recheck = verifyAuthorizationReceipt({
+    receipt: authRecord.receipt,
+    challenge: authRecord.challenge,
+    operatorPublicKeyPem,
+    expectedContext,
+    revokedReceiptIds,
+    nowMs,
+    checkChallengeConsumption: false,
+    checkChallengeExpiry: false,
+    checkReceiptIdUniqueness: false,
+  });
+  if (!recheck.ok) return recheck;
+  if (
+    authRecord.receiptId !== authRecord.receipt.receiptId ||
+    authRecord.challengeNonce !== authRecord.receipt.challengeNonce ||
+    authRecord.contextDigest !== authRecord.receipt.contextDigest
+  ) {
+    return { ok: false, reason: 'AUTHORIZATION_PROVENANCE_MISMATCH' };
   }
-  const expectedDigest = computeAuthorizationContextDigest(expectedContext);
-  if (authRecord.projectId !== expectedContext.projectId) return { ok: false, reason: 'CROSS_PROJECT_SUBSTITUTION' };
-  if (authRecord.revision !== expectedContext.revision) return { ok: false, reason: 'REVISION_MISMATCH' };
-  if (authRecord.contractId !== expectedContext.contractId) return { ok: false, reason: 'CONTRACT_MISMATCH' };
-  if (authRecord.action !== expectedContext.action) return { ok: false, reason: 'ACTION_MISMATCH' };
-  if (authRecord.scope !== expectedContext.scope) return { ok: false, reason: 'SCOPE_MISMATCH' };
-  if (authRecord.contextDigest !== expectedDigest) return { ok: false, reason: 'CONTEXT_DIGEST_MISMATCH' };
   return { ok: true, reason: 'INDEPENDENT_AUTHORIZATION_VALID' };
 }

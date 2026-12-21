@@ -22,6 +22,7 @@ import {
 // These do NOT represent actual human authorization.
 const opKeys = crypto.generateKeyPairSync('ed25519');
 const opPubPem = opKeys.publicKey.export({ type: 'spki', format: 'pem' }).toString();
+const opPrivPem = opKeys.privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
 const otherKeys = crypto.generateKeyPairSync('ed25519');
 const otherPubPem = otherKeys.publicKey.export({ type: 'spki', format: 'pem' }).toString();
 const rsaKeys = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -69,6 +70,7 @@ const context = {
 const now = 1000;
 const challenge = createAuthorizationChallenge({ ...context, ttlMs: 60000, nowMs: now });
 const consumed = new Set();
+const usedReceiptIds = new Set();
 const revoked = new Set();
 let fixturesPassed = 0;
 
@@ -80,12 +82,14 @@ const r1 = consumeChallengeAndAuthorize({
   operatorPublicKeyPem: opPubPem,
   expectedContext: context,
   consumedNonces: consumed,
+  usedReceiptIds,
   revokedReceiptIds: revoked,
   nowMs: now + 100,
 });
 assert.equal(r1.ok, true);
 assert.equal(consumed.has(challenge.challengeNonce), true);
-assert.equal(evaluateAuthorizationValidity({ authRecord: r1.authorization, expectedContext: context, revokedReceiptIds: revoked, nowMs: now + 100 }).ok, true);
+assert.equal(usedReceiptIds.has(validReceipt.receiptId), true);
+assert.equal(evaluateAuthorizationValidity({ authRecord: r1.authorization, operatorPublicKeyPem: opPubPem, expectedContext: context, revokedReceiptIds: revoked, nowMs: now + 100 }).ok, true);
 fixturesPassed++;
 
 // 2. Replay of consumed challenge rejected
@@ -176,12 +180,12 @@ fixturesPassed++;
 
 // 9. Expired & revoked authorization validity
 assert.equal(
-  evaluateAuthorizationValidity({ authRecord: r1.authorization, expectedContext: context, revokedReceiptIds: revoked, nowMs: now + 70000 }).reason,
+  evaluateAuthorizationValidity({ authRecord: r1.authorization, operatorPublicKeyPem: opPubPem, expectedContext: context, revokedReceiptIds: revoked, nowMs: now + 70000 }).reason,
   'AUTHORIZATION_EXPIRED'
 );
 revoked.add(r1.authorization.receiptId);
 assert.equal(
-  evaluateAuthorizationValidity({ authRecord: r1.authorization, expectedContext: context, revokedReceiptIds: revoked, nowMs: now + 100 }).reason,
+  evaluateAuthorizationValidity({ authRecord: r1.authorization, operatorPublicKeyPem: opPubPem, expectedContext: context, revokedReceiptIds: revoked, nowMs: now + 100 }).reason,
   'AUTHORIZATION_REVOKED'
 );
 fixturesPassed++;
@@ -214,18 +218,82 @@ assert.equal(
 );
 fixturesPassed++;
 
-// 11. Failed consume leaves consumedNonces unchanged
+// 11. Failed consume leaves consumedNonces and usedReceiptIds unchanged
 const sizeBefore = consumed.size;
+const usedBefore = usedReceiptIds.size;
 const badConsume = consumeChallengeAndAuthorize({
   receipt: tampered,
   challenge: ch2,
   operatorPublicKeyPem: opPubPem,
   expectedContext: context,
   consumedNonces: consumed,
+  usedReceiptIds,
   nowMs: now + 10,
 });
 assert.equal(badConsume.ok, false);
 assert.equal(consumed.size, sizeBefore);
+assert.equal(usedReceiptIds.size, usedBefore);
 fixturesPassed++;
 
-console.log(JSON.stringify({ ok: true, milestone: '4.5-B', algorithm: 'Ed25519', fixturesPassed }, null, 2));
+// 12. B-IR-001: PKCS#8 private key PEM rejected by validateOperatorPublicKey
+assert.equal(validateOperatorPublicKey(opPrivPem).reason, 'PRIVATE_KEY_REJECTED');
+fixturesPassed++;
+
+// 13. B-IR-002: Non-canonical Base64 signature with trailing garbage rejected
+const nonCanonReceipt = signFixtureReceipt({ challenge: ch2, nowMs: now });
+nonCanonReceipt.signature = `${nonCanonReceipt.signature}!!!`;
+assert.equal(
+  verifyAuthorizationReceipt({ receipt: nonCanonReceipt, challenge: ch2, operatorPublicKeyPem: opPubPem, expectedContext: context, consumedNonces: consumed, nowMs: now + 10 }).reason,
+  'MALFORMED_SIGNATURE'
+);
+fixturesPassed++;
+
+// 14. B-IR-003: Invalid nowMs (NaN) rejected across verification and validity evaluation
+assert.equal(
+  verifyAuthorizationReceipt({ receipt: signFixtureReceipt({ challenge: ch2, nowMs: now }), challenge: ch2, operatorPublicKeyPem: opPubPem, expectedContext: context, consumedNonces: consumed, nowMs: NaN }).reason,
+  'INVALID_TIMESTAMP'
+);
+assert.equal(
+  evaluateAuthorizationValidity({ authRecord: r1.authorization, operatorPublicKeyPem: opPubPem, expectedContext: context, nowMs: NaN }).reason,
+  'INVALID_TIMESTAMP'
+);
+fixturesPassed++;
+
+// 15. B-IR-004: Receipt claiming issuance before challenge rejected
+const earlyReceipt = signFixtureReceipt({ challenge: ch2, nowMs: now - 500 });
+assert.equal(
+  verifyAuthorizationReceipt({ receipt: earlyReceipt, challenge: ch2, operatorPublicKeyPem: opPubPem, expectedContext: context, consumedNonces: consumed, nowMs: now + 10 }).reason,
+  'RECEIPT_CHRONOLOGY_INVALID'
+);
+fixturesPassed++;
+
+// 16. B-IR-005: Fabricated authorization record without signed receipt rejected
+const fabricatedAuth = { ...context, receiptId: 'fake', mode: 'INDEPENDENT_KEY_SIGNED', valid: true, expiresAt: now + 60000 };
+assert.equal(
+  evaluateAuthorizationValidity({ authRecord: fabricatedAuth, operatorPublicKeyPem: opPubPem, expectedContext: context, nowMs: now + 10 }).reason,
+  'MISSING_CRYPTOGRAPHIC_PROVENANCE'
+);
+fixturesPassed++;
+
+// 17. B-IR-006: Duplicate receiptId across distinct challenges rejected without mutating state
+const dupIdReceipt = signFixtureReceipt({ challenge: ch2, receiptId: 'rcpt-1', nowMs: now });
+const usedBeforeDup = usedReceiptIds.size;
+const dupRes = consumeChallengeAndAuthorize({
+  receipt: dupIdReceipt,
+  challenge: ch2,
+  operatorPublicKeyPem: opPubPem,
+  expectedContext: context,
+  consumedNonces: consumed,
+  usedReceiptIds,
+  nowMs: now + 10,
+});
+assert.equal(dupRes.reason, 'DUPLICATE_RECEIPT_ID');
+assert.equal(usedReceiptIds.size, usedBeforeDup);
+assert.equal(consumed.has(ch2.challengeNonce), false);
+fixturesPassed++;
+
+// 18. B-IR-007: Safe expiration arithmetic overflow rejected
+assert.throws(() => createAuthorizationChallenge({ ...context, ttlMs: 10, nowMs: Number.MAX_SAFE_INTEGER }), /TIMESTAMP_OVERFLOW/);
+fixturesPassed++;
+
+console.log(JSON.stringify({ ok: true, milestone: '4.5-B-corrective', algorithm: 'Ed25519', fixturesPassed }, null, 2));
