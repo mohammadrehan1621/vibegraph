@@ -1,0 +1,40 @@
+﻿diff --git a/mcp-server/src/index.ts b/mcp-server/src/index.ts
+index 51003fb..e7e5b68 100644
+--- a/mcp-server/src/index.ts
++++ b/mcp-server/src/index.ts
+@@ -231,6 +231,8 @@ import { existsSync, statSync, readdirSync, readFileSync } from 'node:fs';
+ import { isAbsolute } from 'node:path';
+ import {
+   canonicalizeWorkspace,
++  beginVerificationOperation,
++  completeVerificationOperation,
+   computeTaskState,
+   getGitState,
+   getNextAuthorizedAction,
+@@ -352,6 +354,10 @@ server.tool(
+       }
+     }
+ 
++    let operationRecord: { operationId: string; contractHash: string | null } | null = null;
++    if (taskId && gateId) {
++      operationRecord = beginVerificationOperation(projectDir, { taskId, gateId });
++    }
+     const start = Date.now();
+     let passed = false;
+     let exitCode = 0;
+@@ -422,6 +428,15 @@ server.tool(
+         artifactHashes,
+       });
+       receiptId = receipt.receiptId;
++      if (operationRecord) {
++        completeVerificationOperation(projectDir, {
++          taskId,
++          gateId,
++          operationId: operationRecord.operationId,
++          contractHash: operationRecord.contractHash,
++          receiptId,
++        });
++      }
+     }
+ 
+     return {
