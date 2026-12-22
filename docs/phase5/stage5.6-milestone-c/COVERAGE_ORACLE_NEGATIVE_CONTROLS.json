@@ -1,0 +1,35 @@
+{
+  "schema": "vibegraph.stage5.6.mc.negative-controls.v1",
+  "controls": [
+    {
+      "id": "ORACLE-NEG-CTRL-OMIT",
+      "description": "Deliberately incomplete selection omitting required check-b",
+      "detected": true,
+      "oracle": {
+        "requiredCount": 2,
+        "missedCount": 1,
+        "failedCount": 0,
+        "missed": [
+          "check-b"
+        ],
+        "failed": [],
+        "accepted": false
+      }
+    },
+    {
+      "id": "ORACLE-NEG-CTRL-STALE",
+      "description": "Stale evidence must not be silently classified as validly preserved",
+      "detected": true,
+      "oracle": {
+        "requiredCount": 2,
+        "missedCount": 1,
+        "failedCount": 0,
+        "missed": [
+          "check-a"
+        ],
+        "failed": [],
+        "accepted": false
+      }
+    }
+  ]
+}

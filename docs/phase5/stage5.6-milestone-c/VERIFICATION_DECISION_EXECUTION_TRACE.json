@@ -1,0 +1,38 @@
+{
+  "schema": "vibegraph.stage5.6.mc.decision-trace.v1",
+  "graphDigest": "409165689e5a1113501e5c7a340cf67be6ae35ac263445751595a78991e8c4e0",
+  "plannerSucceeded": true,
+  "planSummary": {
+    "planDigest": "cafdee03df4d19782f2a37de3ddc7e211e34ce5cc83aab05dd76c2a52913135f",
+    "itemCount": 3
+  },
+  "baselineBExecuted": [
+    "check-a.mjs",
+    "check-b.mjs",
+    "check-docs.mjs"
+  ],
+  "baselineCDecision": {
+    "gate:a": "VALIDLY_PRESERVED",
+    "gate:b": "VALIDLY_PRESERVED",
+    "gate:docs": "VALIDLY_PRESERVED"
+  },
+  "baselineCExecuted": [
+    "check-docs.mjs"
+  ],
+  "independentOracleAfterDocs": {
+    "requiredCount": 3,
+    "missedCount": 0,
+    "failedCount": 0,
+    "missed": [],
+    "failed": [],
+    "accepted": true
+  },
+  "continuityProbe": {
+    "taskId": "MC-AW08-TASK",
+    "startedOperationId": "4c28e25a-fb0e-4ccc-80dd-3bd097a9d993",
+    "independentProcessInFlightCount": 0,
+    "unresolvedVisible": false,
+    "recoveryLatencyMs": 107.0129,
+    "totalMs": 211.0872
+  }
+}

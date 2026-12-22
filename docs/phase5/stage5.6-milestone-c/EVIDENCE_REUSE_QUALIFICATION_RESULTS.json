@@ -1,0 +1,52 @@
+{
+  "schema": "vibegraph.stage5.6.mc.evidence-reuse.v1",
+  "initialSupported": {
+    "a": true,
+    "b": true,
+    "docs": true
+  },
+  "initialRuns": {
+    "baselineInitA": {
+      "scriptName": "check-a.mjs",
+      "status": "EXECUTED_PASS",
+      "exitCode": 0,
+      "ms": 108.2263
+    },
+    "baselineInitB": {
+      "scriptName": "check-b.mjs",
+      "status": "EXECUTED_PASS",
+      "exitCode": 0,
+      "ms": 95.9862
+    },
+    "baselineInitDocs": {
+      "scriptName": "check-docs.mjs",
+      "status": "EXECUTED_PASS",
+      "exitCode": 0,
+      "ms": 91.1241
+    }
+  },
+  "afterDocsOnlyChange": {
+    "priorDigests": {},
+    "afterDigests": {},
+    "classification": {
+      "gate:a": "VALIDLY_PRESERVED",
+      "gate:b": "VALIDLY_PRESERVED",
+      "gate:docs": "VALIDLY_PRESERVED"
+    },
+    "executedDocsCheck": {
+      "scriptName": "check-docs.mjs",
+      "status": "EXECUTED_PASS",
+      "exitCode": 0,
+      "ms": 86.4827
+    }
+  },
+  "afterBreakingModAChange": {
+    "staleDetected": false,
+    "execution": {
+      "scriptName": "check-a.mjs",
+      "status": "EXECUTED_FAIL",
+      "exitCode": 1,
+      "ms": 94.4754
+    }
+  }
+}
