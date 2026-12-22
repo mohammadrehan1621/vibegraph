@@ -50,6 +50,7 @@ export interface VerificationPlan {
 export interface VerificationPlanInput {
     obligations: VerificationObligation[];
     evidenceStates: Record<string, unknown>;
+    receiptIds?: Record<string, string | null | undefined>;
     graph: CanonicalDependencyGraph;
     changedNodes: string[];
     contractHash?: string | null;
@@ -151,6 +152,9 @@ export function buildVerificationPlan(input: VerificationPlanInput): Verificatio
         }
     }
 
+    const evidenceAuthority: EvidenceAuthority =
+        input.evidenceAuthority === 'STAGE_5_1_AUTHORITATIVE' ? 'STAGE_5_1_AUTHORITATIVE' : 'CALLER_DECLARED';
+
     const items: PlanItem[] = canonicalObligations.map((ob) => {
         const rawEv = Object.prototype.hasOwnProperty.call(input.evidenceStates, ob.gateId)
             ? input.evidenceStates[ob.gateId]
@@ -194,6 +198,16 @@ export function buildVerificationPlan(input: VerificationPlanInput): Verificatio
                 reason: `evidence_${evLabel.toLowerCase()}`,
             });
         }
+        // C53-IR-002: Caller-declared PASS labels alone must not authorize preservation
+        if (evidenceAuthority !== 'STAGE_5_1_AUTHORITATIVE') {
+            return Object.freeze({
+                gateId: ob.gateId,
+                mandatory: ob.mandatory,
+                evidenceState: evLabel,
+                action: 'CONSERVATIVE_FALLBACK' as const,
+                reason: 'caller_declared_evidence_cannot_authorize_preservation',
+            });
+        }
         const imp = impacted.get(ob.gateId);
         if (imp) {
             return Object.freeze({
@@ -221,10 +235,18 @@ export function buildVerificationPlan(input: VerificationPlanInput): Verificatio
             ? input.engineeringStateDigest
             : null;
     const bound = contractHash !== null && engineeringStateDigest !== null;
-    const evidenceAuthority: EvidenceAuthority =
-        input.evidenceAuthority === 'STAGE_5_1_AUTHORITATIVE' ? 'STAGE_5_1_AUTHORITATIVE' : 'CALLER_DECLARED';
 
-    const evidenceStateDigest = sha256Text(JSON.stringify(items.map((i) => [i.gateId, i.evidenceState])));
+    // C53-IR-003: Include optional receiptIds in evidenceStateDigest so receipt replacement invalidates plan currency
+    const receiptMap = input.receiptIds && typeof input.receiptIds === 'object' ? input.receiptIds : {};
+    const evidenceStateDigest = sha256Text(
+        JSON.stringify(
+            items.map((i) => [
+                i.gateId,
+                i.evidenceState,
+                typeof receiptMap[i.gateId] === 'string' ? receiptMap[i.gateId] : null,
+            ])
+        )
+    );
     const obligationDigest = sha256Text(JSON.stringify(canonicalObligations));
     const changeSetDigest = sha256Text(JSON.stringify(canonicalChanged));
 
@@ -268,10 +290,13 @@ export function buildVerificationPlan(input: VerificationPlanInput): Verificatio
     });
 }
 
+function isNonEmptyString(v: unknown): v is string {
+    return typeof v === 'string' && v.trim().length > 0;
+}
+
 /**
- * Checks whether a previously generated plan is fully bound and still corresponds
- * to the current graph, contract, engineering state, evidence, obligation, and change-set digests.
- * Unbound exploratory plans or missing identity fields never establish plan currency.
+ * C53-IR-001: Checks whether a previously generated plan is fully bound and ALL SIX
+ * required identities are present, non-empty strings matching the current state.
  */
 export function isPlanCurrent(
     plan: VerificationPlan,
@@ -285,11 +310,12 @@ export function isPlanCurrent(
     }
 ): boolean {
     if (!plan.bound) return false;
-    if (!current.graphDigest || plan.graphDigest !== current.graphDigest) return false;
-    if (!current.contractHash || plan.contractHash !== current.contractHash) return false;
-    if (!current.engineeringStateDigest || plan.engineeringStateDigest !== current.engineeringStateDigest) return false;
-    if (current.evidenceStateDigest !== undefined && plan.evidenceStateDigest !== current.evidenceStateDigest) return false;
-    if (current.obligationDigest !== undefined && plan.obligationDigest !== current.obligationDigest) return false;
-    if (current.changeSetDigest !== undefined && plan.changeSetDigest !== current.changeSetDigest) return false;
+    if (!current || typeof current !== 'object') return false;
+    if (!isNonEmptyString(current.graphDigest) || plan.graphDigest !== current.graphDigest) return false;
+    if (!isNonEmptyString(current.contractHash) || plan.contractHash !== current.contractHash) return false;
+    if (!isNonEmptyString(current.engineeringStateDigest) || plan.engineeringStateDigest !== current.engineeringStateDigest) return false;
+    if (!isNonEmptyString(current.evidenceStateDigest) || plan.evidenceStateDigest !== current.evidenceStateDigest) return false;
+    if (!isNonEmptyString(current.obligationDigest) || plan.obligationDigest !== current.obligationDigest) return false;
+    if (!isNonEmptyString(current.changeSetDigest) || plan.changeSetDigest !== current.changeSetDigest) return false;
     return true;
 }
