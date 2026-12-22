@@ -517,6 +517,7 @@ server.tool(
         tool: z.string(),
         command: z.string().optional(),
         requiredArtifacts: z.array(z.string()).optional(),
+        verificationScope: z.object({ inputs: z.array(z.string()).min(1) }).optional(),
       })
     ),
     allowScopeShrink: z.boolean().optional(),

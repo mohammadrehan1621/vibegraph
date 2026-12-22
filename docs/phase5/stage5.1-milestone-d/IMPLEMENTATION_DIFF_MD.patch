@@ -1,0 +1,12 @@
+﻿diff --git a/mcp-server/src/index.ts b/mcp-server/src/index.ts
+index 20e92d0..51003fb 100644
+--- a/mcp-server/src/index.ts
++++ b/mcp-server/src/index.ts
+@@ -517,6 +517,7 @@ server.tool(
+         tool: z.string(),
+         command: z.string().optional(),
+         requiredArtifacts: z.array(z.string()).optional(),
++        verificationScope: z.object({ inputs: z.array(z.string()).min(1) }).optional(),
+       })
+     ),
+     allowScopeShrink: z.boolean().optional(),
