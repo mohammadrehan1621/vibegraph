@@ -1,0 +1,99 @@
+{
+  "experimentId": "VG-S51-MA-EMPIRICAL-001",
+  "executedAt": "2026-12-22T06:21:14.333Z",
+  "nodeVersion": "v26.7.0",
+  "enforcementModule": "mcp-server/dist/enforcement.js",
+  "baselineCommit": "31382913e7d82c26d2134ae16e713b477c964f38",
+  "publicDistributionCheckpoint": "0e0d0c52e7a5a5521d920a5a17e674121146ce45",
+  "totalScenarios": 8,
+  "scenarios": [
+    {
+      "scenario": "S0_baseline_no_change",
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "beforeGateStatus": "PASS",
+      "afterStatus": "VERIFIED_COMPLETE",
+      "afterGateStatus": "PASS",
+      "afterReason": null,
+      "gitCommitChanged": false,
+      "gitDirtyChanged": false,
+      "workingTreeDigestChanged": false
+    },
+    {
+      "scenario": "S1_relevant_source_change",
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "beforeGateStatus": "PASS",
+      "afterStatus": "INCOMPLETE",
+      "afterGateStatus": "STALE",
+      "afterReason": "Source/git state changed after verification",
+      "gitCommitChanged": false,
+      "gitDirtyChanged": true,
+      "workingTreeDigestChanged": true
+    },
+    {
+      "scenario": "S2_unrelated_docs_change",
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "beforeGateStatus": "PASS",
+      "afterStatus": "INCOMPLETE",
+      "afterGateStatus": "STALE",
+      "afterReason": "Source/git state changed after verification",
+      "gitCommitChanged": false,
+      "gitDirtyChanged": true,
+      "workingTreeDigestChanged": true
+    },
+    {
+      "scenario": "S3_unrelated_ui_asset_change",
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "beforeGateStatus": "PASS",
+      "afterStatus": "INCOMPLETE",
+      "afterGateStatus": "STALE",
+      "afterReason": "Source/git state changed after verification",
+      "gitCommitChanged": false,
+      "gitDirtyChanged": true,
+      "workingTreeDigestChanged": true
+    },
+    {
+      "scenario": "S4_shared_transitive_dependency_change",
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "beforeGateStatus": "PASS",
+      "afterStatus": "INCOMPLETE",
+      "afterGateStatus": "STALE",
+      "afterReason": "Source/git state changed after verification",
+      "gitCommitChanged": false,
+      "gitDirtyChanged": true,
+      "workingTreeDigestChanged": true
+    },
+    {
+      "scenario": "S5_unrelated_untracked_file",
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "beforeGateStatus": "PASS",
+      "afterStatus": "INCOMPLETE",
+      "afterGateStatus": "STALE",
+      "afterReason": "Source/git state changed after verification",
+      "gitCommitChanged": false,
+      "gitDirtyChanged": true,
+      "workingTreeDigestChanged": true
+    },
+    {
+      "scenario": "S6_global_manifest_change",
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "beforeGateStatus": "PASS",
+      "afterStatus": "INCOMPLETE",
+      "afterGateStatus": "STALE",
+      "afterReason": "Source/git state changed after verification",
+      "gitCommitChanged": false,
+      "gitDirtyChanged": true,
+      "workingTreeDigestChanged": true
+    },
+    {
+      "scenario": "S7_commit_touching_only_docs",
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "beforeGateStatus": "PASS",
+      "afterStatus": "INCOMPLETE",
+      "afterGateStatus": "STALE",
+      "afterReason": "Source/git state changed after verification",
+      "gitCommitChanged": true,
+      "gitDirtyChanged": false,
+      "workingTreeDigestChanged": false
+    }
+  ]
+}
