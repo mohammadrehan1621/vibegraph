@@ -556,7 +556,7 @@ export interface LoadOperationsResult {
 export function loadOperationsSafe(
     projectDir: string,
     taskId: string,
-    validReceiptIds?: Set<string>
+    validReceiptsById?: Map<string, any>
 ): LoadOperationsResult {
     const p = opsPath(projectDir, taskId);
     const inFlight = new Map<string, VerificationOperationRecord>();
@@ -590,15 +590,26 @@ export function loadOperationsSafe(
             inFlight.set(rec.gateId, rec);
             continue;
         }
-        // E54-IR-003: Require matching taskId, gateId, contractHash, and existing receiptId when closing
-        const receiptOk =
-            typeof comp.receiptId === 'string' &&
-            comp.receiptId.trim().length > 0 &&
-            (!validReceiptIds || validReceiptIds.has(comp.receiptId));
         const metaOk =
             comp.gateId === rec.gateId &&
             (comp.taskId === undefined || comp.taskId === rec.taskId) &&
             (comp.contractHash === undefined || comp.contractHash === rec.contractHash);
+        let receiptOk = typeof comp.receiptId === 'string' && comp.receiptId.trim().length > 0;
+        if (receiptOk && validReceiptsById) {
+            const r = validReceiptsById.get(comp.receiptId!);
+            if (!r) {
+                receiptOk = false;
+            } else {
+                const receiptMatchesOp =
+                    r.gateId === rec.gateId &&
+                    (r.taskId === undefined || r.taskId === rec.taskId) &&
+                    (r.contractHash === undefined || r.contractHash === rec.contractHash) &&
+                    (rec.gitCommit === undefined || r.gitCommit === undefined || r.gitCommit === rec.gitCommit) &&
+                    (rec.gitDirty === undefined || r.gitDirty === undefined || r.gitDirty === rec.gitDirty) &&
+                    (rec.workingTreeDigest === undefined || r.workingTreeDigest === undefined || (r.workingTreeDigest ?? null) === (rec.workingTreeDigest ?? null));
+                if (!receiptMatchesOp) receiptOk = false;
+            }
+        }
         if (!receiptOk || !metaOk) {
             inFlight.set(rec.gateId, rec);
         }
@@ -656,8 +667,11 @@ export function computeTaskState(projectDir: string, taskId: string) {
     }
     const contract = loadContract(projectDir, taskId);
     const { receipts, corruptLines } = loadReceiptsSafe(projectDir, taskId);
-    const validReceiptIds = new Set<string>(receipts.map((r) => r.receiptId).filter((x): x is string => typeof x === 'string'));
-    const { inFlight, corruptLines: opsCorruptLines } = loadOperationsSafe(projectDir, taskId, validReceiptIds);
+    const validReceiptsById = new Map<string, any>();
+    for (const r of receipts) {
+        if (typeof r.receiptId === 'string') validReceiptsById.set(r.receiptId, r);
+    }
+    const { inFlight, corruptLines: opsCorruptLines } = loadOperationsSafe(projectDir, taskId, validReceiptsById);
     const currentGit = getGitState(projectDir);
     const gateStates: Record<string, any> = {};
     if (corruptLines.length > 0) {
