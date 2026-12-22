@@ -71,18 +71,26 @@ Neither a passing gate nor a valid authorization receipt implies `SCIENTIFIC_SUP
 ## 6. Residual Qualifications
 
 ### Stage 5.5 Residual Qualifications (`S55-Q01`–`S55-Q04`)
-- **S55-Q01:** Independent authority relies on external custody of the operator private key; compromise of the operator key or trusted startup configuration defeats key-based separation.
-- **S55-Q02:** Cryptographic verification of an approval receipt does not independently observe physical human comprehension or intent.
-- **S55-Q03:** Bounded research conclusion applies to the investigated authority fixtures and accepted Phase 4.5 / Stage 5.1–5.4 boundaries, not unexamined threat models.
-- **S55-Q04:** Clean-worktree executions recorded in Milestone C were agent-executed and preserved with SHA-256 manifests; independent third-party reproduction uses the packaged `REPRODUCTION_INSTRUCTIONS.md`.
+
+- **S55-Q01 — Cryptographic authority boundary:** Signing-key correspondence does not establish human presence, human understanding or independent factual correctness.
+- **S55-Q02 — Integrated authority boundary:** End-to-end correspondence between Phase 4.5 operator authorization and Stage 5.1–5.4 completion evaluation is not newly established by Milestone C.
+- **S55-Q03 — Evaluator and evidence boundary:** Multi-evaluator orchestration remains experimental. Evaluator agreement does not establish correctness. Complete evidence-limitation coverage remains unestablished.
+- **S55-Q04 — External trust boundary:** Key custody, runtime integrity, trusted state and founder judgment remain external trust dependencies. Absolute independence is not established.
+
+### Supplementary Qualifications (`S55-SQ01`–`S55-SQ04`, Preserved from v1.0 Record)
+
+- **S55-SQ01:** Independent authority relies on external custody of the operator private key; compromise of the operator key or trusted startup configuration defeats key-based separation.
+- **S55-SQ02:** Cryptographic verification of an approval receipt does not independently observe physical human comprehension or intent.
+- **S55-SQ03:** Bounded research conclusion applies to the investigated authority fixtures and accepted Phase 4.5 / Stage 5.1–5.4 boundaries, not unexamined threat models.
+- **S55-SQ04:** Clean-worktree executions recorded in Milestone C were agent-executed and preserved with SHA-256 manifests; independent third-party reproduction uses the packaged `REPRODUCTION_INSTRUCTIONS.md`.
 
 ### Preserved Stage 5.4 Residual Qualifications (`FR54-Q01`–`FR54-Q04`)
 All Stage 5.4 residual qualifications (`FR54-Q01`–`FR54-Q04`) remain preserved unchanged as recorded in the Stage 5.4 founder acceptance commit `d096afe981fb14edf0ad831be7bed727ebd3ef9c`.
 
 ## 7. Evidence Provenance
 
-- **Independently inspected artifacts:** Phase 4.5 source (`src/governance/independent-authority.mjs`), historical test source (`src/governance/test-stage4.5-authority.mjs`), and empty production diff against Stage 5.4 (`d096afe981fb14edf0ad831be7bed727ebd3ef9c..9311dc3ff4d2d0aaea3021aeda768ac99cbc0a0d`).
-- **Agent-executed evidence:** Milestone A (`11/11`), Milestone B (`4/4`), Milestone C (`7/7`, clean worktree `EXIT_CODE=0` + `2/2` PASS) archives and logs.
+- **Agent-executed Git verification (not independent third-party Git verification):** The comparison command `git diff --name-status d096afe981fb14edf0ad831be7bed727ebd3ef9c..9311dc3ff4d2d0aaea3021aeda768ac99cbc0a0d -- mcp-server/src src/governance` and full diff were executed by the agent; captured command, output, exit status, and changed-path count (`0`) are recorded in `PRODUCTION_PRESERVATION_DIFF.txt`.
+- **Independent archive inspection vs. agent-executed evidence:** Independent review covers inspection of packaged archive contents and manifests, not independent third-party Git execution. Milestone A (`11/11`), Milestone B (`4/4`), and Milestone C (`7/7`, clean worktree `EXIT_CODE=0` + `2/2` PASS) archives and logs were agent-executed and preserved with SHA-256 manifests.
 
 ## 8. Mandatory Final Status Flags
 
