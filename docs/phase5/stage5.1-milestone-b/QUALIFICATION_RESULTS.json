@@ -1,0 +1,117 @@
+{
+  "suite": "VG-S51-MB-SCOPED-EVIDENCE",
+  "executedAt": "2026-12-22T06:30:05.343Z",
+  "nodeVersion": "v26.7.0",
+  "gitHead": "096022fbdf64d7f5f24dd8a7cf96e9a7e04c1064",
+  "enforcementModulePath": "mcp-server/dist/enforcement.js",
+  "enforcementModuleSha256": "422d9d4148198fb32e72dc41256abee4c57b004366ee73641f0e6ab2a0601666",
+  "totalScenarios": 11,
+  "passedScenarios": 11,
+  "results": [
+    {
+      "id": "MB-01_default_whole_project_invalidates_docs",
+      "pass": true,
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "afterStatus": "INCOMPLETE",
+      "afterGateStatus": "STALE",
+      "scopeMode": "WHOLE_PROJECT",
+      "reason": "Source/git state changed after verification"
+    },
+    {
+      "id": "MB-02_scoped_preserves_on_unrelated_docs",
+      "pass": true,
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "afterStatus": "VERIFIED_COMPLETE",
+      "afterGateStatus": "PASS",
+      "scopeMode": "SCOPED_VERIFIED",
+      "reason": null,
+      "detail": {
+        "functionalBehaviorPreserved": true
+      }
+    },
+    {
+      "id": "MB-03_scoped_preserves_on_unrelated_untracked",
+      "pass": true,
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "afterStatus": "VERIFIED_COMPLETE",
+      "afterGateStatus": "PASS",
+      "scopeMode": "SCOPED_VERIFIED",
+      "reason": null
+    },
+    {
+      "id": "MB-04_scoped_preserves_on_docs_only_commit",
+      "pass": true,
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "afterStatus": "VERIFIED_COMPLETE",
+      "afterGateStatus": "PASS",
+      "scopeMode": "SCOPED_VERIFIED",
+      "reason": null
+    },
+    {
+      "id": "MB-05_scoped_invalidates_direct_source",
+      "pass": true,
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "afterStatus": "INCOMPLETE",
+      "afterGateStatus": "STALE",
+      "scopeMode": "SCOPED_VERIFIED",
+      "reason": "Scoped source/dependency/config state changed after verification",
+      "detail": {
+        "functionalBehaviorChanged": true
+      }
+    },
+    {
+      "id": "MB-06_scoped_invalidates_level2_dep",
+      "pass": true,
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "afterStatus": "INCOMPLETE",
+      "afterGateStatus": "STALE",
+      "scopeMode": "SCOPED_VERIFIED",
+      "reason": "Scoped source/dependency/config state changed after verification"
+    },
+    {
+      "id": "MB-07_scoped_invalidates_level3_transitive_dep",
+      "pass": true,
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "afterStatus": "INCOMPLETE",
+      "afterGateStatus": "STALE",
+      "scopeMode": "SCOPED_VERIFIED",
+      "reason": "Scoped source/dependency/config state changed after verification",
+      "detail": {
+        "level3FunctionalBehaviorChanged": true
+      }
+    },
+    {
+      "id": "MB-08_scoped_invalidates_global_package_json",
+      "pass": true,
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "afterStatus": "INCOMPLETE",
+      "afterGateStatus": "STALE",
+      "scopeMode": "SCOPED_VERIFIED",
+      "reason": "Scoped source/dependency/config state changed after verification"
+    },
+    {
+      "id": "MB-09_scope_revision_invalidates_prior_receipt",
+      "pass": true,
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "afterStatus": "INCOMPLETE",
+      "afterGateStatus": "STALE",
+      "scopeMode": null,
+      "reason": "Contract revision mismatch (contractHash changed)"
+    },
+    {
+      "id": "MB-10_dynamic_import_triggers_fallback",
+      "pass": true,
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "afterStatus": "INCOMPLETE",
+      "afterGateStatus": "STALE",
+      "scopeMode": "WHOLE_PROJECT_FALLBACK",
+      "reason": "Source/git state changed after verification (fallback: src/codec/codec.mjs: Unsupported dynamic import() detected)"
+    },
+    {
+      "id": "MB-11_rejects_traversal_and_missing_inputs",
+      "pass": true,
+      "traversalReason": "Path traversal outside workspace rejected: ../outside.mjs",
+      "missingReason": "Declared scope input missing: src/does-not-exist.mjs"
+    }
+  ]
+}

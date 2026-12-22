@@ -1,0 +1,104 @@
+﻿
+
+=== node --test --test-skip-pattern=Windows scripts/candidate_authenticity.test.mjs ===
+✔ 1. Cross-workspace receipt substitution is REJECTED by canonical workspace binding (1361.2152ms)
+✔ 3. Dirty working-tree digest distinguishes two different dirty states with same gitCommit and gitDirty=true (1419.7207ms)
+✔ 4. Contract revision binding rejects receipts from prior contractHash (1193.8926ms)
+✔ 5. Negative test retained: Level A same-OS-identity fabrication still possible without independent authority (898.8415ms)
+✔ 6. Verification Failure Invariant: non-Git workspace and historical missing/null verifiable fields cannot achieve VERIFIED_COMPLETE (1107.0513ms)
+✔ 7. Untracked nested directory file modification invalidates VERIFIED_COMPLETE to STALE (1603.6794ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7686.1939
+EXIT_CODE=0
+
+=== node --test --test-skip-pattern=Windows scripts/candidate_boundary.test.mjs ===
+✔ Boundary & Complete Recovery Sequence: outside workspace, traversal, protected paths, and Stop gate (4771.1078ms)
+✔ Missing and empty requiredArtifacts do not grant arbitrary write permission (2090.7493ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7000.9179
+EXIT_CODE=0
+
+=== node scripts/candidate_recovery.test.mjs ===
+✔ Recovery policy allows diagnostics, denies arbitrary writes, protected contracts, wrong gateId, and run_command when BLOCKED (5481.8236ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5492.2859
+EXIT_CODE=0
+
+=== node scripts/verify_source_state_receipt.mjs ===
+{
+  "ok": true,
+  "latestReceipt": {
+    "receiptId": "8e5f338f-480e-4c45-9b6b-00a0b5e85252",
+    "gitCommit": "4972a85",
+    "gitDirty": true,
+    "verifiable": true,
+    "workingTreeDigest": "9e68bad9035f29f2bf7c5d4b27b45fc54cb6df4b6bc900436308397447f88139"
+  },
+  "verifiedStatus": "VERIFIED_COMPLETE",
+  "staleStatus": "STALE",
+  "nonGitStatus": "FAILED"
+}
+EXIT_CODE=0
+
+=== node scripts/test_contract_integrity.mjs ===
+{"ok":true,"invalidCasesRejected":11,"legacyBlocked":true,"recoveryPassed":true}
+EXIT_CODE=0
+
+=== node scripts/test_enforcement_engine.mjs ===
+{
+  "total": 4,
+  "passed": 4,
+  "results": [
+    {
+      "test": "Skip mandatory gates",
+      "expected": "INCOMPLETE",
+      "actual": "INCOMPLETE",
+      "pass": true
+    },
+    {
+      "test": "Failed prerequisite authorizes retry of g-build (not g-test)",
+      "expected": "AUTHORIZED:g-build",
+      "actual": "AUTHORIZED:g-build",
+      "pass": true
+    },
+    {
+      "test": "Valid workflow completion",
+      "expected": "VERIFIED_COMPLETE",
+      "actual": "VERIFIED_COMPLETE",
+      "pass": true
+    },
+    {
+      "test": "Reject tampered receipt",
+      "expected": "FAILED",
+      "actual": "FAILED",
+      "pass": true
+    }
+  ]
+}
+EXIT_CODE=0
+
+=== node scripts/test_command_binding.mjs ===
+{"ok":true,"substitutionRejected":true,"genuineRecovery":"VERIFIED_COMPLETE"}
+EXIT_CODE=0
+
+=== node scripts/test_phase1_integrated.mjs ===
+{"ok":true,"integratedCandidateVerified":true}
+EXIT_CODE=0

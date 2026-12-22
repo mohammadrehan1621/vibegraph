@@ -1,7 +1,12 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
-import { join, resolve } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
+
+export interface VerificationScope {
+    inputs: string[];
+    globalConfigPatterns?: string[];
+}
 
 export interface GateSpec {
     gateId: string;
@@ -11,6 +16,7 @@ export interface GateSpec {
     tool: string;
     command?: string;
     requiredArtifacts?: string[];
+    verificationScope?: VerificationScope;
 }
 
 export interface TaskContract {
@@ -46,6 +52,188 @@ function sha256File(p: string): string | null {
     } catch {
         return null;
     }
+}
+
+const SUPPORTED_SOURCE_EXTS = new Set(['.js', '.mjs', '.cjs', '.ts', '.tsx', '.jsx']);
+const GLOBAL_CONFIG_EXACT = new Set([
+    'package.json',
+    'package-lock.json',
+    'tsconfig.json',
+    'pnpm-lock.yaml',
+    'yarn.lock',
+]);
+
+function isGlobalConfigFile(name: string): boolean {
+    if (GLOBAL_CONFIG_EXACT.has(name)) return true;
+    if (/^tsconfig\..+\.json$/i.test(name)) return true;
+    if (/\.config\.(js|mjs|cjs|ts)$/i.test(name)) return true;
+    if (/^\.env(\..+)?$/i.test(name)) return true;
+    return false;
+}
+
+function normalizeRelPosix(rel: string): string {
+    return rel.replace(/\\/g, '/').replace(/^\.\//, '');
+}
+
+function resolveInsideWorkspace(projectDir: string, relInput: string): { ok: true; abs: string; rel: string } | { ok: false; reason: string } {
+    if (typeof relInput !== 'string' || relInput.trim().length === 0) {
+        return { ok: false, reason: 'Empty scope input path' };
+    }
+    if (isAbsolute(relInput)) {
+        return { ok: false, reason: `Absolute scope path rejected: ${relInput}` };
+    }
+    const rootReal = (() => {
+        try { return realpathSync(resolve(projectDir)); } catch { return resolve(projectDir); }
+    })();
+    const candidate = resolve(rootReal, relInput);
+    const relCheck = relative(rootReal, candidate);
+    if (relCheck.startsWith('..') || isAbsolute(relCheck)) {
+        return { ok: false, reason: `Path traversal outside workspace rejected: ${relInput}` };
+    }
+    if (existsSync(candidate)) {
+        let realTarget: string;
+        try {
+            realTarget = realpathSync(candidate);
+        } catch {
+            return { ok: false, reason: `Unreadable realpath for scope input: ${relInput}` };
+        }
+        const realRel = relative(rootReal, realTarget);
+        if (realRel.startsWith('..') || isAbsolute(realRel)) {
+            return { ok: false, reason: `Symlink escape outside workspace rejected: ${relInput}` };
+        }
+        return { ok: true, abs: realTarget, rel: normalizeRelPosix(realRel) };
+    }
+    return { ok: true, abs: candidate, rel: normalizeRelPosix(relCheck) };
+}
+
+function extractStaticLocalImports(source: string): { ok: true; specifiers: string[] } | { ok: false; reason: string } {
+    // Conservative rejection of dynamic/uncertain dependency constructs
+    if (/\bimport\s*\(/.test(source)) {
+        return { ok: false, reason: 'Unsupported dynamic import() detected' };
+    }
+    if (/\brequire\s*\(\s*[^'"`\s)]/.test(source)) {
+        return { ok: false, reason: 'Unsupported non-literal require() detected' };
+    }
+    if (/\beval\s*\(|\bnew\s+Function\s*\(/.test(source)) {
+        return { ok: false, reason: 'Unsupported dynamic code evaluation detected' };
+    }
+    const specifiers: string[] = [];
+    const importRe = /(?:import|export)\s+(?:[^'"]*?\s+from\s+)?['"]([^'"]+)['"]/g;
+    const requireRe = /\brequire\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
+    let m: RegExpExecArray | null;
+    while ((m = importRe.exec(source)) !== null) {
+        if (m[1].startsWith('./') || m[1].startsWith('../')) specifiers.push(m[1]);
+    }
+    while ((m = requireRe.exec(source)) !== null) {
+        if (m[1].startsWith('./') || m[1].startsWith('../')) specifiers.push(m[1]);
+    }
+    return { ok: true, specifiers };
+}
+
+export function evaluateScopedEvidence(projectDir: string, scope: VerificationScope) {
+    if (!scope || typeof scope !== 'object' || !Array.isArray(scope.inputs) || scope.inputs.length === 0) {
+        return { supported: false, reason: 'Invalid or empty verificationScope.inputs' };
+    }
+
+    const closure = new Map<string, string>(); // rel -> sha256 or 'MISSING'
+    const queue: string[] = [];
+    const visited = new Set<string>();
+
+    for (const inp of scope.inputs) {
+        const res = resolveInsideWorkspace(projectDir, inp);
+        if (!res.ok) return { supported: false, reason: res.reason };
+        if (!existsSync(res.abs)) {
+            return { supported: false, reason: `Declared scope input missing: ${res.rel}` };
+        }
+        if (!statSync(res.abs).isFile()) {
+            return { supported: false, reason: `Declared scope input is not a file: ${res.rel}` };
+        }
+        queue.push(res.rel);
+    }
+
+    const MAX_CLOSURE_FILES = 250;
+    while (queue.length > 0) {
+        const rel = queue.shift()!;
+        if (visited.has(rel)) continue;
+        visited.add(rel);
+        if (visited.size > MAX_CLOSURE_FILES) {
+            return { supported: false, reason: `Dependency closure exceeded safe limit (${MAX_CLOSURE_FILES} files)` };
+        }
+        const resolved = resolveInsideWorkspace(projectDir, rel);
+        if (!resolved.ok) return { supported: false, reason: resolved.reason };
+        const hash = sha256File(resolved.abs);
+        if (!hash) {
+            return { supported: false, reason: `Unreadable file in scope closure: ${rel}` };
+        }
+        closure.set(resolved.rel, hash);
+
+        const dotIdx = resolved.rel.lastIndexOf('.');
+        const ext = dotIdx >= 0 ? resolved.rel.slice(dotIdx).toLowerCase() : '';
+        if (!SUPPORTED_SOURCE_EXTS.has(ext)) continue;
+
+        let text: string;
+        try {
+            text = readFileSync(resolved.abs, 'utf8');
+        } catch {
+            return { supported: false, reason: `Failed reading source file for dependency scan: ${rel}` };
+        }
+        const parsed = extractStaticLocalImports(text);
+        if (!parsed.ok) {
+            return { supported: false, reason: `${rel}: ${parsed.reason}` };
+        }
+        for (const spec of parsed.specifiers) {
+            const targetBase = normalizeRelPosix(join(dirname(resolved.rel), spec));
+            const candidates = [
+                targetBase,
+                `${targetBase}.mjs`,
+                `${targetBase}.js`,
+                `${targetBase}.cjs`,
+                `${targetBase}.ts`,
+                `${targetBase}.tsx`,
+                `${targetBase}.jsx`,
+                normalizeRelPosix(join(targetBase, 'index.js')),
+                normalizeRelPosix(join(targetBase, 'index.mjs')),
+                normalizeRelPosix(join(targetBase, 'index.ts')),
+            ];
+            let found: string | null = null;
+            for (const c of candidates) {
+                const check = resolveInsideWorkspace(projectDir, c);
+                if (!check.ok) return { supported: false, reason: check.reason };
+                if (existsSync(check.abs) && statSync(check.abs).isFile()) {
+                    found = check.rel;
+                    break;
+                }
+            }
+            if (!found) {
+                return { supported: false, reason: `Unresolved local import '${spec}' in ${rel}` };
+            }
+            if (!visited.has(found)) queue.push(found);
+        }
+    }
+
+    // Include root-level global config/manifest files deterministically
+    const globalHashes: Record<string, string> = {};
+    try {
+        const entries = readdirSync(projectDir).sort();
+        for (const entry of entries) {
+            if (!isGlobalConfigFile(entry)) continue;
+            const p = join(projectDir, entry);
+            const h = sha256File(p);
+            globalHashes[entry] = h || 'MISSING';
+        }
+    } catch {
+        return { supported: false, reason: 'Unable to enumerate root global config files' };
+    }
+
+    const sortedClosure = Array.from(closure.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+    const sortedGlobals = Object.entries(globalHashes).sort((a, b) => a[0].localeCompare(b[0]));
+    const payload = JSON.stringify({ closure: sortedClosure, globals: sortedGlobals });
+    return {
+        supported: true,
+        closureFiles: sortedClosure.map(([p]) => p),
+        globalConfigFiles: sortedGlobals.map(([p]) => p),
+        scopedDigest: sha256Text(payload),
+    };
 }
 
 export function getGitState(projectDir: string) {
@@ -151,6 +339,17 @@ export function getContractValidationErrors(input: any): string[] {
         if (!Array.isArray(g.dependsOn)) {
             errors.push(`gates[${i}].dependsOn must be an array`);
         }
+        if (g.verificationScope !== undefined) {
+            if (
+                !g.verificationScope ||
+                typeof g.verificationScope !== 'object' ||
+                !Array.isArray(g.verificationScope.inputs) ||
+                g.verificationScope.inputs.length === 0 ||
+                g.verificationScope.inputs.some((p: any) => typeof p !== 'string' || p.trim().length === 0)
+            ) {
+                errors.push(`gates[${i}].verificationScope.inputs must be a non-empty array of non-empty strings`);
+            }
+        }
     }
 
     const adj = new Map<string, string[]>();
@@ -254,17 +453,36 @@ export function loadReceipts(projectDir: string, taskId: string) {
 
 export function recordExecutionReceipt(projectDir: string, partial: any) {
     let contractHash = partial.contractHash ?? null;
-    if (!contractHash) {
-        try {
-            contractHash = loadContract(projectDir, partial.taskId)?.contractHash ?? null;
-        } catch {
-            contractHash = null;
+    let contract: any = null;
+    try {
+        contract = loadContract(projectDir, partial.taskId);
+        if (!contractHash) contractHash = contract?.contractHash ?? null;
+    } catch {
+        if (!contractHash) contractHash = null;
+    }
+    let scopeFields: Record<string, any> = {};
+    const gate = contract?.gates?.find((g: any) => g.gateId === partial.gateId);
+    if (gate?.verificationScope) {
+        const evalRes = evaluateScopedEvidence(projectDir, gate.verificationScope);
+        if (evalRes.supported) {
+            scopeFields = {
+                scopedSupported: true,
+                scopedDigest: evalRes.scopedDigest,
+                scopedClosure: evalRes.closureFiles,
+                scopedGlobalConfigs: evalRes.globalConfigFiles,
+            };
+        } else {
+            scopeFields = {
+                scopedSupported: false,
+                scopedFallbackReason: evalRes.reason,
+            };
         }
     }
     const base = {
         receiptId: randomUUID(),
         workspaceCanonical: canonicalizeWorkspace(projectDir),
         contractHash,
+        ...scopeFields,
         ...partial,
     };
     const receipt = { ...base, receiptHash: sha256Text(JSON.stringify(base)) };
@@ -321,9 +539,42 @@ export function computeTaskState(projectDir: string, taskId: string) {
             gateStates[g.gateId] = { status: 'FAIL', reason: `Source-state unverifiable: ${currentGit.reason || latest.reason || 'non-git or inaccessible'}`, receiptId: latest.receiptId };
             continue;
         }
-        if (currentGit.gitCommit !== latest.gitCommit || currentGit.gitDirty !== latest.gitDirty || currentGit.workingTreeDigest !== (latest.workingTreeDigest ?? null)) {
-            gateStates[g.gateId] = { status: 'STALE', reason: 'Source/git state changed after verification', receiptId: latest.receiptId };
-            continue;
+        let scopeMode = 'WHOLE_PROJECT';
+        let scopeFallbackReason: string | null = null;
+        if (g.verificationScope) {
+            const currentScope = evaluateScopedEvidence(projectDir, g.verificationScope);
+            if (currentScope.supported && latest.scopedSupported === true && typeof latest.scopedDigest === 'string') {
+                if (currentScope.scopedDigest !== latest.scopedDigest) {
+                    gateStates[g.gateId] = {
+                        status: 'STALE',
+                        scopeMode: 'SCOPED_VERIFIED',
+                        reason: 'Scoped source/dependency/config state changed after verification',
+                        receiptId: latest.receiptId,
+                    };
+                    continue;
+                }
+                scopeMode = 'SCOPED_VERIFIED';
+            } else {
+                scopeFallbackReason = !currentScope.supported
+                    ? currentScope.reason || 'Current scope evaluation unsupported'
+                    : latest.scopedFallbackReason || 'Historical or non-scoped receipt lacks valid scopedDigest';
+                if (currentGit.gitCommit !== latest.gitCommit || currentGit.gitDirty !== latest.gitDirty || currentGit.workingTreeDigest !== (latest.workingTreeDigest ?? null)) {
+                    gateStates[g.gateId] = {
+                        status: 'STALE',
+                        scopeMode: 'WHOLE_PROJECT_FALLBACK',
+                        scopeFallbackReason,
+                        reason: `Source/git state changed after verification (fallback: ${scopeFallbackReason})`,
+                        receiptId: latest.receiptId,
+                    };
+                    continue;
+                }
+                scopeMode = 'WHOLE_PROJECT_FALLBACK';
+            }
+        } else {
+            if (currentGit.gitCommit !== latest.gitCommit || currentGit.gitDirty !== latest.gitDirty || currentGit.workingTreeDigest !== (latest.workingTreeDigest ?? null)) {
+                gateStates[g.gateId] = { status: 'STALE', scopeMode: 'WHOLE_PROJECT', reason: 'Source/git state changed after verification', receiptId: latest.receiptId };
+                continue;
+            }
         }
         let artifactMismatch: string | null = null;
         for (const [rel, expectedHash] of Object.entries(latest.artifactHashes || {})) {
@@ -333,10 +584,15 @@ export function computeTaskState(projectDir: string, taskId: string) {
             }
         }
         if (artifactMismatch) {
-            gateStates[g.gateId] = { status: 'STALE', reason: artifactMismatch, receiptId: latest.receiptId };
+            gateStates[g.gateId] = { status: 'STALE', scopeMode, reason: artifactMismatch, receiptId: latest.receiptId };
             continue;
         }
-        gateStates[g.gateId] = { status: 'PASS', receiptId: latest.receiptId };
+        gateStates[g.gateId] = {
+            status: 'PASS',
+            scopeMode,
+            ...(scopeFallbackReason ? { scopeFallbackReason } : {}),
+            receiptId: latest.receiptId,
+        };
     }
     return { contract, gateStates };
 }
