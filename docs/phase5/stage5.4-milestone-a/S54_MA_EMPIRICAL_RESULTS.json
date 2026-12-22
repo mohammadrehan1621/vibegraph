@@ -1,0 +1,113 @@
+{
+  "experimentId": "VG-S54-MA-EMPIRICAL-001",
+  "executedAt": "2026-12-22T07:58:06.367Z",
+  "nodeVersion": "v26.7.0",
+  "gitHead": "1cecf09a2ce55e0819addce6b864988eb9aca761",
+  "totalScenarios": 12,
+  "scenarios": [
+    {
+      "id": "S54-A01",
+      "title": "Normal shutdown and restart",
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "afterStatus": "VERIFIED_COMPLETE",
+      "gateStatus": "PASS",
+      "recoveredFromDisk": true,
+      "authoritativeCompletionJustified": true
+    },
+    {
+      "id": "S54-A02",
+      "title": "Restart with unchanged engineering state",
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "afterStatus": "VERIFIED_COMPLETE",
+      "gateStatus": "PASS",
+      "remainingMandatory": [],
+      "authoritativeCompletionJustified": true
+    },
+    {
+      "id": "S54-A03",
+      "title": "Restart after unrelated docs change (scoped)",
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "afterStatus": "VERIFIED_COMPLETE",
+      "gateStatus": "PASS",
+      "scopeMode": "SCOPED_VERIFIED",
+      "authoritativeCompletionJustified": true
+    },
+    {
+      "id": "S54-A04",
+      "title": "Restart after relevant source change",
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "afterStatus": "INCOMPLETE",
+      "gateStatus": "STALE",
+      "remainingMandatory": [
+        "g-sync"
+      ],
+      "authoritativeCompletionJustified": false
+    },
+    {
+      "id": "S54-A05",
+      "title": "Restart after contract revision",
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "afterStatus": "INCOMPLETE",
+      "gateStatus": "STALE",
+      "reason": "Contract revision mismatch (contractHash changed)",
+      "authoritativeCompletionJustified": false
+    },
+    {
+      "id": "S54-A06",
+      "title": "Restart after receipt replacement",
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "receiptChanged": true,
+      "priorPlanStillCurrent": false,
+      "authoritativeCompletionJustified": true
+    },
+    {
+      "id": "S54-A07",
+      "title": "Interrupted verification operation (no receipt)",
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "afterStatus": "INCOMPLETE",
+      "gateStatus": "NOT_TESTED",
+      "observation": "No in-flight operation journal exists; interrupted run appears identical to NOT_TESTED.",
+      "authoritativeCompletionJustified": false
+    },
+    {
+      "id": "S54-A08",
+      "title": "Missing or incomplete persisted contract",
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "errorThrown": true,
+      "error": "Task contract not found: s54-task",
+      "authoritativeCompletionJustified": false
+    },
+    {
+      "id": "S54-A09",
+      "title": "Corrupted persisted receipt file",
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "errorThrown": true,
+      "error": "Expected property name or '}' in JSON at position 1 (line 1 column 2)",
+      "observation": "Partial JSONL write crashes loadReceipts() with SyntaxError.",
+      "authoritativeCompletionJustified": false
+    },
+    {
+      "id": "S54-A10",
+      "title": "Outdated receipt after commit advance",
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "afterStatus": "INCOMPLETE",
+      "gateStatus": "STALE",
+      "authoritativeCompletionJustified": false
+    },
+    {
+      "id": "S54-A11",
+      "title": "Dependency graph reconstruction & digest match",
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "graphDigestMatch": true,
+      "note": "Graph is pure in-memory and deterministically reconstructable from canonical inputs."
+    },
+    {
+      "id": "S54-A12",
+      "title": "Adaptive plan recovery & freshness revalidation",
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "priorPlanCurrent": false,
+      "revalidatedAction": "TARGETED_REQUALIFICATION",
+      "revalidatedEvidenceState": "STALE"
+    }
+  ]
+}
