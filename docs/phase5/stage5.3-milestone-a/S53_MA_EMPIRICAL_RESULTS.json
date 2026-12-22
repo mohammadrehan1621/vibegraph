@@ -1,0 +1,341 @@
+{
+  "experimentId": "VG-S53-MA-EMPIRICAL-001",
+  "executedAt": "2026-12-22T07:10:50.691Z",
+  "nodeVersion": "v26.7.0",
+  "gitHead": "3b825b3d0b22b3ebdbeeda8c1d7241a0bf6a275c",
+  "graphDigest": "550ca111c60ec6be49cf99698a92edfd73a81a109ff6cc0a8941671b9a624cd0",
+  "totalScenarios": 12,
+  "missedMandatoryObligationsTotal": 0,
+  "results": [
+    {
+      "id": "S53-A01_unchanged_valid",
+      "wholeProjectSelected": 3,
+      "adaptiveSelected": 0,
+      "adaptivePreserved": 3,
+      "missedMandatoryObligations": 0,
+      "plan": [
+        {
+          "gateId": "gate:g-sync",
+          "mandatory": true,
+          "action": "PRESERVE_EXISTING_EVIDENCE",
+          "reason": "valid_receipt_and_no_declared_impact"
+        },
+        {
+          "gateId": "gate:g-export",
+          "mandatory": true,
+          "action": "PRESERVE_EXISTING_EVIDENCE",
+          "reason": "valid_receipt_and_no_declared_impact"
+        },
+        {
+          "gateId": "gate:g-ui",
+          "mandatory": true,
+          "action": "PRESERVE_EXISTING_EVIDENCE",
+          "reason": "valid_receipt_and_no_declared_impact"
+        }
+      ]
+    },
+    {
+      "id": "S53-A02_localized_source",
+      "wholeProjectSelected": 3,
+      "adaptiveSelected": 1,
+      "adaptivePreserved": 2,
+      "missedMandatoryObligations": 0,
+      "plan": [
+        {
+          "gateId": "gate:g-sync",
+          "mandatory": true,
+          "action": "TARGETED_REQUALIFICATION",
+          "reason": "impact:file:src/sync.mjs->gate:g-sync"
+        },
+        {
+          "gateId": "gate:g-export",
+          "mandatory": true,
+          "action": "PRESERVE_EXISTING_EVIDENCE",
+          "reason": "valid_receipt_and_no_declared_impact"
+        },
+        {
+          "gateId": "gate:g-ui",
+          "mandatory": true,
+          "action": "PRESERVE_EXISTING_EVIDENCE",
+          "reason": "valid_receipt_and_no_declared_impact"
+        }
+      ]
+    },
+    {
+      "id": "S53-A03_shared_multilevel_dep",
+      "wholeProjectSelected": 3,
+      "adaptiveSelected": 2,
+      "adaptivePreserved": 1,
+      "missedMandatoryObligations": 0,
+      "plan": [
+        {
+          "gateId": "gate:g-sync",
+          "mandatory": true,
+          "action": "TARGETED_REQUALIFICATION",
+          "reason": "impact:file:src/shared/hash.mjs->file:src/sync.mjs->gate:g-sync"
+        },
+        {
+          "gateId": "gate:g-export",
+          "mandatory": true,
+          "action": "TARGETED_REQUALIFICATION",
+          "reason": "impact:file:src/shared/hash.mjs->file:src/export.mjs->gate:g-export"
+        },
+        {
+          "gateId": "gate:g-ui",
+          "mandatory": true,
+          "action": "PRESERVE_EXISTING_EVIDENCE",
+          "reason": "valid_receipt_and_no_declared_impact"
+        }
+      ]
+    },
+    {
+      "id": "S53-A04_unrelated_docs",
+      "wholeProjectSelected": 3,
+      "adaptiveSelected": 0,
+      "adaptivePreserved": 3,
+      "missedMandatoryObligations": 0,
+      "plan": [
+        {
+          "gateId": "gate:g-sync",
+          "mandatory": true,
+          "action": "PRESERVE_EXISTING_EVIDENCE",
+          "reason": "valid_receipt_and_no_declared_impact"
+        },
+        {
+          "gateId": "gate:g-export",
+          "mandatory": true,
+          "action": "PRESERVE_EXISTING_EVIDENCE",
+          "reason": "valid_receipt_and_no_declared_impact"
+        },
+        {
+          "gateId": "gate:g-ui",
+          "mandatory": true,
+          "action": "PRESERVE_EXISTING_EVIDENCE",
+          "reason": "valid_receipt_and_no_declared_impact"
+        }
+      ]
+    },
+    {
+      "id": "S53-A05_global_config",
+      "wholeProjectSelected": 3,
+      "adaptiveSelected": 3,
+      "adaptivePreserved": 0,
+      "missedMandatoryObligations": 0,
+      "plan": [
+        {
+          "gateId": "gate:g-sync",
+          "mandatory": true,
+          "action": "TARGETED_REQUALIFICATION",
+          "reason": "impact:cfg:package.json->gate:g-sync"
+        },
+        {
+          "gateId": "gate:g-export",
+          "mandatory": true,
+          "action": "TARGETED_REQUALIFICATION",
+          "reason": "impact:cfg:package.json->gate:g-export"
+        },
+        {
+          "gateId": "gate:g-ui",
+          "mandatory": true,
+          "action": "TARGETED_REQUALIFICATION",
+          "reason": "impact:cfg:package.json->gate:g-ui"
+        }
+      ]
+    },
+    {
+      "id": "S53-A06_missing_receipt",
+      "wholeProjectSelected": 3,
+      "adaptiveSelected": 1,
+      "adaptivePreserved": 2,
+      "missedMandatoryObligations": 0,
+      "plan": [
+        {
+          "gateId": "gate:g-sync",
+          "mandatory": true,
+          "action": "TARGETED_REQUALIFICATION",
+          "reason": "evidence_missing"
+        },
+        {
+          "gateId": "gate:g-export",
+          "mandatory": true,
+          "action": "PRESERVE_EXISTING_EVIDENCE",
+          "reason": "valid_receipt_and_no_declared_impact"
+        },
+        {
+          "gateId": "gate:g-ui",
+          "mandatory": true,
+          "action": "PRESERVE_EXISTING_EVIDENCE",
+          "reason": "valid_receipt_and_no_declared_impact"
+        }
+      ]
+    },
+    {
+      "id": "S53-A07_contract_changed",
+      "wholeProjectSelected": 3,
+      "adaptiveSelected": 3,
+      "adaptivePreserved": 0,
+      "missedMandatoryObligations": 0,
+      "plan": [
+        {
+          "gateId": "gate:g-sync",
+          "mandatory": true,
+          "action": "CONSERVATIVE_FALLBACK",
+          "reason": "contract_or_requirement_changed"
+        },
+        {
+          "gateId": "gate:g-export",
+          "mandatory": true,
+          "action": "CONSERVATIVE_FALLBACK",
+          "reason": "contract_or_requirement_changed"
+        },
+        {
+          "gateId": "gate:g-ui",
+          "mandatory": true,
+          "action": "CONSERVATIVE_FALLBACK",
+          "reason": "contract_or_requirement_changed"
+        }
+      ]
+    },
+    {
+      "id": "S53-A08_uncertain_dependency",
+      "wholeProjectSelected": 3,
+      "adaptiveSelected": 1,
+      "adaptivePreserved": 2,
+      "missedMandatoryObligations": 0,
+      "plan": [
+        {
+          "gateId": "gate:g-sync",
+          "mandatory": true,
+          "action": "PRESERVE_EXISTING_EVIDENCE",
+          "reason": "valid_receipt_and_no_declared_impact"
+        },
+        {
+          "gateId": "gate:g-export",
+          "mandatory": true,
+          "action": "CONSERVATIVE_FALLBACK",
+          "reason": "impact:dyn:loader->file:src/export.mjs->gate:g-export"
+        },
+        {
+          "gateId": "gate:g-ui",
+          "mandatory": true,
+          "action": "PRESERVE_EXISTING_EVIDENCE",
+          "reason": "valid_receipt_and_no_declared_impact"
+        }
+      ]
+    },
+    {
+      "id": "S53-A09_unknown_node_incomplete_graph",
+      "wholeProjectSelected": 3,
+      "adaptiveSelected": 3,
+      "adaptivePreserved": 0,
+      "missedMandatoryObligations": 0,
+      "plan": [
+        {
+          "gateId": "gate:g-sync",
+          "mandatory": true,
+          "action": "CONSERVATIVE_FALLBACK",
+          "reason": "file:src/mystery.mjs:UNKNOWN_NODE"
+        },
+        {
+          "gateId": "gate:g-export",
+          "mandatory": true,
+          "action": "CONSERVATIVE_FALLBACK",
+          "reason": "file:src/mystery.mjs:UNKNOWN_NODE"
+        },
+        {
+          "gateId": "gate:g-ui",
+          "mandatory": true,
+          "action": "CONSERVATIVE_FALLBACK",
+          "reason": "file:src/mystery.mjs:UNKNOWN_NODE"
+        }
+      ]
+    },
+    {
+      "id": "S53-A10_conflicting_evidence_and_graph",
+      "wholeProjectSelected": 3,
+      "adaptiveSelected": 1,
+      "adaptivePreserved": 2,
+      "missedMandatoryObligations": 0,
+      "plan": [
+        {
+          "gateId": "gate:g-sync",
+          "mandatory": true,
+          "action": "TARGETED_REQUALIFICATION",
+          "reason": "evidence_stale"
+        },
+        {
+          "gateId": "gate:g-export",
+          "mandatory": true,
+          "action": "PRESERVE_EXISTING_EVIDENCE",
+          "reason": "valid_receipt_and_no_declared_impact"
+        },
+        {
+          "gateId": "gate:g-ui",
+          "mandatory": true,
+          "action": "PRESERVE_EXISTING_EVIDENCE",
+          "reason": "valid_receipt_and_no_declared_impact"
+        }
+      ]
+    },
+    {
+      "id": "S53-A11_new_mandatory_obligation",
+      "wholeProjectSelected": 4,
+      "adaptiveSelected": 1,
+      "adaptivePreserved": 3,
+      "missedMandatoryObligations": 0,
+      "plan": [
+        {
+          "gateId": "gate:g-sync",
+          "mandatory": true,
+          "action": "PRESERVE_EXISTING_EVIDENCE",
+          "reason": "valid_receipt_and_no_declared_impact"
+        },
+        {
+          "gateId": "gate:g-export",
+          "mandatory": true,
+          "action": "PRESERVE_EXISTING_EVIDENCE",
+          "reason": "valid_receipt_and_no_declared_impact"
+        },
+        {
+          "gateId": "gate:g-ui",
+          "mandatory": true,
+          "action": "PRESERVE_EXISTING_EVIDENCE",
+          "reason": "valid_receipt_and_no_declared_impact"
+        },
+        {
+          "gateId": "gate:g-new",
+          "mandatory": true,
+          "action": "ADDITIONAL_VERIFICATION",
+          "reason": "new_obligation"
+        }
+      ]
+    },
+    {
+      "id": "S53-A12_multiple_simultaneous_changes",
+      "wholeProjectSelected": 3,
+      "adaptiveSelected": 2,
+      "adaptivePreserved": 1,
+      "missedMandatoryObligations": 0,
+      "plan": [
+        {
+          "gateId": "gate:g-sync",
+          "mandatory": true,
+          "action": "TARGETED_REQUALIFICATION",
+          "reason": "impact:file:src/sync.mjs->gate:g-sync"
+        },
+        {
+          "gateId": "gate:g-export",
+          "mandatory": true,
+          "action": "PRESERVE_EXISTING_EVIDENCE",
+          "reason": "valid_receipt_and_no_declared_impact"
+        },
+        {
+          "gateId": "gate:g-ui",
+          "mandatory": true,
+          "action": "TARGETED_REQUALIFICATION",
+          "reason": "impact:file:src/ui/theme.mjs->gate:g-ui"
+        }
+      ]
+    }
+  ]
+}
