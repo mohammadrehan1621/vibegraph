@@ -23,12 +23,19 @@ export interface PlanItem {
     reason: string;
 }
 
+export type EvidenceAuthority = 'CALLER_DECLARED' | 'STAGE_5_1_AUTHORITATIVE';
+
 export interface VerificationPlan {
     advisoryOnly: true;
+    bound: boolean;
+    evidenceAuthority: EvidenceAuthority;
     planDigest: string;
     graphDigest: string;
     contractHash: string | null;
     engineeringStateDigest: string | null;
+    evidenceStateDigest: string;
+    obligationDigest: string;
+    changeSetDigest: string;
     conservativeFallbackGlobal: boolean;
     fallbackReasons: string[];
     items: PlanItem[];
@@ -48,6 +55,7 @@ export interface VerificationPlanInput {
     contractHash?: string | null;
     contractChanged?: boolean;
     engineeringStateDigest?: string | null;
+    evidenceAuthority?: EvidenceAuthority;
 }
 
 const KNOWN_EVIDENCE_STATES = new Set<string>(['PASS', 'FAIL', 'STALE', 'MISSING', 'NOT_TESTED']);
@@ -107,19 +115,38 @@ export function buildVerificationPlan(input: VerificationPlanInput): Verificatio
         fallbackReasons.push('contract_or_requirement_changed');
     }
 
-    for (const nodeId of canonicalChanged) {
-        const impact = analyzeDependencyImpact(input.graph, nodeId);
-        if (impact.conservativeFallback) {
-            globalFallback = true;
-            fallbackReasons.push(`${nodeId}:${impact.status}`);
-            continue;
+    // B53-IR-004: Always verify graph integrity independently of whether changedNodes is empty
+    const recomputedGraphDigest = (() => {
+        try {
+            if (!input.graph || !Array.isArray(input.graph.nodes) || !Array.isArray(input.graph.edges)) {
+                return null;
+            }
+            return sha256Text(JSON.stringify({ nodes: input.graph.nodes, edges: input.graph.edges }));
+        } catch {
+            return null;
         }
-        for (const g of impact.affectedGates) {
-            const prev = impacted.get(g.id);
-            const mode: 'TARGETED_REQUALIFICATION' | 'CONSERVATIVE_FALLBACK' =
-                g.uncertain ? 'CONSERVATIVE_FALLBACK' : 'TARGETED_REQUALIFICATION';
-            if (!prev || mode === 'CONSERVATIVE_FALLBACK') {
-                impacted.set(g.id, { mode, path: g.path });
+    })();
+    const graphValid = recomputedGraphDigest !== null && recomputedGraphDigest === input.graph.graphDigest;
+    if (!graphValid) {
+        globalFallback = true;
+        fallbackReasons.push('graph_digest_mismatch_or_malformed');
+    }
+
+    if (graphValid) {
+        for (const nodeId of canonicalChanged) {
+            const impact = analyzeDependencyImpact(input.graph, nodeId);
+            if (impact.conservativeFallback) {
+                globalFallback = true;
+                fallbackReasons.push(`${nodeId}:${impact.status}`);
+                continue;
+            }
+            for (const g of impact.affectedGates) {
+                const prev = impacted.get(g.id);
+                const mode: 'TARGETED_REQUALIFICATION' | 'CONSERVATIVE_FALLBACK' =
+                    g.uncertain ? 'CONSERVATIVE_FALLBACK' : 'TARGETED_REQUALIFICATION';
+                if (!prev || mode === 'CONSERVATIVE_FALLBACK') {
+                    impacted.set(g.id, { mode, path: g.path });
+                }
             }
         }
     }
@@ -188,13 +215,28 @@ export function buildVerificationPlan(input: VerificationPlanInput): Verificatio
 
     const preserveCount = items.filter((i) => i.action === 'PRESERVE_EXISTING_EVIDENCE').length;
     const conservativeCount = items.filter((i) => i.action === 'CONSERVATIVE_FALLBACK').length;
-    const contractHash = input.contractHash ?? null;
-    const engineeringStateDigest = input.engineeringStateDigest ?? null;
+    const contractHash = typeof input.contractHash === 'string' && input.contractHash.trim().length > 0 ? input.contractHash : null;
+    const engineeringStateDigest =
+        typeof input.engineeringStateDigest === 'string' && input.engineeringStateDigest.trim().length > 0
+            ? input.engineeringStateDigest
+            : null;
+    const bound = contractHash !== null && engineeringStateDigest !== null;
+    const evidenceAuthority: EvidenceAuthority =
+        input.evidenceAuthority === 'STAGE_5_1_AUTHORITATIVE' ? 'STAGE_5_1_AUTHORITATIVE' : 'CALLER_DECLARED';
+
+    const evidenceStateDigest = sha256Text(JSON.stringify(items.map((i) => [i.gateId, i.evidenceState])));
+    const obligationDigest = sha256Text(JSON.stringify(canonicalObligations));
+    const changeSetDigest = sha256Text(JSON.stringify(canonicalChanged));
 
     const payload = JSON.stringify({
+        bound,
+        evidenceAuthority,
         graphDigest: input.graph.graphDigest,
         contractHash,
         engineeringStateDigest,
+        evidenceStateDigest,
+        obligationDigest,
+        changeSetDigest,
         conservativeFallbackGlobal: globalFallback,
         fallbackReasons: [...fallbackReasons].sort(cmp),
         items,
@@ -205,10 +247,15 @@ export function buildVerificationPlan(input: VerificationPlanInput): Verificatio
 
     return Object.freeze({
         advisoryOnly: true,
+        bound,
+        evidenceAuthority,
         planDigest: sha256Text(payload),
         graphDigest: input.graph.graphDigest,
         contractHash,
         engineeringStateDigest,
+        evidenceStateDigest,
+        obligationDigest,
+        changeSetDigest,
         conservativeFallbackGlobal: globalFallback,
         fallbackReasons,
         items,
@@ -222,15 +269,27 @@ export function buildVerificationPlan(input: VerificationPlanInput): Verificatio
 }
 
 /**
- * Checks whether a previously generated plan still corresponds to the current
- * graph, contract, and engineering state digests.
+ * Checks whether a previously generated plan is fully bound and still corresponds
+ * to the current graph, contract, engineering state, evidence, obligation, and change-set digests.
+ * Unbound exploratory plans or missing identity fields never establish plan currency.
  */
 export function isPlanCurrent(
     plan: VerificationPlan,
-    current: { graphDigest: string; contractHash?: string | null; engineeringStateDigest?: string | null }
+    current: {
+        graphDigest?: string | null;
+        contractHash?: string | null;
+        engineeringStateDigest?: string | null;
+        evidenceStateDigest?: string | null;
+        obligationDigest?: string | null;
+        changeSetDigest?: string | null;
+    }
 ): boolean {
-    if (plan.graphDigest !== current.graphDigest) return false;
-    if (plan.contractHash !== (current.contractHash ?? null)) return false;
-    if (plan.engineeringStateDigest !== (current.engineeringStateDigest ?? null)) return false;
+    if (!plan.bound) return false;
+    if (!current.graphDigest || plan.graphDigest !== current.graphDigest) return false;
+    if (!current.contractHash || plan.contractHash !== current.contractHash) return false;
+    if (!current.engineeringStateDigest || plan.engineeringStateDigest !== current.engineeringStateDigest) return false;
+    if (current.evidenceStateDigest !== undefined && plan.evidenceStateDigest !== current.evidenceStateDigest) return false;
+    if (current.obligationDigest !== undefined && plan.obligationDigest !== current.obligationDigest) return false;
+    if (current.changeSetDigest !== undefined && plan.changeSetDigest !== current.changeSetDigest) return false;
     return true;
 }
