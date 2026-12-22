@@ -1,0 +1,84 @@
+{
+  "schema": "vibegraph.stage5.6.md.matched-comparison.v1",
+  "initialEvidenceGenMs": 231.2786,
+  "postChangeDocsOnly": {
+    "baselineB": {
+      "executedCount": 3,
+      "preservedCount": 0,
+      "totalMs": 220.7998,
+      "runs": [
+        {
+          "scriptName": "check-a.mjs",
+          "status": "EXECUTED_PASS",
+          "exitCode": 0,
+          "ms": 73.6369
+        },
+        {
+          "scriptName": "check-b.mjs",
+          "status": "EXECUTED_PASS",
+          "exitCode": 0,
+          "ms": 72.626
+        },
+        {
+          "scriptName": "check-docs.mjs",
+          "status": "EXECUTED_PASS",
+          "exitCode": 0,
+          "ms": 74.3883
+        }
+      ]
+    },
+    "baselineC": {
+      "executedCount": 1,
+      "preservedCount": 2,
+      "governanceMs": 10.7345,
+      "totalMs": 87.1623,
+      "selectedC": [
+        "gate:docs"
+      ],
+      "preservedC": [
+        "gate:a",
+        "gate:b"
+      ],
+      "runs": [
+        {
+          "scriptName": "check-docs.mjs",
+          "status": "EXECUTED_PASS",
+          "exitCode": 0,
+          "ms": 76.3642
+        }
+      ]
+    },
+    "baselineD": {
+      "executedCount": 3,
+      "preservedCount": 0,
+      "governanceMs": 13.3947,
+      "totalMs": 217.4452,
+      "selectedD": [
+        "gate:a",
+        "gate:b",
+        "gate:docs"
+      ],
+      "preservedD": [],
+      "runs": [
+        {
+          "scriptName": "check-a.mjs",
+          "status": "EXECUTED_PASS",
+          "exitCode": 0,
+          "ms": 69.2165
+        },
+        {
+          "scriptName": "check-b.mjs",
+          "status": "EXECUTED_PASS",
+          "exitCode": 0,
+          "ms": 69.033
+        },
+        {
+          "scriptName": "check-docs.mjs",
+          "status": "EXECUTED_PASS",
+          "exitCode": 0,
+          "ms": 65.754
+        }
+      ]
+    }
+  }
+}

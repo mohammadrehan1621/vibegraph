@@ -1,0 +1,30 @@
+{
+  "schema": "vibegraph.stage5.6.md.receipt-validity.v1",
+  "initialGenMs": 231.2786,
+  "initialRuns": {
+    "gate:a": {
+      "scriptName": "check-a.mjs",
+      "status": "EXECUTED_PASS",
+      "exitCode": 0,
+      "ms": 76.2374
+    },
+    "gate:b": {
+      "scriptName": "check-b.mjs",
+      "status": "EXECUTED_PASS",
+      "exitCode": 0,
+      "ms": 73.7553
+    },
+    "gate:docs": {
+      "scriptName": "check-docs.mjs",
+      "status": "EXECUTED_PASS",
+      "exitCode": 0,
+      "ms": 81.1046
+    }
+  },
+  "priorScopedDigests": {
+    "gate:a": "e580880ddb030dec5e54e87b0a9981f9244bb4aab34d9ee539bfcf0f5b0f2e6f",
+    "gate:b": "cefa37681ac4fb94f64e139dda95f7c55d30555ac938e4027bffdbc5c160fd97",
+    "gate:docs": "4dcc14dcbbc53468f029b70e5df9e6c9d6409ec41162b59227555b854f79cc31"
+  },
+  "note": "Scope identity correspondence qualified via scopedDigest; full live MCP receipt ledger deferred."
+}

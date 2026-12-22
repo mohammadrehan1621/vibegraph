@@ -1,0 +1,14 @@
+{
+  "schema": "vibegraph.stage5.6.md.continuity-map.v1",
+  "taskId": "MD-TASK-POSITIVE",
+  "unrelatedTaskId": "MD-TASK-UNRELATED",
+  "startedOperationId": "a081dc3a-845a-4118-9465-5edf839d1307",
+  "posIsMap": true,
+  "negIsMap": true,
+  "positiveCount": 1,
+  "negativeCount": 0,
+  "matchesTaskAndGate": true,
+  "negativeControlEmpty": true,
+  "recoveryLatencyMs": 85.0139,
+  "note": "Operation-record visibility only; not complete interruption-recovery qualification. FR54-Q01-Q04 preserved."
+}

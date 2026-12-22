@@ -1,0 +1,78 @@
+{
+  "schema": "vibegraph.stage5.6.md.planner-trace.v1",
+  "graphDigest": "409165689e5a1113501e5c7a340cf67be6ae35ac263445751595a78991e8c4e0",
+  "evidenceStates": {
+    "gate:a": "VALID",
+    "gate:b": "VALID",
+    "gate:docs": "STALE"
+  },
+  "completePlan": {
+    "advisoryOnly": true,
+    "bound": false,
+    "evidenceAuthority": "CALLER_DECLARED",
+    "planDigest": "e52a3f9037b0be38872dd32a78188d93edf43ea8257c4456b891a52abefca821",
+    "graphDigest": "409165689e5a1113501e5c7a340cf67be6ae35ac263445751595a78991e8c4e0",
+    "contractHash": "md-contract-hash",
+    "engineeringStateDigest": null,
+    "evidenceStateDigest": "1264816a52b22f1ad5918185401a75108089f4803c59755d3db635491556ae32",
+    "obligationDigest": "2ceeed0c3b0633135a1d1979b677c5cbb748c60e876d7e5af9dd2a4b9e88c9e8",
+    "changeSetDigest": "02b581a9dbb1901de6232c41b4750d07e8b72cd81a26a7c0c08633bff80af5f0",
+    "conservativeFallbackGlobal": false,
+    "fallbackReasons": [],
+    "items": [
+      {
+        "gateId": "gate:a",
+        "mandatory": true,
+        "evidenceState": "UNKNOWN_OR_INVALID",
+        "action": "CONSERVATIVE_FALLBACK",
+        "reason": "unsupported_or_malformed_evidence_state"
+      },
+      {
+        "gateId": "gate:b",
+        "mandatory": true,
+        "evidenceState": "UNKNOWN_OR_INVALID",
+        "action": "CONSERVATIVE_FALLBACK",
+        "reason": "unsupported_or_malformed_evidence_state"
+      },
+      {
+        "gateId": "gate:docs",
+        "mandatory": true,
+        "evidenceState": "STALE",
+        "action": "TARGETED_REQUALIFICATION",
+        "reason": "evidence_stale"
+      }
+    ],
+    "summary": {
+      "totalObligations": 3,
+      "preserveCount": 0,
+      "executeCount": 3,
+      "conservativeCount": 2
+    }
+  },
+  "derivedSelectedD": [
+    "gate:a",
+    "gate:b",
+    "gate:docs"
+  ],
+  "derivedPreservedD": [],
+  "executedRunsD": [
+    {
+      "scriptName": "check-a.mjs",
+      "status": "EXECUTED_PASS",
+      "exitCode": 0,
+      "ms": 69.2165
+    },
+    {
+      "scriptName": "check-b.mjs",
+      "status": "EXECUTED_PASS",
+      "exitCode": 0,
+      "ms": 69.033
+    },
+    {
+      "scriptName": "check-docs.mjs",
+      "status": "EXECUTED_PASS",
+      "exitCode": 0,
+      "ms": 65.754
+    }
+  ]
+}

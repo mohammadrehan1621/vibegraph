@@ -1,0 +1,18 @@
+{
+  "schema": "vibegraph.stage5.6.md.independent-oracle.v1",
+  "priorFileHashes": {
+    "modA.mjs": "a544297d3fd9192452394cdc0ddc4df99c6ac6263ff9cb6911b5576c3f574940",
+    "modB.mjs": "c4f0af306cdabd9e910d0f618d2527cf6215d6349e7d8d25e91f39dae77f4195",
+    "core.mjs": "e3f2058dc95b6a9a658b45787cc17d0c018c90ed09ff6b4a27146ebd1906564d",
+    "README.md": "de80a4e490e8f57b73025939a759ea711dfb8fd3abbd28943faa3caa73da6345"
+  },
+  "postFileHashes": {
+    "modA.mjs": "a544297d3fd9192452394cdc0ddc4df99c6ac6263ff9cb6911b5576c3f574940",
+    "modB.mjs": "c4f0af306cdabd9e910d0f618d2527cf6215d6349e7d8d25e91f39dae77f4195",
+    "core.mjs": "e3f2058dc95b6a9a658b45787cc17d0c018c90ed09ff6b4a27146ebd1906564d",
+    "README.md": "50afde85e3b49d18cf8f10250e2fb688fe851bc12964f0afe3b2c3091c2d45a2"
+  },
+  "docsActuallyChangedByHash": true,
+  "incorrectlyProposedPreservationRejected": true,
+  "omissionDetected": true
+}

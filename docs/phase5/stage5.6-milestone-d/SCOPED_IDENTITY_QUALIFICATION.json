@@ -1,0 +1,23 @@
+{
+  "schema": "vibegraph.stage5.6.md.scoped-identity.v1",
+  "checks": {
+    "unchangedModARetainsIdentity": true,
+    "docsEditPreservesModA": true,
+    "docsEditPreservesModB": true,
+    "docsEditChangesReadmeIdentity": true,
+    "modAEditChangesModAIdentity": true,
+    "coreEditChangesModAIdentity": true,
+    "coreEditChangesModBIdentity": true
+  },
+  "digests": {
+    "initA": "e580880ddb030dec5e54e87b0a9981f9244bb4aab34d9ee539bfcf0f5b0f2e6f",
+    "initB": "cefa37681ac4fb94f64e139dda95f7c55d30555ac938e4027bffdbc5c160fd97",
+    "initDocs": "4dcc14dcbbc53468f029b70e5df9e6c9d6409ec41162b59227555b854f79cc31",
+    "afterDocsA": "e580880ddb030dec5e54e87b0a9981f9244bb4aab34d9ee539bfcf0f5b0f2e6f",
+    "afterDocsB": "cefa37681ac4fb94f64e139dda95f7c55d30555ac938e4027bffdbc5c160fd97",
+    "afterDocsReadme": "4a5743c6b1749fa797df0668e12583d83fc8e022b5f5bcc2f5317ecdf3ea957a",
+    "afterModAA": "faf963e35fecbf203ab2ff3f78462666ac4f3dac2bd99638d73833ae8e23041f",
+    "afterCoreA": "8850960321b204fbe370339bf9ad1deb1fb8b281f06a86eecd3ad0f6e35588b1",
+    "afterCoreB": "610541295d3eb25111adc1d116f7d5ce66767df583820d1cdda1f007dc3569b7"
+  }
+}
