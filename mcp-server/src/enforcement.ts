@@ -5,7 +5,6 @@ import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 
 export interface VerificationScope {
     inputs: string[];
-    globalConfigPatterns?: string[];
 }
 
 export interface GateSpec {
@@ -108,10 +107,10 @@ function resolveInsideWorkspace(projectDir: string, relInput: string): { ok: tru
 
 function extractStaticLocalImports(source: string): { ok: true; specifiers: string[] } | { ok: false; reason: string } {
     // Conservative rejection of dynamic/uncertain dependency constructs
-    if (/\bimport\s*\(/.test(source)) {
+    if (/\bimport\s*\(|\bimport\.meta\.glob\s*\(/.test(source)) {
         return { ok: false, reason: 'Unsupported dynamic import() detected' };
     }
-    if (/\brequire\s*\(\s*[^'"`\s)]/.test(source)) {
+    if (/\brequire\s*\(\s*[^'"\s)]|\brequire\s*\(\s*`/.test(source)) {
         return { ok: false, reason: 'Unsupported non-literal require() detected' };
     }
     if (/\beval\s*\(|\bnew\s+Function\s*\(/.test(source)) {
