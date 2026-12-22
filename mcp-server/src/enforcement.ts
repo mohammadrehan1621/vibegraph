@@ -441,6 +441,42 @@ export function loadContract(projectDir: string, taskId: string) {
     return JSON.parse(readFileSync(cPath, 'utf8'));
 }
 
+export interface LoadReceiptsResult {
+    receipts: any[];
+    corruptLines: Array<{ lineNumber: number; error: string }>;
+}
+
+/**
+ * Corruption-safe receipt loader. Never silently discards malformed or structurally
+ * invalid JSONL records; preserves the original file untouched and reports diagnostics.
+ */
+export function loadReceiptsSafe(projectDir: string, taskId: string): LoadReceiptsResult {
+    const rPath = join(contractsDir(projectDir), `${taskId}.receipts.jsonl`);
+    if (!existsSync(rPath)) return { receipts: [], corruptLines: [] };
+    const receipts: any[] = [];
+    const corruptLines: Array<{ lineNumber: number; error: string }> = [];
+    const rawLines = readFileSync(rPath, 'utf8').split(/\r?\n/);
+    for (let i = 0; i < rawLines.length; i++) {
+        const line = rawLines[i];
+        if (line.trim().length === 0) continue;
+        try {
+            const parsed = JSON.parse(line);
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                corruptLines.push({ lineNumber: i + 1, error: 'Receipt record must be a JSON object' });
+                continue;
+            }
+            if (typeof parsed.gateId !== 'string' || typeof parsed.receiptHash !== 'string') {
+                corruptLines.push({ lineNumber: i + 1, error: 'Receipt record missing required gateId or receiptHash' });
+                continue;
+            }
+            receipts.push(parsed);
+        } catch (err: any) {
+            corruptLines.push({ lineNumber: i + 1, error: err?.message || 'Malformed JSON line' });
+        }
+    }
+    return { receipts, corruptLines };
+}
+
 export function loadReceipts(projectDir: string, taskId: string) {
     const rPath = join(contractsDir(projectDir), `${taskId}.receipts.jsonl`);
     if (!existsSync(rPath)) return [];
@@ -448,6 +484,86 @@ export function loadReceipts(projectDir: string, taskId: string) {
         .split(/\r?\n/)
         .filter((l) => l.trim().length > 0)
         .map((l) => JSON.parse(l));
+}
+
+export interface VerificationOperationRecord {
+    operationId: string;
+    taskId: string;
+    gateId: string;
+    contractHash: string | null;
+    state: 'STARTED' | 'COMPLETED';
+    timestamp: string;
+    receiptId?: string | null;
+}
+
+function opsPath(projectDir: string, taskId: string): string {
+    return join(contractsDir(projectDir), `${taskId}.ops.jsonl`);
+}
+
+export function beginVerificationOperation(projectDir: string, params: {
+    taskId: string;
+    gateId: string;
+    contractHash?: string | null;
+}): VerificationOperationRecord {
+    let contractHash = params.contractHash ?? null;
+    if (!contractHash) {
+        try { contractHash = loadContract(projectDir, params.taskId)?.contractHash ?? null; } catch { contractHash = null; }
+    }
+    const rec: VerificationOperationRecord = {
+        operationId: randomUUID(),
+        taskId: params.taskId,
+        gateId: params.gateId,
+        contractHash,
+        state: 'STARTED',
+        timestamp: new Date().toISOString(),
+    };
+    appendFileSync(opsPath(projectDir, params.taskId), JSON.stringify(rec) + '\n', 'utf8');
+    return rec;
+}
+
+export function completeVerificationOperation(projectDir: string, params: {
+    taskId: string;
+    gateId: string;
+    operationId: string;
+    contractHash?: string | null;
+    receiptId?: string | null;
+}): VerificationOperationRecord {
+    const rec: VerificationOperationRecord = {
+        operationId: params.operationId,
+        taskId: params.taskId,
+        gateId: params.gateId,
+        contractHash: params.contractHash ?? null,
+        state: 'COMPLETED',
+        timestamp: new Date().toISOString(),
+        receiptId: params.receiptId ?? null,
+    };
+    appendFileSync(opsPath(projectDir, params.taskId), JSON.stringify(rec) + '\n', 'utf8');
+    return rec;
+}
+
+export function getInFlightOperations(projectDir: string, taskId: string): Map<string, VerificationOperationRecord> {
+    const p = opsPath(projectDir, taskId);
+    const inFlight = new Map<string, VerificationOperationRecord>();
+    if (!existsSync(p)) return inFlight;
+    const completed = new Set<string>();
+    const started: VerificationOperationRecord[] = [];
+    for (const line of readFileSync(p, 'utf8').split(/\r?\n/)) {
+        if (line.trim().length === 0) continue;
+        try {
+            const rec = JSON.parse(line);
+            if (!rec || typeof rec !== 'object' || typeof rec.operationId !== 'string') continue;
+            if (rec.state === 'COMPLETED') completed.add(rec.operationId);
+            else if (rec.state === 'STARTED') started.push(rec);
+        } catch {
+            // Corrupt ops marker line: leave uncompleted conservatively
+        }
+    }
+    for (const rec of started) {
+        if (!completed.has(rec.operationId) && typeof rec.gateId === 'string') {
+            inFlight.set(rec.gateId, rec);
+        }
+    }
+    return inFlight;
 }
 
 export function recordExecutionReceipt(projectDir: string, partial: any) {
@@ -495,9 +611,23 @@ export function computeTaskState(projectDir: string, taskId: string) {
         throw new Error(`Invalid taskId: '${taskId}'`);
     }
     const contract = loadContract(projectDir, taskId);
-    const receipts = loadReceipts(projectDir, taskId);
+    const { receipts, corruptLines } = loadReceiptsSafe(projectDir, taskId);
+    const inFlight = getInFlightOperations(projectDir, taskId);
     const currentGit = getGitState(projectDir);
     const gateStates: Record<string, any> = {};
+    if (corruptLines.length > 0) {
+        const reason = `Corrupt receipt storage (${corruptLines.length} invalid line(s), first at line ${corruptLines[0].lineNumber}: ${corruptLines[0].error})`;
+        for (const g of contract.gates) {
+            gateStates[g.gateId] = {
+                status: 'FAIL',
+                errorCode: 'CORRUPT_RECEIPT',
+                corruptionDetected: true,
+                corruptLineCount: corruptLines.length,
+                reason,
+            };
+        }
+        return { contract, gateStates };
+    }
     const seenReceiptIds = new Set<string>();
     const dedupedReceipts: any[] = [];
     for (const r of receipts) {
@@ -509,7 +639,16 @@ export function computeTaskState(projectDir: string, taskId: string) {
     for (const g of contract.gates) {
         const matching = dedupedReceipts.filter((r) => r.gateId === g.gateId);
         if (matching.length === 0) {
-            gateStates[g.gateId] = { status: 'NOT_TESTED' };
+            const openOp = inFlight.get(g.gateId);
+            if (openOp) {
+                gateStates[g.gateId] = {
+                    status: 'INTERRUPTED',
+                    operationId: openOp.operationId,
+                    reason: `Verification operation '${openOp.operationId}' started without completion marker`,
+                };
+            } else {
+                gateStates[g.gateId] = { status: 'NOT_TESTED' };
+            }
             continue;
         }
         const latest = matching[matching.length - 1];
