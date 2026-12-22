@@ -1,0 +1,153 @@
+{
+  "experimentId": "VG-S52-MA-EMPIRICAL-001",
+  "executedAt": "2026-12-22T06:48:49.937Z",
+  "nodeVersion": "v26.7.0",
+  "gitHead": "2b1e41e075e182dc3e55b49475a66c172848b343",
+  "graphStats": {
+    "nodeCount": 16,
+    "edgeCount": 16
+  },
+  "scenarios": [
+    {
+      "changedNodeId": "file:src/core/sync.mjs",
+      "affectedGates": [
+        {
+          "id": "gate:g-sync",
+          "path": [
+            "file:src/core/sync.mjs",
+            "gate:g-sync"
+          ],
+          "mode": "REQUALIFY_AFFECTED"
+        }
+      ],
+      "affectedRequirements": [
+        "req:REQ-SYNC"
+      ],
+      "cycleDetected": false
+    },
+    {
+      "changedNodeId": "file:src/codec/codec.mjs",
+      "affectedGates": [
+        {
+          "id": "gate:g-export",
+          "path": [
+            "file:src/codec/codec.mjs",
+            "file:src/shared/hash.mjs",
+            "file:src/core/export.mjs",
+            "gate:g-export"
+          ],
+          "mode": "REQUALIFY_AFFECTED"
+        },
+        {
+          "id": "gate:g-sync",
+          "path": [
+            "file:src/codec/codec.mjs",
+            "file:src/shared/hash.mjs",
+            "file:src/core/sync.mjs",
+            "gate:g-sync"
+          ],
+          "mode": "REQUALIFY_AFFECTED"
+        }
+      ],
+      "affectedRequirements": [
+        "req:REQ-EXPORT",
+        "req:REQ-SYNC"
+      ],
+      "cycleDetected": false
+    },
+    {
+      "changedNodeId": "file:src/ui/theme.mjs",
+      "affectedGates": [
+        {
+          "id": "gate:g-ui",
+          "path": [
+            "file:src/ui/theme.mjs",
+            "gate:g-ui"
+          ],
+          "mode": "REQUALIFY_AFFECTED"
+        }
+      ],
+      "affectedRequirements": [
+        "req:REQ-UI"
+      ],
+      "cycleDetected": false
+    },
+    {
+      "changedNodeId": "file:src/cycle/b.mjs",
+      "affectedGates": [
+        {
+          "id": "gate:g-export",
+          "path": [
+            "file:src/cycle/b.mjs",
+            "file:src/cycle/a.mjs",
+            "gate:g-export"
+          ],
+          "mode": "REQUALIFY_AFFECTED"
+        }
+      ],
+      "affectedRequirements": [
+        "req:REQ-EXPORT"
+      ],
+      "cycleDetected": true
+    },
+    {
+      "changedNodeId": "dyn:dynamic-loader",
+      "affectedGates": [
+        {
+          "id": "gate:g-export",
+          "path": [
+            "dyn:dynamic-loader",
+            "file:src/core/export.mjs",
+            "gate:g-export"
+          ],
+          "mode": "REQUALIFY_CONSERVATIVE"
+        }
+      ],
+      "affectedRequirements": [
+        "req:REQ-EXPORT"
+      ],
+      "cycleDetected": false
+    },
+    {
+      "changedNodeId": "cfg:package.json",
+      "affectedGates": [
+        {
+          "id": "gate:g-export",
+          "path": [
+            "cfg:package.json",
+            "gate:g-export"
+          ],
+          "mode": "REQUALIFY_AFFECTED"
+        },
+        {
+          "id": "gate:g-sync",
+          "path": [
+            "cfg:package.json",
+            "gate:g-sync"
+          ],
+          "mode": "REQUALIFY_AFFECTED"
+        },
+        {
+          "id": "gate:g-ui",
+          "path": [
+            "cfg:package.json",
+            "gate:g-ui"
+          ],
+          "mode": "REQUALIFY_AFFECTED"
+        }
+      ],
+      "affectedRequirements": [
+        "req:REQ-EXPORT",
+        "req:REQ-SYNC",
+        "req:REQ-UI"
+      ],
+      "cycleDetected": false
+    },
+    {
+      "changedNodeId": "file:docs/NOTES.md",
+      "affectedGates": [],
+      "affectedRequirements": [],
+      "cycleDetected": false
+    }
+  ]
+}
