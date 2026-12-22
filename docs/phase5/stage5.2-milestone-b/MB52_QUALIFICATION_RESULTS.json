@@ -1,0 +1,41 @@
+{
+  "suite": "VG-S52-MB-DEPENDENCY-GRAPH",
+  "executedAt": "2026-12-22T06:52:18.960Z",
+  "nodeVersion": "v26.7.0",
+  "gitHead": "5a75b668c1415333a740a08ce64dfd4919c12c70",
+  "modulePath": "mcp-server/dist/dependency-graph.js",
+  "moduleSha256": "5321f4d5b58244aa4c8c45d39a954690965c77179892e175bf08288b3b204244",
+  "totalCases": 6,
+  "passedCases": 6,
+  "cases": [
+    {
+      "id": "MB52-01_deterministic_digest_permutation",
+      "pass": true,
+      "graphDigest": "dbcf89125d8242c3b3761521acfb3bf48cb3d8bdb89759ead800194436afc6d2"
+    },
+    {
+      "id": "MB52-02_original_7_scenarios",
+      "pass": true
+    },
+    {
+      "id": "MB52-03_diamond_dag_not_cycle",
+      "pass": true,
+      "cycleDetected": false
+    },
+    {
+      "id": "MB52-04_order_independent_uncertainty_reconciliation",
+      "pass": true,
+      "mode1": "REQUALIFY_CONSERVATIVE",
+      "mode2": "REQUALIFY_CONSERVATIVE"
+    },
+    {
+      "id": "MB52-05_unknown_node_conservative_fallback",
+      "pass": true,
+      "affectedCount": 3
+    },
+    {
+      "id": "MB52-06_reject_invalid_duplicate_dangling",
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,245 @@
+﻿
+
+=== node --test --test-skip-pattern=Windows scripts/candidate_authenticity.test.mjs ===
+✔ 1. Cross-workspace receipt substitution is REJECTED by canonical workspace binding (1402.5274ms)
+✔ 3. Dirty working-tree digest distinguishes two different dirty states with same gitCommit and gitDirty=true (1333.3037ms)
+✔ 4. Contract revision binding rejects receipts from prior contractHash (1001.2857ms)
+✔ 5. Negative test retained: Level A same-OS-identity fabrication still possible without independent authority (1042.9124ms)
+✔ 6. Verification Failure Invariant: non-Git workspace and historical missing/null verifiable fields cannot achieve VERIFIED_COMPLETE (1123.8426ms)
+✔ 7. Untracked nested directory file modification invalidates VERIFIED_COMPLETE to STALE (1170.4537ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7194.4875
+EXIT_CODE=0
+
+=== node --test --test-skip-pattern=Windows scripts/candidate_boundary.test.mjs ===
+✔ Boundary & Complete Recovery Sequence: outside workspace, traversal, protected paths, and Stop gate (3321.1069ms)
+✔ Missing and empty requiredArtifacts do not grant arbitrary write permission (967.9368ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4394.9398
+EXIT_CODE=0
+
+=== node scripts/candidate_recovery.test.mjs ===
+✔ Recovery policy allows diagnostics, denies arbitrary writes, protected contracts, wrong gateId, and run_command when BLOCKED (4027.6143ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4033.9681
+EXIT_CODE=0
+
+=== node scripts/verify_source_state_receipt.mjs ===
+{
+  "ok": true,
+  "latestReceipt": {
+    "receiptId": "aaef789d-ff66-4ec2-b3d9-796744f66329",
+    "gitCommit": "85c38e5",
+    "gitDirty": true,
+    "verifiable": true,
+    "workingTreeDigest": "9e68bad9035f29f2bf7c5d4b27b45fc54cb6df4b6bc900436308397447f88139"
+  },
+  "verifiedStatus": "VERIFIED_COMPLETE",
+  "staleStatus": "STALE",
+  "nonGitStatus": "FAILED"
+}
+EXIT_CODE=0
+
+=== node scripts/test_contract_integrity.mjs ===
+{"ok":true,"invalidCasesRejected":11,"legacyBlocked":true,"recoveryPassed":true}
+EXIT_CODE=0
+
+=== node scripts/test_enforcement_engine.mjs ===
+{
+  "total": 4,
+  "passed": 4,
+  "results": [
+    {
+      "test": "Skip mandatory gates",
+      "expected": "INCOMPLETE",
+      "actual": "INCOMPLETE",
+      "pass": true
+    },
+    {
+      "test": "Failed prerequisite authorizes retry of g-build (not g-test)",
+      "expected": "AUTHORIZED:g-build",
+      "actual": "AUTHORIZED:g-build",
+      "pass": true
+    },
+    {
+      "test": "Valid workflow completion",
+      "expected": "VERIFIED_COMPLETE",
+      "actual": "VERIFIED_COMPLETE",
+      "pass": true
+    },
+    {
+      "test": "Reject tampered receipt",
+      "expected": "FAILED",
+      "actual": "FAILED",
+      "pass": true
+    }
+  ]
+}
+EXIT_CODE=0
+
+=== node scripts/test_command_binding.mjs ===
+{"ok":true,"substitutionRejected":true,"genuineRecovery":"VERIFIED_COMPLETE"}
+EXIT_CODE=0
+
+=== node scripts/test_phase1_integrated.mjs ===
+{"ok":true,"integratedCandidateVerified":true}
+EXIT_CODE=0
+
+=== node docs/phase5/stage5.1-milestone-b/test_stage5.1_scoped_evidence.mjs ===
+{
+  "suite": "VG-S51-MB-SCOPED-EVIDENCE",
+  "executedAt": "2026-12-22T06:53:05.254Z",
+  "nodeVersion": "v26.7.0",
+  "gitHead": "5a75b668c1415333a740a08ce64dfd4919c12c70",
+  "enforcementModulePath": "mcp-server/dist/enforcement.js",
+  "enforcementModuleSha256": "0ee75b946e6724909d0855f2bdf0fd0abd3ee27d554fe1dd036ea04ab4331759",
+  "totalScenarios": 11,
+  "passedScenarios": 11,
+  "results": [
+    {
+      "id": "MB-01_default_whole_project_invalidates_docs",
+      "pass": true,
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "afterStatus": "INCOMPLETE",
+      "afterGateStatus": "STALE",
+      "scopeMode": "WHOLE_PROJECT",
+      "reason": "Source/git state changed after verification"
+    },
+    {
+      "id": "MB-02_scoped_preserves_on_unrelated_docs",
+      "pass": true,
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "afterStatus": "VERIFIED_COMPLETE",
+      "afterGateStatus": "PASS",
+      "scopeMode": "SCOPED_VERIFIED",
+      "reason": null,
+      "detail": {
+        "functionalBehaviorPreserved": true
+      }
+    },
+    {
+      "id": "MB-03_scoped_preserves_on_unrelated_untracked",
+      "pass": true,
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "afterStatus": "VERIFIED_COMPLETE",
+      "afterGateStatus": "PASS",
+      "scopeMode": "SCOPED_VERIFIED",
+      "reason": null
+    },
+    {
+      "id": "MB-04_scoped_preserves_on_docs_only_commit",
+      "pass": true,
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "afterStatus": "VERIFIED_COMPLETE",
+      "afterGateStatus": "PASS",
+      "scopeMode": "SCOPED_VERIFIED",
+      "reason": null
+    },
+    {
+      "id": "MB-05_scoped_invalidates_direct_source",
+      "pass": true,
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "afterStatus": "INCOMPLETE",
+      "afterGateStatus": "STALE",
+      "scopeMode": "SCOPED_VERIFIED",
+      "reason": "Scoped source/dependency/config state changed after verification",
+      "detail": {
+        "functionalBehaviorChanged": true
+      }
+    },
+    {
+      "id": "MB-06_scoped_invalidates_level2_dep",
+      "pass": true,
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "afterStatus": "INCOMPLETE",
+      "afterGateStatus": "STALE",
+      "scopeMode": "SCOPED_VERIFIED",
+      "reason": "Scoped source/dependency/config state changed after verification"
+    },
+    {
+      "id": "MB-07_scoped_invalidates_level3_transitive_dep",
+      "pass": true,
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "afterStatus": "INCOMPLETE",
+      "afterGateStatus": "STALE",
+      "scopeMode": "SCOPED_VERIFIED",
+      "reason": "Scoped source/dependency/config state changed after verification",
+      "detail": {
+        "level3FunctionalBehaviorChanged": true
+      }
+    },
+    {
+      "id": "MB-08_scoped_invalidates_global_package_json",
+      "pass": true,
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "afterStatus": "INCOMPLETE",
+      "afterGateStatus": "STALE",
+      "scopeMode": "SCOPED_VERIFIED",
+      "reason": "Scoped source/dependency/config state changed after verification"
+    },
+    {
+      "id": "MB-09_scope_revision_invalidates_prior_receipt",
+      "pass": true,
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "afterStatus": "INCOMPLETE",
+      "afterGateStatus": "STALE",
+      "scopeMode": null,
+      "reason": "Contract revision mismatch (contractHash changed)"
+    },
+    {
+      "id": "MB-10_dynamic_import_triggers_fallback",
+      "pass": true,
+      "beforeStatus": "VERIFIED_COMPLETE",
+      "afterStatus": "INCOMPLETE",
+      "afterGateStatus": "STALE",
+      "scopeMode": "WHOLE_PROJECT_FALLBACK",
+      "reason": "Source/git state changed after verification (fallback: src/codec/codec.mjs: Unsupported dynamic import() detected)"
+    },
+    {
+      "id": "MB-11_rejects_traversal_and_missing_inputs",
+      "pass": true,
+      "traversalReason": "Path traversal outside workspace rejected: ../outside.mjs",
+      "missingReason": "Declared scope input missing: src/does-not-exist.mjs"
+    }
+  ]
+}
+EXIT_CODE=0
+
+=== node docs/phase5/stage5.1-milestone-d/test_stage5.1_md_live_scoped.mjs ===
+{
+  "suite": "VG-S51-MD-LIVE-SCOPED-MCP",
+  "executedAt": "2026-12-22T06:53:08.053Z",
+  "nodeVersion": "v26.7.0",
+  "gitHead": "5a75b668c1415333a740a08ce64dfd4919c12c70",
+  "enforcementModuleSha256": "0ee75b946e6724909d0855f2bdf0fd0abd3ee27d554fe1dd036ea04ab4331759",
+  "mcpIndexSha256": "79218c3925339f59e2cc73ae11c8901465d8533613dcd07a4be80da489b29859",
+  "contractPreservedVerificationScope": true,
+  "initialStatus": "VERIFIED_COMPLETE",
+  "initialScopeMode": "SCOPED_VERIFIED",
+  "afterUnrelatedDocStatus": "VERIFIED_COMPLETE",
+  "afterUnrelatedDocScopeMode": "SCOPED_VERIFIED",
+  "afterLevel3DepStatus": "INCOMPLETE",
+  "afterLevel3DepGateStatus": "STALE",
+  "afterDynamicImportScopeMode": "WHOLE_PROJECT_FALLBACK",
+  "afterDynamicImportReason": "src/codec/codec.mjs: Unsupported dynamic import() detected",
+  "ok": true
+}
+EXIT_CODE=0
