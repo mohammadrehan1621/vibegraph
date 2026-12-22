@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { CanonicalDependencyGraph, analyzeDependencyImpact } from './dependency-graph.js';
+import { computeTaskState, getGitState } from './enforcement.js';
 
 export type KnownEvidenceState = 'PASS' | 'FAIL' | 'STALE' | 'MISSING' | 'NOT_TESTED';
 
@@ -208,6 +209,17 @@ export function buildVerificationPlan(input: VerificationPlanInput): Verificatio
                 reason: 'caller_declared_evidence_cannot_authorize_preservation',
             });
         }
+        // D53-IR-002: Valid receiptId required for authoritative preservation
+        const recId = input.receiptIds && typeof input.receiptIds === 'object' ? input.receiptIds[ob.gateId] : undefined;
+        if (!isNonEmptyString(recId)) {
+            return Object.freeze({
+                gateId: ob.gateId,
+                mandatory: ob.mandatory,
+                evidenceState: evLabel,
+                action: 'CONSERVATIVE_FALLBACK' as const,
+                reason: 'missing_receipt_id_for_authoritative_preservation',
+            });
+        }
         const imp = impacted.get(ob.gateId);
         if (imp) {
             return Object.freeze({
@@ -318,4 +330,47 @@ export function isPlanCurrent(
     if (!isNonEmptyString(current.obligationDigest) || plan.obligationDigest !== current.obligationDigest) return false;
     if (!isNonEmptyString(current.changeSetDigest) || plan.changeSetDigest !== current.changeSetDigest) return false;
     return true;
+}
+
+/**
+ * D53-IR-001: Minimal supported authoritative integration path.
+ * Obtains actual Stage 5.1 contract, evidence validity, receipt IDs, and Git state
+ * directly from enforcement.ts rather than trusting caller-declared labels.
+ * Advisory only; does not claim protection against compromised in-process callers.
+ */
+export function buildVerificationPlanFromTaskState(params: {
+    projectDir: string;
+    taskId: string;
+    graph: CanonicalDependencyGraph;
+    changedNodes: string[];
+    contractChanged?: boolean;
+}): VerificationPlan {
+    const { contract, gateStates } = computeTaskState(params.projectDir, params.taskId);
+    const gitState = getGitState(params.projectDir);
+    const obligations: VerificationObligation[] = (contract.gates || []).map((g: any) => ({
+        gateId: g.gateId,
+        mandatory: Boolean(g.mandatory),
+    }));
+    const evidenceStates: Record<string, unknown> = {};
+    const receiptIds: Record<string, string | null> = {};
+    for (const ob of obligations) {
+        const st = gateStates[ob.gateId];
+        evidenceStates[ob.gateId] = st ? st.status : 'MISSING';
+        receiptIds[ob.gateId] = st && typeof st.receiptId === 'string' ? st.receiptId : null;
+    }
+    const engineeringStateDigest = gitState.verifiable
+        ? sha256Text(JSON.stringify({ gitCommit: gitState.gitCommit, gitDirty: gitState.gitDirty, workingTreeDigest: gitState.workingTreeDigest }))
+        : null;
+
+    return buildVerificationPlan({
+        obligations,
+        evidenceStates,
+        receiptIds,
+        graph: params.graph,
+        changedNodes: params.changedNodes,
+        contractHash: contract.contractHash,
+        contractChanged: params.contractChanged,
+        engineeringStateDigest,
+        evidenceAuthority: 'STAGE_5_1_AUTHORITATIVE',
+    });
 }
