@@ -1,0 +1,90 @@
+﻿diff --git a/mcp-server/src/enforcement.ts b/mcp-server/src/enforcement.ts
+index b05391c..2a01498 100644
+--- a/mcp-server/src/enforcement.ts
++++ b/mcp-server/src/enforcement.ts
+@@ -491,6 +491,9 @@ export interface VerificationOperationRecord {
+     taskId: string;
+     gateId: string;
+     contractHash: string | null;
++    gitCommit?: string | null;
++    gitDirty?: boolean | null;
++    workingTreeDigest?: string | null;
+     state: 'STARTED' | 'COMPLETED';
+     timestamp: string;
+     receiptId?: string | null;
+@@ -509,11 +512,15 @@ export function beginVerificationOperation(projectDir: string, params: {
+     if (!contractHash) {
+         try { contractHash = loadContract(projectDir, params.taskId)?.contractHash ?? null; } catch { contractHash = null; }
+     }
++    const gitState = getGitState(projectDir);
+     const rec: VerificationOperationRecord = {
+         operationId: randomUUID(),
+         taskId: params.taskId,
+         gateId: params.gateId,
+         contractHash,
++        gitCommit: gitState.gitCommit,
++        gitDirty: gitState.gitDirty,
++        workingTreeDigest: gitState.workingTreeDigest,
+         state: 'STARTED',
+         timestamp: new Date().toISOString(),
+     };
+@@ -546,12 +553,16 @@ export interface LoadOperationsResult {
+     corruptLines: Array<{ lineNumber: number; error: string }>;
+ }
+ 
+-export function loadOperationsSafe(projectDir: string, taskId: string): LoadOperationsResult {
++export function loadOperationsSafe(
++    projectDir: string,
++    taskId: string,
++    validReceiptIds?: Set<string>
++): LoadOperationsResult {
+     const p = opsPath(projectDir, taskId);
+     const inFlight = new Map<string, VerificationOperationRecord>();
+     const corruptLines: Array<{ lineNumber: number; error: string }> = [];
+     if (!existsSync(p)) return { inFlight, corruptLines };
+-    const completed = new Set<string>();
++    const completed = new Map<string, VerificationOperationRecord>();
+     const started: VerificationOperationRecord[] = [];
+     const rawLines = readFileSync(p, 'utf8').split(/\r?\n/);
+     for (let i = 0; i < rawLines.length; i++) {
+@@ -567,14 +578,28 @@ export function loadOperationsSafe(projectDir: string, taskId: string): LoadOper
+                 corruptLines.push({ lineNumber: i + 1, error: 'Operation record missing required operationId, gateId, or valid state' });
+                 continue;
+             }
+-            if (rec.state === 'COMPLETED') completed.add(rec.operationId);
++            if (rec.state === 'COMPLETED') completed.set(rec.operationId, rec);
+             else started.push(rec);
+         } catch (err: any) {
+             corruptLines.push({ lineNumber: i + 1, error: err?.message || 'Malformed operation JSON line' });
+         }
+     }
+     for (const rec of started) {
+-        if (!completed.has(rec.operationId)) {
++        const comp = completed.get(rec.operationId);
++        if (!comp) {
++            inFlight.set(rec.gateId, rec);
++            continue;
++        }
++        // E54-IR-003: Require matching taskId, gateId, contractHash, and existing receiptId when closing
++        const receiptOk =
++            typeof comp.receiptId === 'string' &&
++            comp.receiptId.trim().length > 0 &&
++            (!validReceiptIds || validReceiptIds.has(comp.receiptId));
++        const metaOk =
++            comp.gateId === rec.gateId &&
++            (comp.taskId === undefined || comp.taskId === rec.taskId) &&
++            (comp.contractHash === undefined || comp.contractHash === rec.contractHash);
++        if (!receiptOk || !metaOk) {
+             inFlight.set(rec.gateId, rec);
+         }
+     }
+@@ -631,7 +656,8 @@ export function computeTaskState(projectDir: string, taskId: string) {
+     }
+     const contract = loadContract(projectDir, taskId);
+     const { receipts, corruptLines } = loadReceiptsSafe(projectDir, taskId);
+-    const { inFlight, corruptLines: opsCorruptLines } = loadOperationsSafe(projectDir, taskId);
++    const validReceiptIds = new Set<string>(receipts.map((r) => r.receiptId).filter((x): x is string => typeof x === 'string'));
++    const { inFlight, corruptLines: opsCorruptLines } = loadOperationsSafe(projectDir, taskId, validReceiptIds);
+     const currentGit = getGitState(projectDir);
+     const gateStates: Record<string, any> = {};
+     if (corruptLines.length > 0) {
