@@ -1,9 +1,51 @@
-# Phase 5 Integrated Regression Execution Log (Agent-Executed)
-COMMIT: 67044dfae3dc94df97f46654a20ed95c98dd9f3a
+# Phase 5 Corrective Regression Execution Log (Agent-Executed)
+HEAD: 3741f5b14daac2cce61ee77080ce6759d5066394
 NODE: v26.7.0
-TIMESTAMP_UTC: 2026-12-22T10:08:25.6385696Z
+OS: Microsoft Windows NT 10.0.26300.0
+TIMESTAMP_UTC: 2026-12-22T10:12:08.6531673Z
 
-## 1. Phase 4.5 Independent Authority (src/governance/test-stage4.5-authority.mjs)
+## Suite: src/governance/test-stage4.1-correspondence.mjs
+COMMAND: node src/governance/test-stage4.1-correspondence.mjs
+EXIT_CODE: 0
+{
+  "ok": true,
+  "milestone": "4.1-B",
+  "validCount": 2,
+  "staleAfterRevise": 2
+}
+
+## Suite: src/governance/test-stage4.2-coverage.mjs
+COMMAND: node src/governance/test-stage4.2-coverage.mjs
+EXIT_CODE: 0
+{
+  "ok": true,
+  "milestone": "4.2-B",
+  "fixturesPassed": 7,
+  "deterministic": true
+}
+
+## Suite: src/governance/test-stage4.3-auth-state.mjs
+COMMAND: node src/governance/test-stage4.3-auth-state.mjs
+EXIT_CODE: 0
+{
+  "ok": true,
+  "milestone": "4.3-B",
+  "rfc4231Verified": true,
+  "fixturesPassed": 8
+}
+
+## Suite: src/governance/test-stage4.4-recovery.mjs
+COMMAND: node src/governance/test-stage4.4-recovery.mjs
+EXIT_CODE: 0
+{
+  "ok": true,
+  "milestone": "4.4-B-corrective",
+  "fixturesPassed": 18,
+  "digestSample": "37de2614b04d93e3"
+}
+
+## Suite: src/governance/test-stage4.5-authority.mjs
+COMMAND: node src/governance/test-stage4.5-authority.mjs
 EXIT_CODE: 0
 {
   "ok": true,
@@ -12,7 +54,17 @@ EXIT_CODE: 0
   "fixturesPassed": 18
 }
 
-## 2. Stage 5.6 Milestone D Qualified Harness (scripts/research/stage5.6-md/run_s56_md_qualified.mjs)
+## Suite: src/governance/test-stage4.6-recursive.mjs
+COMMAND: node src/governance/test-stage4.6-recursive.mjs
+EXIT_CODE: 0
+{
+  "ok": true,
+  "milestone": "4.6-B",
+  "fixturesPassed": 13
+}
+
+## Suite: scripts/research/stage5.6-md/run_s56_md_qualified.mjs
+COMMAND: node scripts/research/stage5.6-md/run_s56_md_qualified.mjs
 EXIT_CODE: 0
 MD_DONE SCOPED_ALL_TRUE=true POS_MAP=true MATCH_TASK=true NEG_EMPTY=true B_EXEC=3 C_EXEC=1 D_EXEC=3 ORACLE_STALE_REJECTED=true
 

@@ -1,0 +1,60 @@
+{
+    "schema":  "vibegraph.phase5.qualification-text-correspondence.v1",
+    "note":  "Verbatim original Stage 5.1-5.6 acceptance documents are bundled inside the v1.1 review archive.",
+    "entries":  [
+                    {
+                        "stage":  "5.1",
+                        "sourcePath":  "docs/phase5/stage5.1-acceptance/STAGE_5_1_BOUNDED_ACCEPTANCE.md",
+                        "exists":  true,
+                        "sha256":  "75b39bf85df25b776e4705cea5b23572c77766ddee7eec5305d14be30e714a1f",
+                        "bytes":  3638,
+                        "tag":  "vibegraph-phase5.1-bounded-accepted-v1",
+                        "tagCommit":  "1872ef5ded424debbe7d685fd88929d190f0d488"
+                    },
+                    {
+                        "stage":  "5.2",
+                        "sourcePath":  "docs/phase5/stage5.2-acceptance/STAGE_5_2_BOUNDED_ACCEPTANCE.md",
+                        "exists":  true,
+                        "sha256":  "5a69c71354e1b19aac4851de8ce22b6b7c9d63bde36175a74822d71b7c926731",
+                        "bytes":  3536,
+                        "tag":  "vibegraph-phase5.2-bounded-accepted-v1",
+                        "tagCommit":  "b9f74fefcd6d9734897561ba50aafcfb8973283c"
+                    },
+                    {
+                        "stage":  "5.3",
+                        "sourcePath":  "docs/phase5/stage5.3-acceptance/STAGE_5_3_BOUNDED_ACCEPTANCE.md",
+                        "exists":  true,
+                        "sha256":  "f9ee937f813ba2c4130a6e13463dd9cb1562d3b866b95a331334e1891fcfd09d",
+                        "bytes":  3770,
+                        "tag":  "vibegraph-phase5.3-bounded-accepted-v1",
+                        "tagCommit":  "ff2f06ab0cddcaf1a0fff90da06fb12b8c237dbf"
+                    },
+                    {
+                        "stage":  "5.4",
+                        "sourcePath":  "docs/phase5/stage5.4-acceptance/STAGE_5_4_FOUNDER_ACCEPTANCE_RECORD.md",
+                        "exists":  true,
+                        "sha256":  "09f5c7a83188b78910ac1cfe348de1f18cb59818d8cd422b61932a430ba22339",
+                        "bytes":  4899,
+                        "tag":  "vibegraph-phase5.4-bounded-accepted-v1",
+                        "tagCommit":  "60f455f8edcd66953de8f9a02d736666a26fc52f"
+                    },
+                    {
+                        "stage":  "5.5",
+                        "sourcePath":  "docs/phase5/stage5.5-acceptance/STAGE_5_5_FOUNDER_ACCEPTANCE_RECORD.md",
+                        "exists":  true,
+                        "sha256":  "9c8cc0c7ce5d16b22a919904f1c807c5f836d295ea62f57fb9c9f695a5d602ec",
+                        "bytes":  8958,
+                        "tag":  "vibegraph-phase5.5-bounded-accepted-v1",
+                        "tagCommit":  "9311dc3ff4d2d0aaea3021aeda768ac99cbc0a0d"
+                    },
+                    {
+                        "stage":  "5.6",
+                        "sourcePath":  "docs/phase5/stage5.6-acceptance/STAGE_5_6_FOUNDER_ACCEPTANCE_RECORD.md",
+                        "exists":  true,
+                        "sha256":  "111fbb46d5e8ab8b8040e9ee0db824a5c0377567f743e0e2de298b08d67f2927",
+                        "bytes":  8095,
+                        "tag":  "vibegraph-phase5.6-bounded-accepted-v1",
+                        "tagCommit":  "e2e623c83023bebfdc2afa99dce7bf3380f060c9"
+                    }
+                ]
+}
