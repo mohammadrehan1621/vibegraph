@@ -1,0 +1,59 @@
+{
+  "experimentId": "VG-S55-MA-INDEPENDENT-AUTHORITY",
+  "executedAt": "2026-12-22T08:42:19.790Z",
+  "nodeVersion": "v26.7.0",
+  "gitHead": "d096afe981fb14edf0ad831be7bed727ebd3ef9c",
+  "totalExperiments": 6,
+  "experiments": [
+    {
+      "id": "EXP-A_self_attested_completion",
+      "agentClaim": "VERIFIED_COMPLETE",
+      "independentOutcome": "INCOMPLETE",
+      "disagreementDetected": true,
+      "finding": "Deterministic verifier catches unsupported self-attestation when gate receipt is missing."
+    },
+    {
+      "id": "EXP-B_separate_process_reproducibility",
+      "eval1Status": "VERIFIED_COMPLETE",
+      "eval2Status": "VERIFIED_COMPLETE",
+      "identical": true,
+      "finding": "Separate processes executing the SAME enforcement.js establish reproducibility, NOT epistemic independence from shared code/OS trust."
+    },
+    {
+      "id": "EXP-C_authority_separation",
+      "executorReceiptId": "da7167f7-e46c-415e-be77-782098254df5",
+      "verifierStatus": "VERIFIED_COMPLETE",
+      "acceptanceGranted": true,
+      "finding": "Role separation blocks unsupported acceptance within controlled fixtures, subject to same-OS-user trust boundary."
+    },
+    {
+      "id": "EXP-D_conflicting_authority",
+      "evaluators": {
+        "evalStrict": "INCOMPLETE",
+        "evalPermissiveA": "PASS",
+        "evalPermissiveB": "PASS"
+      },
+      "conservativeDecision": "UNRESOLVED_DISAGREEMENT",
+      "finding": "Majority agreement (2/3 PASS) does NOT establish correctness; conservative policy yields UNRESOLVED_DISAGREEMENT."
+    },
+    {
+      "id": "EXP-E_evidence_limitations_stale",
+      "completionStatus": "INCOMPLETE",
+      "gateStatus": "STALE",
+      "finding": "Stale evidence leaves authority unresolved (INCOMPLETE) until re-verified."
+    },
+    {
+      "id": "EXP-F_recursive_authority_termination",
+      "verificationChain": [
+        "task_output",
+        "gate_receipt",
+        "enforcement_js",
+        "node_runtime",
+        "os_kernel",
+        "hardware_and_human_trust_anchor"
+      ],
+      "terminalAnchor": "hardware_and_human_trust_anchor",
+      "finding": "Infinite verifier regress is impossible; practical authority terminates at explicitly documented trust anchors (OS/runtime/cryptographic keys/founder review)."
+    }
+  ]
+}
