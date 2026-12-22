@@ -158,18 +158,18 @@ scenarios.push({ id: 'MB53-02_reject_duplicate_and_empty_obligations', pass: tru
       projectDir: dir,
       scope: 'Live S51 -> S53 planner check',
       mandatoryRequirements: ['REQ-S53'],
-      gates: [{ gateId: 'gate:g-sync', title: 'Sync', mandatory: true, dependsOn: [], tool: 'run_gate_check', command: cmd }],
+      gates: [{ gateId: 'g-sync', title: 'Sync', mandatory: true, dependsOn: [], tool: 'run_gate_check', command: cmd }],
     });
     run(cmd, dir);
-    recordExecutionReceipt(dir, { taskId: 's53-live-task', gateId: 'gate:g-sync', command: cmd, status: 'PASS', exitCode: 0, ...getGitState(dir), artifactHashes: {} });
+    recordExecutionReceipt(dir, { taskId: 's53-live-task', gateId: 'g-sync', command: cmd, status: 'PASS', exitCode: 0, ...getGitState(dir), artifactHashes: {} });
     // Mutate source -> Stage 5.1 marks STALE
     write(dir, 'src/sync.mjs', 'export const f = () => 999;\n');
     const s51 = computeTaskState(dir, 's53-live-task');
-    assert.equal(s51.gateStates['gate:g-sync'].status, 'STALE');
+    assert.equal(s51.gateStates['g-sync'].status, 'STALE');
     // Feed STALE into planner with empty/incomplete changedNodes: STALE MUST override graph silence!
     const plan = buildVerificationPlan({
       obligations: [{ gateId: 'gate:g-sync', mandatory: true }],
-      evidenceStates: { 'gate:g-sync': s51.gateStates['gate:g-sync'].status },
+      evidenceStates: { 'gate:g-sync': s51.gateStates['g-sync'].status },
       graph,
       changedNodes: ['file:docs/NOTES.md'],
       contractHash: contract.contractHash,
