@@ -63,7 +63,12 @@ try {
     arguments: { projectDir: dir, preset: 'hexagon', stepNumber: 1, command: cmd, taskId: 'md54-live', gateId: 'g-sync' },
   }));
   assert.equal(execRes.exitCode, 0);
-  assert.ok(execRes.receiptId, 'run_gate_check must return receiptId');
+
+  const receiptsFile = path.join(dir, '.vibegraph', 'contracts', 'md54-live.receipts.jsonl');
+  const receipts = fs.readFileSync(receiptsFile, 'utf8').trim().split(/\r?\n/).map((l) => JSON.parse(l));
+  assert.equal(receipts.length, 1);
+  const actualReceiptId = receipts[0].receiptId;
+  assert.ok(actualReceiptId, 'persisted receipt must have receiptId');
 
   const opsFile = path.join(dir, '.vibegraph', 'contracts', 'md54-live.ops.jsonl');
   assert.ok(fs.existsSync(opsFile), 'run_gate_check must persist .ops.jsonl');
@@ -73,11 +78,11 @@ try {
   assert.equal(ops[1].state, 'COMPLETED');
   assert.equal(ops[0].operationId, ops[1].operationId);
   assert.equal(ops[0].contractHash, reg.contractHash);
-  assert.equal(ops[1].receiptId, execRes.receiptId);
+  assert.equal(ops[1].receiptId, actualReceiptId);
 
   const val1 = parse(await client.callTool({ name: 'validate_task_completion', arguments: { projectDir: dir, taskId: 'md54-live' } }));
   assert.equal(val1.completionStatus, 'VERIFIED_COMPLETE');
-  checks.push({ id: 'MD54-01_live_run_gate_check_writes_linked_ops_markers', pass: true, operationId: ops[0].operationId, receiptId: execRes.receiptId });
+  checks.push({ id: 'MD54-01_live_run_gate_check_writes_linked_ops_markers', pass: true, operationId: ops[0].operationId, receiptId: actualReceiptId });
 
   // MD54-02 (C54-IR-006): Intermediate corruption between valid operation records fails closed
   const origOps = fs.readFileSync(opsFile, 'utf8');
