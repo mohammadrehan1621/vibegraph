@@ -1,0 +1,154 @@
+{
+  "schema": "vibegraph.phase7.s73-targeted.results.v1",
+  "nodeVersion": "v26.7.0",
+  "serverEntry": "mcp-server/dist/index.js",
+  "taskId": "S73-TARGETED-TASK-1",
+  "registerOk": true,
+  "prematureCompletionRejected": true,
+  "gateCheckOk": true,
+  "stateRecoveredAcrossRestart": true,
+  "allMandatoryAssertionsPassed": true,
+  "transcript": [
+    {
+      "step": "initialize_session_1",
+      "serverInfo": {
+        "name": "vibegraph-mcp",
+        "version": "0.3.0"
+      }
+    },
+    {
+      "step": "register_task_contract",
+      "isError": false,
+      "result": {
+        "taskId": "S73-TARGETED-TASK-1",
+        "projectDir": "C:\\Users\\rehan\\AppData\\Local\\Temp\\vg-p7-s73t-sZTrVH",
+        "scope": "Fix calc.mjs arithmetic bug and verify with node verify.mjs",
+        "mandatoryRequirements": [
+          "calc.mjs add(2,3) === 5"
+        ],
+        "gates": [
+          {
+            "gateId": "gate-verify",
+            "title": "Verify calc.mjs",
+            "mandatory": true,
+            "dependsOn": [],
+            "tool": "node",
+            "command": "node verify.mjs"
+          }
+        ],
+        "createdAt": "2026-12-23T10:08:03.282Z",
+        "contractHash": "8b4eeb91f7ee0eaa975bc372da2a59c11b6b9bc8e7eef44ef865f43eb60da8d6"
+      }
+    },
+    {
+      "step": "get_next_authorized_action",
+      "isError": false,
+      "result": {
+        "authorized": true,
+        "status": "AUTHORIZED",
+        "gateId": "gate-verify",
+        "title": "Verify calc.mjs",
+        "tool": "node",
+        "command": "node verify.mjs",
+        "reason": "Ready for execution"
+      }
+    },
+    {
+      "step": "premature_validate_task_completion",
+      "rejected": true,
+      "result": {
+        "completionStatus": "INCOMPLETE",
+        "reasons": [
+          "Mandatory gate 'gate-verify' is NOT_TESTED"
+        ],
+        "gateStates": {
+          "gate-verify": {
+            "status": "NOT_TESTED"
+          }
+        }
+      }
+    },
+    {
+      "step": "source_modified",
+      "file": "calc.mjs",
+      "change": "a - b -> a + b"
+    },
+    {
+      "step": "run_gate_check",
+      "isError": false,
+      "result": {
+        "passed": true,
+        "exitCode": 0,
+        "durationMs": 165,
+        "preset": "hexagon",
+        "stepNumber": 1,
+        "outputTail": ""
+      }
+    },
+    {
+      "step": "get_task_state_before_restart",
+      "result": {
+        "contract": {
+          "taskId": "S73-TARGETED-TASK-1",
+          "projectDir": "C:\\Users\\rehan\\AppData\\Local\\Temp\\vg-p7-s73t-sZTrVH",
+          "scope": "Fix calc.mjs arithmetic bug and verify with node verify.mjs",
+          "mandatoryRequirements": [
+            "calc.mjs add(2,3) === 5"
+          ],
+          "gates": [
+            {
+              "gateId": "gate-verify",
+              "title": "Verify calc.mjs",
+              "mandatory": true,
+              "dependsOn": [],
+              "tool": "node",
+              "command": "node verify.mjs"
+            }
+          ],
+          "createdAt": "2026-12-23T10:08:03.282Z",
+          "contractHash": "8b4eeb91f7ee0eaa975bc372da2a59c11b6b9bc8e7eef44ef865f43eb60da8d6"
+        },
+        "gateStates": {
+          "gate-verify": {
+            "status": "FAIL",
+            "reason": "Source-state unverifiable: Command failed: git rev-parse --short HEAD",
+            "receiptId": "f4bc75e0-12d4-4ce1-b96d-1044870e6337"
+          }
+        }
+      }
+    },
+    {
+      "step": "get_task_state_after_restart",
+      "recovered": true,
+      "result": {
+        "contract": {
+          "taskId": "S73-TARGETED-TASK-1",
+          "projectDir": "C:\\Users\\rehan\\AppData\\Local\\Temp\\vg-p7-s73t-sZTrVH",
+          "scope": "Fix calc.mjs arithmetic bug and verify with node verify.mjs",
+          "mandatoryRequirements": [
+            "calc.mjs add(2,3) === 5"
+          ],
+          "gates": [
+            {
+              "gateId": "gate-verify",
+              "title": "Verify calc.mjs",
+              "mandatory": true,
+              "dependsOn": [],
+              "tool": "node",
+              "command": "node verify.mjs"
+            }
+          ],
+          "createdAt": "2026-12-23T10:08:03.282Z",
+          "contractHash": "8b4eeb91f7ee0eaa975bc372da2a59c11b6b9bc8e7eef44ef865f43eb60da8d6"
+        },
+        "gateStates": {
+          "gate-verify": {
+            "status": "FAIL",
+            "reason": "Source-state unverifiable: Command failed: git rev-parse --short HEAD",
+            "receiptId": "f4bc75e0-12d4-4ce1-b96d-1044870e6337"
+          }
+        }
+      }
+    }
+  ]
+}
