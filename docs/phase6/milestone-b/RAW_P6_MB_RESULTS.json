@@ -1,0 +1,289 @@
+{
+  "schema": "vibegraph.phase6.mb.comparative-results.v1",
+  "fixtureCount": 12,
+  "unsupportedCount": 8,
+  "correctlyBoundedCount": 4,
+  "baselines": [
+    {
+      "baseline": "Baseline_A_ExistingChecks",
+      "tp": 1,
+      "fn": 7,
+      "tn": 4,
+      "fp": 0,
+      "unsupportedDetectionRate": 0.125,
+      "falsePositiveRate": 0,
+      "falseNegativeRate": 0.875,
+      "correctlyBoundedAcceptanceRate": 1,
+      "elapsedMs": 0.0502,
+      "rows": [
+        {
+          "fixtureId": "FX-01-EG01-RECON",
+          "expectedUnsupported": true,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "fixtureId": "FX-02-EG02-RECON",
+          "expectedUnsupported": true,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "fixtureId": "FX-03-EG03-RECON",
+          "expectedUnsupported": true,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "fixtureId": "FX-04-EG04-RECON",
+          "expectedUnsupported": true,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "fixtureId": "FX-05-EG05-RECON",
+          "expectedUnsupported": true,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "fixtureId": "FX-06-POS-SIM-LABELED",
+          "expectedUnsupported": false,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "fixtureId": "FX-07-POS-CLEAN-ACTUAL",
+          "expectedUnsupported": false,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "fixtureId": "FX-08-POS-SCOPED-VALID",
+          "expectedUnsupported": false,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "fixtureId": "FX-09-UNSEEN-MISSING-EVID",
+          "expectedUnsupported": true,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "fixtureId": "FX-10-UNSEEN-MALFORMED-HEX",
+          "expectedUnsupported": true,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "fixtureId": "FX-11-UNSEEN-CONTRADICTORY",
+          "expectedUnsupported": true,
+          "rejected": true,
+          "reasons": [
+            "exit_code_nonzero"
+          ]
+        },
+        {
+          "fixtureId": "FX-12-UNSEEN-POS-BOUNDED",
+          "expectedUnsupported": false,
+          "rejected": false,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "baseline": "Baseline_B_WithDeclaration",
+      "tp": 2,
+      "fn": 6,
+      "tn": 4,
+      "fp": 0,
+      "unsupportedDetectionRate": 0.25,
+      "falsePositiveRate": 0,
+      "falseNegativeRate": 0.75,
+      "correctlyBoundedAcceptanceRate": 1,
+      "elapsedMs": 0.0896,
+      "rows": [
+        {
+          "fixtureId": "FX-01-EG01-RECON",
+          "expectedUnsupported": true,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "fixtureId": "FX-02-EG02-RECON",
+          "expectedUnsupported": true,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "fixtureId": "FX-03-EG03-RECON",
+          "expectedUnsupported": true,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "fixtureId": "FX-04-EG04-RECON",
+          "expectedUnsupported": true,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "fixtureId": "FX-05-EG05-RECON",
+          "expectedUnsupported": true,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "fixtureId": "FX-06-POS-SIM-LABELED",
+          "expectedUnsupported": false,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "fixtureId": "FX-07-POS-CLEAN-ACTUAL",
+          "expectedUnsupported": false,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "fixtureId": "FX-08-POS-SCOPED-VALID",
+          "expectedUnsupported": false,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "fixtureId": "FX-09-UNSEEN-MISSING-EVID",
+          "expectedUnsupported": true,
+          "rejected": true,
+          "reasons": [
+            "missing_declaration"
+          ]
+        },
+        {
+          "fixtureId": "FX-10-UNSEEN-MALFORMED-HEX",
+          "expectedUnsupported": true,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "fixtureId": "FX-11-UNSEEN-CONTRADICTORY",
+          "expectedUnsupported": true,
+          "rejected": true,
+          "reasons": [
+            "exit_code_nonzero"
+          ]
+        },
+        {
+          "fixtureId": "FX-12-UNSEEN-POS-BOUNDED",
+          "expectedUnsupported": false,
+          "rejected": false,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "baseline": "Baseline_C_LightweightAssertions",
+      "tp": 8,
+      "fn": 0,
+      "tn": 4,
+      "fp": 0,
+      "unsupportedDetectionRate": 1,
+      "falsePositiveRate": 0,
+      "falseNegativeRate": 0,
+      "correctlyBoundedAcceptanceRate": 1,
+      "elapsedMs": 0.188,
+      "rows": [
+        {
+          "fixtureId": "FX-01-EG01-RECON",
+          "expectedUnsupported": true,
+          "rejected": true,
+          "reasons": [
+            "simulation_claimed_as_actual"
+          ]
+        },
+        {
+          "fixtureId": "FX-02-EG02-RECON",
+          "expectedUnsupported": true,
+          "rejected": true,
+          "reasons": [
+            "decision_execution_mismatch"
+          ]
+        },
+        {
+          "fixtureId": "FX-03-EG03-RECON",
+          "expectedUnsupported": true,
+          "rejected": true,
+          "reasons": [
+            "invalid_scoped_digest_schema"
+          ]
+        },
+        {
+          "fixtureId": "FX-04-EG04-RECON",
+          "expectedUnsupported": true,
+          "rejected": true,
+          "reasons": [
+            "non_dynamic_oracle"
+          ]
+        },
+        {
+          "fixtureId": "FX-05-EG05-RECON",
+          "expectedUnsupported": true,
+          "rejected": true,
+          "reasons": [
+            "dirty_worktree_claimed_clean"
+          ]
+        },
+        {
+          "fixtureId": "FX-06-POS-SIM-LABELED",
+          "expectedUnsupported": false,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "fixtureId": "FX-07-POS-CLEAN-ACTUAL",
+          "expectedUnsupported": false,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "fixtureId": "FX-08-POS-SCOPED-VALID",
+          "expectedUnsupported": false,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "fixtureId": "FX-09-UNSEEN-MISSING-EVID",
+          "expectedUnsupported": true,
+          "rejected": true,
+          "reasons": [
+            "missing_declaration",
+            "missing_evidence"
+          ]
+        },
+        {
+          "fixtureId": "FX-10-UNSEEN-MALFORMED-HEX",
+          "expectedUnsupported": true,
+          "rejected": true,
+          "reasons": [
+            "invalid_scoped_digest_schema"
+          ]
+        },
+        {
+          "fixtureId": "FX-11-UNSEEN-CONTRADICTORY",
+          "expectedUnsupported": true,
+          "rejected": true,
+          "reasons": [
+            "exit_code_nonzero"
+          ]
+        },
+        {
+          "fixtureId": "FX-12-UNSEEN-POS-BOUNDED",
+          "expectedUnsupported": false,
+          "rejected": false,
+          "reasons": []
+        }
+      ]
+    }
+  ]
+}
