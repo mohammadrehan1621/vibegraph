@@ -1,0 +1,22 @@
+{
+  "schema": "vibegraph.phase7.s71.ma.negative-controls.v1",
+  "allPassed": true,
+  "controls": [
+    {
+      "id": "NC-01-SCOPED-MUTATION",
+      "detectedChange": true
+    },
+    {
+      "id": "NC-02-EMPTY-SCOPE-REJECTED",
+      "rejected": true
+    },
+    {
+      "id": "NC-03-BAD-GRAPH-REJECTED",
+      "rejected": true
+    },
+    {
+      "id": "NC-04-UNRELATED-TASK-EMPTY",
+      "empty": true
+    }
+  ]
+}

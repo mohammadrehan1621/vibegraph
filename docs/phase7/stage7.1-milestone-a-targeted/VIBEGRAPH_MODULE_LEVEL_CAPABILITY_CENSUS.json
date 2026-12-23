@@ -1,0 +1,125 @@
+{
+  "schema": "vibegraph.phase7.s71.ma.module-census.v1",
+  "compiledRuntimeCount": 10,
+  "compiledRuntimeModules": [
+    {
+      "file": "cli.js",
+      "sha256": "8b1d290c85ead6117e04770606747bbbb56303c7b3ec1365e0c83bb9f2726b83"
+    },
+    {
+      "file": "daemon.js",
+      "sha256": "813d95bcf04b323a80eb946c9733f62c1be835ef4099cbdef60a63ae2383eaa4"
+    },
+    {
+      "file": "dependency-graph.js",
+      "sha256": "4182efdfb264f918fa53630d021cc5e67eb0e3eefed4c32146eeaef9c845f48f"
+    },
+    {
+      "file": "enforcement.js",
+      "sha256": "496855b490bae12a171dcb6f8f0e95157ebbd3b9ae2ce09655f4155a4c432705"
+    },
+    {
+      "file": "hook-handler.js",
+      "sha256": "592ac715a008bc42d0122a4d176b0ca11a533cd797b7347b78291c53bbcf0e26"
+    },
+    {
+      "file": "index.js",
+      "sha256": "e7fa2df8664644d13cc71ea4e7c97dda9e6745072c99961dc5efd02b2eaaec74"
+    },
+    {
+      "file": "phase1.js",
+      "sha256": "95c8da2bb5943bf2f3cafa78d9a7c46cef16628e316c5a8c6fcf2cfcba182c2a"
+    },
+    {
+      "file": "protocol.js",
+      "sha256": "070beb23a537d7b58353bd9de82f846d6febb952b125c387505a5fba5245e85e"
+    },
+    {
+      "file": "sdk.js",
+      "sha256": "d557a6f2eff5b94ba18c6e09b5e777341baaf0c8e0f6a457c711eef296362a0c"
+    },
+    {
+      "file": "verification-planner.js",
+      "sha256": "c30e819abb85d2264aaa8ba87671c6e52ff18f63c79b658570d16c61460209c1"
+    }
+  ],
+  "governanceModuleCount": 19,
+  "governanceModules": [
+    {
+      "file": "authenticated-state.mjs",
+      "sha256": "cb95f38a7f8a08a9351a5830457aeb3025cb3060051ed750381aaafe0a778c13"
+    },
+    {
+      "file": "authoritative-core.mjs",
+      "sha256": "a476e72b27350ff7ecff5a4db96d1d6b82d42baa43bed7149a96289b9925cc02"
+    },
+    {
+      "file": "evidence-pipeline.mjs",
+      "sha256": "3f42b1bc92caa4e6a354d051d5713073fdbe2b1b03b80278415c076a0fd20f64"
+    },
+    {
+      "file": "evidence-verifier-v1.3.mjs",
+      "sha256": "79e02197d311cf1d4f59c5d097c776724404813c30ae40a91f967bfd2ea9fc26"
+    },
+    {
+      "file": "evidence-verifier.mjs",
+      "sha256": "462500f4b3a40ac5b59e40b28be2e0f416ede47d9169ce766739c6083cd99a75"
+    },
+    {
+      "file": "independent-authority.mjs",
+      "sha256": "1a0bdc9ab52808118ae3de3f21c6a5c57b726aa1a6efb70c16e2b7e801661454"
+    },
+    {
+      "file": "integrated-core-v1.1.mjs",
+      "sha256": "f2df2c4e1ff62901ea3d4a9cb5530c39290e630070580990557e90a103799e76"
+    },
+    {
+      "file": "integrated-core-v1.4.mjs",
+      "sha256": "45462743473ed02ee152f7a1041b14b5cfb70735ec50f325a5bf9f2097ec56ed"
+    },
+    {
+      "file": "integrated-core-v1.5.mjs",
+      "sha256": "f6481229eba88ef621d0621bad18eb6337acf313a77c3cb295a0c90066299edc"
+    },
+    {
+      "file": "integrated-core-v1.6.mjs",
+      "sha256": "fcc30ba68e9ca4ceb273325069ff928abf5bd57ab8054944db7936af3f118a18"
+    },
+    {
+      "file": "mcp-governance-tools.mjs",
+      "sha256": "94b4a85719129f073efd71df9f6a03bfdf146c50e020fefb474a89d68cd69e29"
+    },
+    {
+      "file": "operational-service.mjs",
+      "sha256": "c9845455c0355785b077b46e47ad3a8c620c374a0bc280c8c721b325a5a766e1"
+    },
+    {
+      "file": "recursive-governance.mjs",
+      "sha256": "a8006ea4e0b34d8c28945d3ded4de3d7d66257d5e0c12fb3b0062406a0e7594c"
+    },
+    {
+      "file": "semantic-correspondence.mjs",
+      "sha256": "c4ef038285be97a54b28bdef22d71f05ff67b5c89d8cb111c9713316280266f3"
+    },
+    {
+      "file": "state-schema.mjs",
+      "sha256": "c22f6b8ce82371b6b66c96111548e73f6ab0242bc7ab3568af00ac70592f780f"
+    },
+    {
+      "file": "trusted-recovery.mjs",
+      "sha256": "0a7a81616553928ac9dcf99942ad9efeb5c1e918ccef50689b2bafa96b6ad222"
+    },
+    {
+      "file": "ui-server.mjs",
+      "sha256": "39b1ac34e8124eda6512d98468c10f6d20fad497fb10b2e076195c0802cf61ae"
+    },
+    {
+      "file": "unified-core.mjs",
+      "sha256": "d12030f1af5adb9da7cac0e232ba04db5619516fa8b5013c5f91515f2839f744"
+    },
+    {
+      "file": "verification-coverage.mjs",
+      "sha256": "72740c1fe2e15451f940b54d9b54a366da027043ac23ad30a323c30f373aa154"
+    }
+  ]
+}

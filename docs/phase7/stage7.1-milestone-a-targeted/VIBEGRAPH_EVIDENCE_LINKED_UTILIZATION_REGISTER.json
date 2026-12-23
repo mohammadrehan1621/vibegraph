@@ -1,0 +1,46 @@
+{
+  "schema": "vibegraph.phase7.s71.ma.utilization-linked.v1",
+  "classifications": [
+    {
+      "id": "MOD-ENFORCEMENT",
+      "path": "mcp-server/dist/enforcement.js",
+      "sourceImplemented": true,
+      "runtimeCallable": true,
+      "newlyExecutedTest": true,
+      "ordinaryWorkflowUtilization": "UTILIZATION_NOT_ESTABLISHED"
+    },
+    {
+      "id": "MOD-DEP-GRAPH",
+      "path": "mcp-server/dist/dependency-graph.js",
+      "sourceImplemented": true,
+      "runtimeCallable": true,
+      "newlyExecutedTest": true,
+      "ordinaryWorkflowUtilization": "UTILIZATION_NOT_ESTABLISHED"
+    },
+    {
+      "id": "MOD-PLANNER",
+      "path": "mcp-server/dist/verification-planner.js",
+      "sourceImplemented": true,
+      "runtimeCallable": true,
+      "newlyExecutedTest": false,
+      "ordinaryWorkflowUtilization": "UTILIZATION_NOT_ESTABLISHED"
+    },
+    {
+      "id": "MOD-INDEP-AUTH",
+      "path": "src/governance/independent-authority.mjs",
+      "sourceImplemented": true,
+      "runtimeCallable": true,
+      "newlyExecutedTest": false,
+      "ordinaryWorkflowUtilization": "UTILIZATION_NOT_ESTABLISHED"
+    },
+    {
+      "id": "MOD-RECURSIVE",
+      "path": "src/governance/recursive-governance.mjs",
+      "sourceImplemented": true,
+      "runtimeCallable": true,
+      "newlyExecutedTest": false,
+      "ordinaryWorkflowUtilization": "UTILIZATION_NOT_ESTABLISHED"
+    }
+  ],
+  "note": "In absence of continuous production telemetry logs, ordinary workflow utilization is explicitly recorded as UTILIZATION_NOT_ESTABLISHED."
+}
