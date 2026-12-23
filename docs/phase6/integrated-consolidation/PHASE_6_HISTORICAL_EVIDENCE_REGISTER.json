@@ -1,0 +1,15 @@
+{
+  "schema": "vibegraph.phase6.historical-evidence-register.v1",
+  "preservedTagCount": 18,
+  "milestones": {
+    "A": { "commit": "19a5bd185ba3b14ac3cb9937b7b1f026ac4ec147", "tag": "vibegraph-phase6.a-bounded-accepted-v1", "evidenceType": "5 retrospective historical cases" },
+    "B_original": { "commit": "ce3ec27dcdba94c50c591771a83f9a48f54fe979", "evidenceType": "12 controlled experimental fixtures" },
+    "B_targeted_protocol": { "commit": "1d25326284306f941ee77cf7924d13b841e62f0f", "evidenceType": "Locked protocol prior to execution" },
+    "B_targeted": { "commit": "f45a53ed0012315f8e02590bda370b7cb1e41693", "tag": "vibegraph-phase6.b-bounded-accepted-v1", "evidenceType": "10 additional controls" },
+    "C_protocol": { "commit": "5a661ead6ff1af20a1ec60822d177a09af5f4bf3", "evidenceType": "Locked protocol prior to observation" },
+    "C": { "commit": "4ffd87ed81376f0460b47aff9b1356f643b57908", "tag": "vibegraph-phase6.c-bounded-accepted-v1", "evidenceType": "5 practical VibeGraph observations" },
+    "C_acceptance": { "commit": "b42e59de24f6b8b0ae18b5bf030f8600b47d40a5", "evidenceType": "Bounded founder observational acceptance" }
+  },
+  "qualificationCount": 26,
+  "note": "Distinct evidence bodies are preserved separately and not pooled into a single statistical experiment."
+}
