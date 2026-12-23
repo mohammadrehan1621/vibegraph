@@ -1,0 +1,43 @@
+{
+  "schema": "vibegraph.phase7.s71.ma.operational-baseline.v1",
+  "nodeVersion": "v26.7.0",
+  "allSucceeded": true,
+  "runs": [
+    {
+      "id": "OB-01-SCOPED-EVAL",
+      "success": true,
+      "elapsedMs": 5.2285,
+      "rssDeltaBytes": 139264,
+      "storageBytesWritten": 0,
+      "manualInterventionRequired": false,
+      "unavailableMetrics": [
+        "totalProcessTreeCpu",
+        "aiTokenConsumption"
+      ]
+    },
+    {
+      "id": "OB-02-DEP-GRAPH",
+      "success": true,
+      "elapsedMs": 0.4938,
+      "rssDeltaBytes": 65536,
+      "storageBytesWritten": 0,
+      "manualInterventionRequired": false,
+      "unavailableMetrics": [
+        "totalProcessTreeCpu",
+        "aiTokenConsumption"
+      ]
+    },
+    {
+      "id": "OB-03-OP-MARKER",
+      "success": true,
+      "elapsedMs": 96.7002,
+      "rssDeltaBytes": 937984,
+      "storageBytesWritten": "UNAVAILABLE_EXACT_BYTES",
+      "manualInterventionRequired": false,
+      "unavailableMetrics": [
+        "totalProcessTreeCpu",
+        "aiTokenConsumption"
+      ]
+    }
+  ]
+}

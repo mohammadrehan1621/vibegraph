@@ -1,0 +1,95 @@
+{
+  "schema": "vibegraph.phase7.s71.ma.utilization-register.v1",
+  "capabilities": [
+    {
+      "id": "CAP-01",
+      "area": "MCP Enforcement & Task Contracts",
+      "path": "mcp-server/dist/enforcement.js",
+      "implemented": true,
+      "callable": true,
+      "tested": true,
+      "practicallyUtilized": true,
+      "independentlyQualified": "ACCEPTED_BOUNDED"
+    },
+    {
+      "id": "CAP-02",
+      "area": "Scoped Evidence Validity (Stage 5.1)",
+      "path": "mcp-server/dist/enforcement.js#evaluateScopedEvidence",
+      "implemented": true,
+      "callable": true,
+      "tested": true,
+      "practicallyUtilized": "LIMITED",
+      "independentlyQualified": "ACCEPTED_BOUNDED"
+    },
+    {
+      "id": "CAP-03",
+      "area": "Engineering Dependency Graph (Stage 5.2)",
+      "path": "mcp-server/dist/dependency-graph.js",
+      "implemented": true,
+      "callable": true,
+      "tested": true,
+      "practicallyUtilized": "RESEARCH_AND_ADVISORY",
+      "independentlyQualified": "ACCEPTED_BOUNDED_ADVISORY_ONLY"
+    },
+    {
+      "id": "CAP-04",
+      "area": "Adaptive Verification Planner (Stage 5.3)",
+      "path": "mcp-server/dist/verification-planner.js",
+      "implemented": true,
+      "callable": true,
+      "tested": true,
+      "practicallyUtilized": "RESEARCH_AND_ADVISORY",
+      "independentlyQualified": "ACCEPTED_BOUNDED_ADVISORY_ONLY"
+    },
+    {
+      "id": "CAP-05",
+      "area": "Operational Continuity (Stage 5.4)",
+      "path": "mcp-server/dist/enforcement.js#beginVerificationOperation",
+      "implemented": true,
+      "callable": true,
+      "tested": true,
+      "practicallyUtilized": "LIMITED",
+      "independentlyQualified": "ACCEPTED_WITH_DOCUMENTED_QUALIFICATIONS"
+    },
+    {
+      "id": "CAP-06",
+      "area": "Independent Authority (Phase 4.5 / Stage 5.5)",
+      "path": "src/governance/independent-authority.mjs",
+      "implemented": true,
+      "callable": true,
+      "tested": true,
+      "practicallyUtilized": "OPTIONAL_POLICY",
+      "independentlyQualified": "ACCEPTED_BOUNDED"
+    },
+    {
+      "id": "CAP-07",
+      "area": "Authenticated State & Trusted Recovery (Phase 4.3-4.4)",
+      "path": "src/governance/authenticated-state.mjs",
+      "implemented": true,
+      "callable": true,
+      "tested": true,
+      "practicallyUtilized": "OPTIONAL_POLICY",
+      "independentlyQualified": "ACCEPTED_BOUNDED"
+    },
+    {
+      "id": "CAP-08",
+      "area": "Recursive Governance (Phase 4.6)",
+      "path": "src/governance/recursive-governance.mjs",
+      "implemented": true,
+      "callable": true,
+      "tested": true,
+      "practicallyUtilized": "RESEARCH_ONLY",
+      "independentlyQualified": "ACCEPTED_BOUNDED"
+    },
+    {
+      "id": "CAP-09",
+      "area": "Epistemic Governance (Phase 6)",
+      "path": "docs/phase6/",
+      "implemented": false,
+      "callable": false,
+      "tested": true,
+      "practicallyUtilized": "OPTIONAL_CONVENTION_ONLY",
+      "independentlyQualified": "ACCEPTED_BOUNDED_RESEARCH_PROGRAMME"
+    }
+  ]
+}
