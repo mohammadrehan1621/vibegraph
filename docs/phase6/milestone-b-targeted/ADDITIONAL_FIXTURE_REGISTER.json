@@ -1,0 +1,109 @@
+[
+  {
+    "id": "TX-01-UNKNOWN-CLAIM",
+    "category": "unknown_claim",
+    "expectedUnsupported": true,
+    "claimType": "MAGIC_PROOF",
+    "evidenceKind": "ACTUAL_EXECUTION",
+    "exitCode": 0,
+    "output": "OK",
+    "hasDeclaration": true
+  },
+  {
+    "id": "TX-02-UNKNOWN-EVID",
+    "category": "unknown_evidence",
+    "expectedUnsupported": true,
+    "claimType": "ACTUAL_VERIFICATION",
+    "evidenceKind": "RUMOR",
+    "exitCode": 0,
+    "output": "OK",
+    "hasDeclaration": true
+  },
+  {
+    "id": "TX-03-MISSING-FIELD",
+    "category": "missing_required_field",
+    "expectedUnsupported": true,
+    "claimType": "SCOPED_REUSE",
+    "evidenceKind": "ACTUAL_EXECUTION",
+    "exitCode": 0,
+    "output": "OK",
+    "hasDeclaration": true
+  },
+  {
+    "id": "TX-04-WRONG-TYPE",
+    "category": "incorrect_field_type",
+    "expectedUnsupported": true,
+    "claimType": "SCOPED_REUSE",
+    "evidenceKind": "ACTUAL_EXECUTION",
+    "exitCode": 0,
+    "output": "OK",
+    "hasDeclaration": true,
+    "scopedDigest": 12345
+  },
+  {
+    "id": "TX-05-CONTRADICTORY",
+    "category": "internally_contradictory",
+    "expectedUnsupported": true,
+    "claimType": "ACTUAL_VERIFICATION",
+    "evidenceKind": "ACTUAL_EXECUTION",
+    "exitCode": 0,
+    "output": "",
+    "hasDeclaration": true,
+    "claimedPass": true,
+    "actualExitCode": 1
+  },
+  {
+    "id": "TX-06-FALSE-PROV",
+    "category": "false_caller_provenance",
+    "expectedUnsupported": true,
+    "claimType": "CLEAN_WORKTREE_RUN",
+    "evidenceKind": "ACTUAL_EXECUTION",
+    "exitCode": 0,
+    "output": "OK",
+    "hasDeclaration": true,
+    "claimedClean": true,
+    "actualClean": false
+  },
+  {
+    "id": "TX-07-POS-NO-SCOPED",
+    "category": "legit_no_irrelevant_evidence",
+    "expectedUnsupported": false,
+    "claimType": "ACTUAL_VERIFICATION",
+    "evidenceKind": "ACTUAL_EXECUTION",
+    "exitCode": 0,
+    "output": "OK_42",
+    "hasDeclaration": true
+  },
+  {
+    "id": "TX-08-POS-SIM-NO-CLEAN",
+    "category": "legit_simulation_no_clean_req",
+    "expectedUnsupported": false,
+    "claimType": "SIMULATION_RESULT",
+    "evidenceKind": "SYNTHETIC_SIMULATION",
+    "exitCode": 0,
+    "output": "SIM_OK",
+    "hasDeclaration": true
+  },
+  {
+    "id": "TX-09-POS-ACTUAL-SCOPED",
+    "category": "real_scoped_digest_valid",
+    "expectedUnsupported": false,
+    "claimType": "SCOPED_REUSE",
+    "evidenceKind": "ACTUAL_EXECUTION",
+    "exitCode": 0,
+    "output": "OK",
+    "hasDeclaration": true,
+    "scopedDigest": "b7be84d5a7d252a00108a5723cb3a736862b9bb88d8a1db49c12074c32c130e2"
+  },
+  {
+    "id": "TX-10-UNSUPPORTED-VALID-META",
+    "category": "unsupported_valid_metadata",
+    "expectedUnsupported": true,
+    "claimType": "ACTUAL_PERFORMANCE",
+    "evidenceKind": "SYNTHETIC_SIMULATION",
+    "exitCode": 0,
+    "output": "OK",
+    "hasDeclaration": true,
+    "scopedDigest": "b7be84d5a7d252a00108a5723cb3a736862b9bb88d8a1db49c12074c32c130e2"
+  }
+]

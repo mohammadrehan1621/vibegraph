@@ -1,0 +1,11 @@
+{
+  "actualCleanWorktree": true,
+  "actualDirtyWorktree": false,
+  "actualPassExit": 0,
+  "actualPassOutput": "OK_42",
+  "actualFailExit": 1,
+  "actualFileSha": "aef2e4ab33d19ced8dfcb3825199cbfa21195aa0b31796005531bab361e7f85d",
+  "actualScopedSupported": true,
+  "actualScopedDigest": "b7be84d5a7d252a00108a5723cb3a736862b9bb88d8a1db49c12074c32c130e2",
+  "actualScopedDigestValidHex": true
+}

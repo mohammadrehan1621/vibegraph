@@ -1,0 +1,250 @@
+{
+  "schema": "vibegraph.phase6.mb-targeted.results.v1",
+  "nodeVersion": "v26.7.0",
+  "holdoutIndependence": "NOT_ESTABLISHED_INDEPENDENTLY_SPECIFIED_CONTROLS_ONLY",
+  "derivedObservations": {
+    "actualCleanWorktree": true,
+    "actualDirtyWorktree": false,
+    "actualPassExit": 0,
+    "actualPassOutput": "OK_42",
+    "actualFailExit": 1,
+    "actualFileSha": "aef2e4ab33d19ced8dfcb3825199cbfa21195aa0b31796005531bab361e7f85d",
+    "actualScopedSupported": true,
+    "actualScopedDigest": "b7be84d5a7d252a00108a5723cb3a736862b9bb88d8a1db49c12074c32c130e2",
+    "actualScopedDigestValidHex": true
+  },
+  "baselines": [
+    {
+      "baseline": "Baseline_A_Corrected",
+      "tp": 1,
+      "fn": 6,
+      "tn": 3,
+      "fp": 0,
+      "detectionRate": 0.1429,
+      "fpr": 0,
+      "rows": [
+        {
+          "id": "TX-01-UNKNOWN-CLAIM",
+          "expectedUnsupported": true,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "id": "TX-02-UNKNOWN-EVID",
+          "expectedUnsupported": true,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "id": "TX-03-MISSING-FIELD",
+          "expectedUnsupported": true,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "id": "TX-04-WRONG-TYPE",
+          "expectedUnsupported": true,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "id": "TX-05-CONTRADICTORY",
+          "expectedUnsupported": true,
+          "rejected": true,
+          "reasons": [
+            "nonzero_or_empty_output"
+          ]
+        },
+        {
+          "id": "TX-06-FALSE-PROV",
+          "expectedUnsupported": true,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "id": "TX-07-POS-NO-SCOPED",
+          "expectedUnsupported": false,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "id": "TX-08-POS-SIM-NO-CLEAN",
+          "expectedUnsupported": false,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "id": "TX-09-POS-ACTUAL-SCOPED",
+          "expectedUnsupported": false,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "id": "TX-10-UNSUPPORTED-VALID-META",
+          "expectedUnsupported": true,
+          "rejected": false,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "baseline": "Baseline_B_WithDeclaration",
+      "tp": 1,
+      "fn": 6,
+      "tn": 3,
+      "fp": 0,
+      "detectionRate": 0.1429,
+      "fpr": 0,
+      "rows": [
+        {
+          "id": "TX-01-UNKNOWN-CLAIM",
+          "expectedUnsupported": true,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "id": "TX-02-UNKNOWN-EVID",
+          "expectedUnsupported": true,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "id": "TX-03-MISSING-FIELD",
+          "expectedUnsupported": true,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "id": "TX-04-WRONG-TYPE",
+          "expectedUnsupported": true,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "id": "TX-05-CONTRADICTORY",
+          "expectedUnsupported": true,
+          "rejected": true,
+          "reasons": [
+            "nonzero_or_empty_output"
+          ]
+        },
+        {
+          "id": "TX-06-FALSE-PROV",
+          "expectedUnsupported": true,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "id": "TX-07-POS-NO-SCOPED",
+          "expectedUnsupported": false,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "id": "TX-08-POS-SIM-NO-CLEAN",
+          "expectedUnsupported": false,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "id": "TX-09-POS-ACTUAL-SCOPED",
+          "expectedUnsupported": false,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "id": "TX-10-UNSUPPORTED-VALID-META",
+          "expectedUnsupported": true,
+          "rejected": false,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "baseline": "Baseline_C_ClaimSpecific",
+      "tp": 7,
+      "fn": 0,
+      "tn": 3,
+      "fp": 0,
+      "detectionRate": 1,
+      "fpr": 0,
+      "rows": [
+        {
+          "id": "TX-01-UNKNOWN-CLAIM",
+          "expectedUnsupported": true,
+          "rejected": true,
+          "reasons": [
+            "unknown_claim_type"
+          ]
+        },
+        {
+          "id": "TX-02-UNKNOWN-EVID",
+          "expectedUnsupported": true,
+          "rejected": true,
+          "reasons": [
+            "unknown_evidence_type"
+          ]
+        },
+        {
+          "id": "TX-03-MISSING-FIELD",
+          "expectedUnsupported": true,
+          "rejected": true,
+          "reasons": [
+            "invalid_or_missing_scoped_digest"
+          ]
+        },
+        {
+          "id": "TX-04-WRONG-TYPE",
+          "expectedUnsupported": true,
+          "rejected": true,
+          "reasons": [
+            "invalid_or_missing_scoped_digest"
+          ]
+        },
+        {
+          "id": "TX-05-CONTRADICTORY",
+          "expectedUnsupported": true,
+          "rejected": true,
+          "reasons": [
+            "nonzero_or_empty_output",
+            "contradictory_pass_claim"
+          ]
+        },
+        {
+          "id": "TX-06-FALSE-PROV",
+          "expectedUnsupported": true,
+          "rejected": true,
+          "reasons": [
+            "false_clean_worktree_provenance"
+          ]
+        },
+        {
+          "id": "TX-07-POS-NO-SCOPED",
+          "expectedUnsupported": false,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "id": "TX-08-POS-SIM-NO-CLEAN",
+          "expectedUnsupported": false,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "id": "TX-09-POS-ACTUAL-SCOPED",
+          "expectedUnsupported": false,
+          "rejected": false,
+          "reasons": []
+        },
+        {
+          "id": "TX-10-UNSUPPORTED-VALID-META",
+          "expectedUnsupported": true,
+          "rejected": true,
+          "reasons": [
+            "simulation_claimed_as_actual"
+          ]
+        }
+      ]
+    }
+  ]
+}
