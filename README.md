@@ -5,7 +5,7 @@ VibeGraph is an open-source visual architecture studio and **Model Context Proto
 
 Instead of relying solely on one-off prompts, you wire your project visually using **CW (Execution) + ACW (Highstakes Checkpoint)** nodes, compile rulebooks (`AGENTS.md`, `.cursorrules`, `CLAUDE.md`, `SKILL.md`), and connect **59 MCP tools** (`28` canonical CW/ACW baseline + `31` Phase 4 `vg_gov_*` governance tools).
 
-- **NPM Package:** `vibegraph-mcp@0.3.1`
+- **NPM Package:** `vibegraph-mcp@0.3.2`
 - **Antigravity Plugin:** `1.2.0` (28 skills, 8 subagents, 1 rule, 6 lifecycle hooks)
 - **Web App / Intent Studio:** `0.2.0`
 
@@ -17,14 +17,14 @@ Instead of relying solely on one-off prompts, you wire your project visually usi
 flowchart LR
     A["Visual Node Studio (React Flow)"] --> B["Skill Compiler"]
     B --> C["AGENTS.md / .cursorrules / CLAUDE.md / SKILL.md (.zip)"]
-    A --> D["vibegraph-mcp@0.3.1 (Stdio JSON-RPC · 59 Tools)"]
+    A --> D["vibegraph-mcp@0.3.2 (Stdio JSON-RPC · 59 Tools)"]
     D --> E["Disk Audits & Scaffolding (28 Baseline Tools)"]
     D --> F["Phase 4 Governance Service (31 vg_gov_* Tools)"]
 ```
 
 1. **Wire**: Pick one of 5 built-in pipelines (78 total nodes) or compose your own in **Custom Studio**.
 2. **Compile**: Export a `.zip` bundle containing `AGENTS.md`, `.cursorrules`, `CLAUDE.md`, `SKILL.md`, and `mcp_config.json`.
-3. **Verify**: Connect `vibegraph-mcp@0.3.1` to **Antigravity**, **Cursor**, or **Claude Code** to run disk audits, build/test gates, task contracts, and bounded Phase 4 governance operations.
+3. **Verify**: Connect `vibegraph-mcp@0.3.2` to **Antigravity**, **Cursor**, or **Claude Code** to run disk audits, build/test gates, task contracts, and bounded Phase 4 governance operations.
 
 ---
 
@@ -61,12 +61,12 @@ Compose any combination of nodes from `src/data/nodeCatalog.ts` or add custom no
 
 ---
 
-## `vibegraph-mcp@0.3.1` Setup
+## `vibegraph-mcp@0.3.2` Setup
 
 Install globally or run directly with `npx`:
 
 ```bash
-npm install -g vibegraph-mcp@0.3.1
+npm install -g vibegraph-mcp@0.3.2
 ```
 
 Add `vibegraph` to your AI coding client (`~/.gemini/antigravity/mcp_config.json`, `~/.cursor/mcp.json`, or `~/.claude/claude_desktop_config.json`):
@@ -76,7 +76,7 @@ Add `vibegraph` to your AI coding client (`~/.gemini/antigravity/mcp_config.json
   "mcpServers": {
     "vibegraph": {
       "command": "npx",
-      "args": ["-y", "vibegraph-mcp@0.3.1"]
+      "args": ["-y", "vibegraph-mcp@0.3.2"]
     }
   }
 }
