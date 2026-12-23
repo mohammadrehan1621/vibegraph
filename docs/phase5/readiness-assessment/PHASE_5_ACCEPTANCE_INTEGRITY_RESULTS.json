@@ -1,0 +1,33 @@
+{
+  "schema": "vibegraph.phase5.final-integrity-results.v1",
+  "date": "2026-12-23",
+  "branch": "feat/phase5-integrated-qualification",
+  "founderAcceptanceCommit": "4c0f7f4e0fd5aa0c9be514ad34ef451952487fdc",
+  "qualifiedCheckpoint": "772141137c5741cbd856fcebbeba9aa7b9dc7954",
+  "acceptanceTag": "vibegraph-phase5-bounded-accepted-v1",
+  "tagDereferencedCommit": "772141137c5741cbd856fcebbeba9aa7b9dc7954",
+  "privateRemoteUrl": "https://github.com/mohammadrehan1621/vibegraph-private-archive.git",
+  "finalArchive": {
+    "path": ".local-tests/vibegraph-phase5-founder-bounded-acceptance-v1.0.zip",
+    "sizeBytes": 23379,
+    "expectedSizeBytes": 23379,
+    "sha256": "775b88e05f8d1f555386350c37448ffbc27d84912d2cd7d48e5bc6abbf6c7333",
+    "expectedSha256": "775b88e05f8d1f555386350c37448ffbc27d84912d2cd7d48e5bc6abbf6c7333",
+    "manifestPass": 13,
+    "manifestFail": 0
+  },
+  "preservedTagCount": 15,
+  "productionDiffChangedPaths": 0,
+  "productionDiffExitCode": 0,
+  "statusFlags": {
+    "PHASE_5_PROGRAMME_ACCEPTANCE": "ACCEPTED_BOUNDED_WITH_DOCUMENTED_QUALIFICATIONS",
+    "PHASE_5_INTEGRATED_ACCEPTANCE": "NOT_ACCEPTED",
+    "PHASE_5_INTEGRATED_FUNCTIONAL_QUALIFICATION": "PARTIAL",
+    "CLEAN_CHECKPOINT_EXECUTION_PROVENANCE": "NOT_ESTABLISHED",
+    "INTEGRATED_COMPARATIVE_QUALIFICATION": "PARTIAL",
+    "GENERAL_COMPARATIVE_ADVANTAGE": "NOT_ESTABLISHED",
+    "EPISTEMIC_GOVERNANCE": "PROSPECTIVE_RESEARCH_DIRECTION",
+    "SCIENTIFIC_SUPERIORITY": "NOT_ESTABLISHED",
+    "actualVerifiedComplete": false
+  }
+}
