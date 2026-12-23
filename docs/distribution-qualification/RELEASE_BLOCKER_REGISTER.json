@@ -1,0 +1,12 @@
+{
+  "schema": "vibegraph.distribution.release-blockers.v1",
+  "p0Critical": [],
+  "p1ReleaseBlockers": [],
+  "distributionQualifications": [
+    "Linux and macOS not tested in this local environment.",
+    "Private branch mcp-server/package.json is 0.3.0 vs. separate public npm baseline 0.3.1.",
+    "AGPL-3.0-or-later copyleft obligations require legal review before commercial proprietary distribution.",
+    "No independent external customer usability study performed."
+  ],
+  "publicReleaseAuthorized": false
+}
