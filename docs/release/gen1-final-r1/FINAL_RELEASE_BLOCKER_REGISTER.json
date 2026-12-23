@@ -1,0 +1,15 @@
+{
+  "schema": "vibegraph.gen1.final-release-blockers.v1",
+  "p0Critical": [],
+  "p1ReleaseBlockers": [],
+  "prePublicationActionsRequired": [
+    "Founder approval of recommended version 0.3.2 (or decision to retain 0.3.1 unchanged).",
+    "Selective reconciliation onto clean release candidate branch from origin/master (0e0d0c52e7a5a5521d920a5a17e674121146ce45).",
+    "Packaged-runtime MCP connectivity + representative lifecycle check on release tarball.",
+    "Website version synchronization (only via authorized deployment workflow)."
+  ],
+  "nonBlockingLimitations": [
+    "Linux and macOS not tested in this local Windows environment (may remain explicitly unqualified).",
+    "AGPL-3.0-or-later commercial obligations remain documented."
+  ]
+}

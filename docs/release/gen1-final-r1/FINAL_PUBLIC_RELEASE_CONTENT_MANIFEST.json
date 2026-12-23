@@ -1,0 +1,21 @@
+{
+  "schema": "vibegraph.gen1.final-release-content-manifest.v1",
+  "include": [
+    "mcp-server/src/",
+    "mcp-server/package.json",
+    "mcp-server/package-lock.json",
+    "mcp-server/tsconfig.json",
+    "mcp-server/README.md",
+    "LICENSE",
+    "README.md",
+    "plugin/ (distributable manifest, skills, agents, rules, hooks)"
+  ],
+  "exclude": [
+    ".local-tests/",
+    "docs/phase4..phase7/ (private research archives)",
+    "scripts/research/",
+    "credentials / tokens / .env files",
+    "local .vibegraph/ project state"
+  ],
+  "secretExposureAudit": "No credentials or API keys included in public release scope."
+}
