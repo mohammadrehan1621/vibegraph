@@ -1,0 +1,14 @@
+{
+    "schema":  "vibegraph.phase7.s74.clean-install-final.v1",
+    "nodeVersion":  "v26.7.0",
+    "npmVersion":  "11.19.0",
+    "platform":  "Microsoft Windows NT 10.0.26300.0",
+    "isolatedDir":  "C:\\Users\\rehan\\AppData\\Local\\Temp\\vg-s74-clean-8fe81043",
+    "reusedExistingNodeModules":  false,
+    "reusedExistingDist":  false,
+    "npmCiExitCode":  0,
+    "npmRunBuildExitCode":  0,
+    "distIndexJsBuilt":  true,
+    "passed":  true,
+    "blocker":  null
+}

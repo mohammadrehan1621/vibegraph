@@ -1,0 +1,14 @@
+{
+  "schema": "vibegraph.phase7.s74.final-engineering-baseline.v1",
+  "institution": "Rehan Quant Lab (RQL)",
+  "founder": "Mohammad Rehan",
+  "mcpPackageVersion": "0.3.0",
+  "publishedNpmBaseline": "0.3.1",
+  "pluginVersion": "1.2.0",
+  "liveMcpToolCount": 59,
+  "license": "AGPL-3.0",
+  "supportedRuntime": "Node.js (verified locally on v26.7.0, Windows)",
+  "cleanInstallBuildPassed": true,
+  "preservedAcceptanceTags": 22,
+  "recommendedStableDesignation": "v0.3.1 (existing published baseline; no version bump authorized here)"
+}
