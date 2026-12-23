@@ -1,0 +1,21 @@
+{
+  "schema": "vibegraph.phase7.s72.rqlsecurity.v1",
+  "workflow": "security-invariant-and-artifact-integrity (isolated disposable simulation)",
+  "siblingRepoAccessed": false,
+  "ordinaryBaseline": {
+    "exitCode": 0,
+    "elapsedMs": 75.7987,
+    "tamperExitCode": 1
+  },
+  "vibeGraphAssisted": {
+    "exitCode": 0,
+    "elapsedMs": 78.5785,
+    "overheadMs": 3.959,
+    "initialPolicySha256": "b98cdfb5c59bbbb84a48efac1047553c11b591d3b9b9b518bf184f92d84b1e32",
+    "tamperedPolicySha256": "28c21ba163e81cf198d0ba0d8a9628d7ae559da6354c3a0522c07c33cb17f520",
+    "scopedDigestBefore": "b8b0c0f9c1a802c0274ea84ee827a8a9588664a4b2c50218359910bd0004fa49",
+    "scopedDigestAfterTamper": "6161bc2886c66db26b39304b654aee74aba3dd2212130249a442550848f0a220",
+    "detectedTamperByDigest": true
+  },
+  "manualInterventionRequired": false
+}

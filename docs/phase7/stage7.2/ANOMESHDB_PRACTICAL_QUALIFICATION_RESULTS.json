@@ -1,0 +1,21 @@
+{
+  "schema": "vibegraph.phase7.s72.anomeshdb.v1",
+  "workflow": "state-integrity-and-recovery-evidence (isolated disposable simulation)",
+  "siblingRepoAccessed": false,
+  "ordinaryBaseline": {
+    "exitCode": 0,
+    "elapsedMs": 71.2408,
+    "silentMutationExitCode": 0
+  },
+  "vibeGraphAssisted": {
+    "exitCode": 0,
+    "elapsedMs": 174.9686,
+    "overheadMs": 100.3058,
+    "scopedDigestBefore": "b9534871677fc68b8fbd3b8d46051fc3cdd853e78dacab13b731454c57087939",
+    "scopedDigestAfterMutation": "b451d703cef259dd2086c390ab986517eaa50d4872fe1f70ddf4ca747907801e",
+    "inFlightMapValid": true,
+    "operationIdPresent": true,
+    "detectedSilentMutation": true
+  },
+  "manualInterventionRequired": false
+}
