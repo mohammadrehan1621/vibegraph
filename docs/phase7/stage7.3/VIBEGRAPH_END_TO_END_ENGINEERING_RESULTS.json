@@ -1,0 +1,9 @@
+{
+  "schema": "vibegraph.phase7.s73.e2e-lifecycle.v1",
+  "elapsedMs": 221.4486,
+  "initialScopedDigest": "f5390db68e8687660d82ddcdbc55415da41e62de4ab5a90a01628802d1380dcf",
+  "docsEditPreservedAppScope": true,
+  "sourceEditInvalidatedScope": true,
+  "operationIdRecorded": true,
+  "passed": true
+}

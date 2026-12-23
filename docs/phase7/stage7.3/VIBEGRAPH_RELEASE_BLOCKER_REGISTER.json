@@ -1,0 +1,16 @@
+{
+  "schema": "vibegraph.phase7.s73.release-blockers.v1",
+  "p0Critical": [],
+  "p1ReleaseBlockers": [],
+  "p2NonblockingLimitations": [
+    "Unverified independent customer usability testing (no external participant study conducted).",
+    "Ordinary cross-project production utilization remains NOT_ESTABLISHED (P7-AT-IR02).",
+    "Continuous clean-worktree execution provenance remains NOT_ESTABLISHED in prior integrated archives."
+  ],
+  "p3Enhancements": [
+    "Optional lightweight claim-specific review/CI conventions (Phase 6).",
+    "Prospective cross-repository adoption trials in ANOMESHDB / RQLSecurity when authorized.",
+    "AI token/tool-call telemetry evaluation when reliable provider telemetry is available."
+  ],
+  "eligibleForOperationalAcceptance": true
+}

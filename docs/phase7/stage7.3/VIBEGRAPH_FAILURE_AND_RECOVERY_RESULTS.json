@@ -1,0 +1,27 @@
+{
+  "schema": "vibegraph.phase7.s73.failure-recovery.v1",
+  "controls": [
+    {
+      "id": "FC-01-FAILED-TEST-NONZERO",
+      "exitCode": 1,
+      "passed": true
+    },
+    {
+      "id": "FC-02-EMPTY-SCOPE-REJECTED",
+      "supported": false,
+      "passed": true
+    },
+    {
+      "id": "FC-03-STALE-SCOPE-INVALIDATED",
+      "digestChanged": true,
+      "passed": true
+    },
+    {
+      "id": "FC-04-INTERRUPTED-OP-VISIBLE-MAP",
+      "isMap": true,
+      "size": 1,
+      "passed": true
+    }
+  ],
+  "allPassed": true
+}

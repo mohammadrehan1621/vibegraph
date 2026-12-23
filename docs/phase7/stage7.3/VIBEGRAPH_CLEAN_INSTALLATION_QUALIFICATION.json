@@ -1,0 +1,13 @@
+{
+  "schema": "vibegraph.phase7.s73.clean-install.v1",
+  "nodeVersion": "v26.7.0",
+  "platform": "win32",
+  "arch": "x64",
+  "mcpPackageName": "vibegraph-mcp",
+  "mcpPackageVersion": "0.3.0",
+  "compiledJsCount": 10,
+  "indexJsExists": true,
+  "enforcementJsSha256": "496855b490bae12a171dcb6f8f0e95157ebbd3b9ae2ce09655f4155a4c432705",
+  "indexJsSha256": "e7fa2df8664644d13cc71ea4e7c97dda9e6745072c99961dc5efd02b2eaaec74",
+  "passed": true
+}

@@ -1,0 +1,12 @@
+{
+  "schema": "vibegraph.phase7.s73.original-purpose-traceability.v1",
+  "requirements": [
+    { "id": "OP-01", "requirement": "Deterministic task contracts and verification gate enforcement", "status": "IMPLEMENTED_AND_OPERATIONALLY_DEMONSTRATED", "evidence": "mcp-server/dist/enforcement.js + Phase 4-7" },
+    { "id": "OP-02", "requirement": "Live MCP server tool exposure for AI-assisted workflows", "status": "IMPLEMENTED_AND_OPERATIONALLY_DEMONSTRATED", "evidence": "VIBEGRAPH_LIVE_MCP_RUNTIME_INVENTORY.json (59 live tools via stdio tools/list)" },
+    { "id": "OP-03", "requirement": "Evidence-to-source correspondence and stale invalidation", "status": "IMPLEMENTED_AND_OPERATIONALLY_DEMONSTRATED", "evidence": "Stage 5.1 + Stage 7.3 E2E (scopedDigest)" },
+    { "id": "OP-04", "requirement": "Operational continuity and interrupted-operation visibility", "status": "IMPLEMENTED_BUT_INCOMPLETELY_QUALIFIED", "evidence": "FR54-Q01-Q04 + Stage 7.3 FC-04" },
+    { "id": "OP-05", "requirement": "Independent cryptographic operator authorization", "status": "IMPLEMENTED_BUT_INCOMPLETELY_QUALIFIED", "evidence": "Phase 4.5 + S55-Q01-Q04 (external key custody)" },
+    { "id": "OP-06", "requirement": "Advisory dependency graph and adaptive planning", "status": "IMPLEMENTED_BUT_INCOMPLETELY_QUALIFIED", "evidence": "Stages 5.2-5.3 + S56-Q01-Q02" },
+    { "id": "OP-07", "requirement": "Epistemic governance / general scientific superiority", "status": "SUPERSEDED_OR_PROSPECTIVE_RESEARCH", "evidence": "Phase 6 (NEW_PRODUCTION_SUBSYSTEM: NOT_JUSTIFIED)" }
+  ]
+}
