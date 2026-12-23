@@ -1,0 +1,18 @@
+{
+  "schema": "vibegraph.generation-1.final-immutable-checkpoints.v1",
+  "date": "2026-12-23",
+  "checkpoints": {
+    "phase6Acceptance": "9fa794d4b215aa5626bd02271ee7d88bab62ec68",
+    "stage7_1Acceptance": "ca2389507066ce7332b7f2771c1290d6fab19f51",
+    "stage7_2Acceptance": "fb9eb53d6030b6e651f563ce384866435bcc8505",
+    "stage7_3Acceptance": "8790025e8fc3098e342824f48e233b4161d26553",
+    "positiveGovernedLifecycle": "b202c3948e8fb7887f047810804c0690218adcc2",
+    "stage7_4LockedProtocol": "4e6e45cc4cbef9042359496ca5ce8216c6acc3ea",
+    "stage7_4Consolidation": "0e5daf23845a9f8ee4dc3a3cadd8423b5a344617"
+  },
+  "finalTags": {
+    "vibegraph-phase7.4-bounded-accepted-v1": "0e5daf23845a9f8ee4dc3a3cadd8423b5a344617",
+    "vibegraph-phase7-bounded-accepted-v1": "0e5daf23845a9f8ee4dc3a3cadd8423b5a344617"
+  },
+  "totalPreservedAcceptanceTagsAfterFinal": 24
+}
