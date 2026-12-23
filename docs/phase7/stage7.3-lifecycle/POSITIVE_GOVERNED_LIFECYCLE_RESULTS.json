@@ -1,0 +1,135 @@
+{
+  "schema": "vibegraph.phase7.s73.positive-lifecycle.v1",
+  "nodeVersion": "v26.7.0",
+  "baseCommit": "d25e858d95e9eaef6d1ef0070b5d5deda9deffd8",
+  "fixCommit": "2cbdbe0816daeaa8148611ded37b876ecac7d724",
+  "taskId": "S73-GIT-LIFECYCLE-1",
+  "prematureRejected": true,
+  "governedGatePassed": true,
+  "finalCompleted": true,
+  "finalCompletionStatus": "VERIFIED_COMPLETE",
+  "recoveredAfterRestart": true,
+  "freshCleanInstall": "NOT_ESTABLISHED_NO_OFFLINE_REINSTALL_RUN",
+  "transcript": [
+    {
+      "step": "git_baseline",
+      "baseCommit": "d25e858d95e9eaef6d1ef0070b5d5deda9deffd8"
+    },
+    {
+      "step": "register_task_contract",
+      "isError": false,
+      "result": {
+        "taskId": "S73-GIT-LIFECYCLE-1",
+        "projectDir": "C:\\Users\\rehan\\AppData\\Local\\Temp\\vg-p7-s73-git-YCjOt8",
+        "scope": "Fix calc.mjs and verify with node verify.mjs",
+        "mandatoryRequirements": [
+          "add(2,3) === 5"
+        ],
+        "gates": [
+          {
+            "gateId": "gate-verify",
+            "title": "Verify calc.mjs",
+            "mandatory": true,
+            "dependsOn": [],
+            "tool": "node",
+            "command": "node verify.mjs"
+          }
+        ],
+        "createdAt": "2026-12-23T10:10:35.896Z",
+        "contractHash": "15c95c0d24017f6065ae25af5a12f0f1106d1768c8e936bf11df4f41383f679f"
+      }
+    },
+    {
+      "step": "get_next_authorized_action",
+      "result": {
+        "authorized": true,
+        "status": "AUTHORIZED",
+        "gateId": "gate-verify",
+        "title": "Verify calc.mjs",
+        "tool": "node",
+        "command": "node verify.mjs",
+        "reason": "Ready for execution"
+      }
+    },
+    {
+      "step": "premature_validate_task_completion",
+      "rejected": true,
+      "result": {
+        "completionStatus": "INCOMPLETE",
+        "reasons": [
+          "Mandatory gate 'gate-verify' is NOT_TESTED"
+        ],
+        "gateStates": {
+          "gate-verify": {
+            "status": "NOT_TESTED"
+          }
+        }
+      }
+    },
+    {
+      "step": "source_fix_committed",
+      "fixCommit": "2cbdbe0816daeaa8148611ded37b876ecac7d724"
+    },
+    {
+      "step": "run_gate_check",
+      "isError": false,
+      "gatePassed": true,
+      "result": {
+        "passed": true,
+        "exitCode": 0,
+        "durationMs": 257,
+        "preset": "hexagon",
+        "stepNumber": 1,
+        "outputTail": ""
+      }
+    },
+    {
+      "step": "final_validate_task_completion",
+      "completed": true,
+      "result": {
+        "completionStatus": "VERIFIED_COMPLETE",
+        "reasons": [],
+        "gateStates": {
+          "gate-verify": {
+            "status": "PASS",
+            "scopeMode": "WHOLE_PROJECT",
+            "receiptId": "27b9880f-5e3b-405b-b362-49500fec8804"
+          }
+        }
+      }
+    },
+    {
+      "step": "post_restart_get_task_state",
+      "recovered": true,
+      "result": {
+        "contract": {
+          "taskId": "S73-GIT-LIFECYCLE-1",
+          "projectDir": "C:\\Users\\rehan\\AppData\\Local\\Temp\\vg-p7-s73-git-YCjOt8",
+          "scope": "Fix calc.mjs and verify with node verify.mjs",
+          "mandatoryRequirements": [
+            "add(2,3) === 5"
+          ],
+          "gates": [
+            {
+              "gateId": "gate-verify",
+              "title": "Verify calc.mjs",
+              "mandatory": true,
+              "dependsOn": [],
+              "tool": "node",
+              "command": "node verify.mjs"
+            }
+          ],
+          "createdAt": "2026-12-23T10:10:35.896Z",
+          "contractHash": "15c95c0d24017f6065ae25af5a12f0f1106d1768c8e936bf11df4f41383f679f"
+        },
+        "gateStates": {
+          "gate-verify": {
+            "status": "PASS",
+            "scopeMode": "WHOLE_PROJECT",
+            "receiptId": "27b9880f-5e3b-405b-b362-49500fec8804"
+          }
+        }
+      }
+    }
+  ]
+}
