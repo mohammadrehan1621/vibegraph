@@ -1,0 +1,76 @@
+{
+  "schema": "vibegraph.phase6.ma.historical-case-register.v1",
+  "date": "2026-12-23",
+  "cases": [
+    {
+      "id": "EG-CASE-01",
+      "sourceCheckpoint": "f7cdd8c112a48065540221d581ad596d117d085a",
+      "stage": "Stage 5.6 Milestone A",
+      "pattern": "Evidence supporting narrower conclusions than originally implied",
+      "originalClaim": "Pilot harness evaluates Baselines A-D timing and preservation.",
+      "supportingEvidence": "40-record JSON from synthetic busy-work simulation.",
+      "contradictingOrMissingEvidence": "Durations and overhead were simulated, not real VibeGraph module execution.",
+      "existingMechanism": "Exit code check + JSON schema.",
+      "detectedByExistingMechanism": false,
+      "detectedBy": "Independent human/review audit",
+      "remediableWithoutNewSubsystem": true,
+      "residualLimitation": "Reclassified as SIMULATION_ONLY; automated tooling did not distinguish simulation from real execution."
+    },
+    {
+      "id": "EG-CASE-02",
+      "sourceCheckpoint": "09382da2f4132b47a459f7d0e0ee42de1a8924de",
+      "stage": "Stage 5.6 Milestone B",
+      "pattern": "Successful execution without established comparative decision fidelity",
+      "originalClaim": "72-run campaign comparing Baselines A-D with ALL_CORRECT=true.",
+      "supportingEvidence": "Real node subprocess checks exited as expected; oracle negative control passed.",
+      "contradictingOrMissingEvidence": "Module calls were smoke-invoked alongside unconditional full verification rather than driving selection.",
+      "existingMechanism": "Subprocess exit codes and basic oracle.",
+      "detectedByExistingMechanism": false,
+      "detectedBy": "Independent review",
+      "remediableWithoutNewSubsystem": true,
+      "residualLimitation": "Reclassified as ACTUAL_FULL_VERIFICATION_WITH_ADDITIONAL_MODULE_INVOCATION."
+    },
+    {
+      "id": "EG-CASE-03",
+      "sourceCheckpoint": "92cf62f66a5d30b2b47224bf20b6d343b50672b5",
+      "stage": "Stage 5.6 Milestone C",
+      "pattern": "Silent field mismatch producing misleading equality",
+      "originalClaim": "Scoped evidence reuse check compared prior and post digests.",
+      "supportingEvidence": "evaluateScopedEvidence returned supported=true.",
+      "contradictingOrMissingEvidence": "Adapter read .digest instead of .scopedDigest; undefined === undefined falsely appeared equal.",
+      "existingMechanism": "Loose JS property access without strict schema check.",
+      "detectedByExistingMechanism": false,
+      "detectedBy": "Independent review (C56-IR-001)",
+      "remediableWithoutNewSubsystem": true,
+      "residualLimitation": "Fixed in Milestone D with strict 64-char hex assertion on scopedDigest."
+    },
+    {
+      "id": "EG-CASE-04",
+      "sourceCheckpoint": "e2e623c83023bebfdc2afa99dce7bf3380f060c9",
+      "stage": "Stage 5.6 Milestone D",
+      "pattern": "Incomplete experimental oracle and unbound planner input",
+      "originalClaim": "Minimum comparative qualification executed Baselines B, C, D.",
+      "supportingEvidence": "7/7 scopedDigest checks passed; Map continuity check passed; matched docs-only run recorded.",
+      "contradictingOrMissingEvidence": "Planner received VALID instead of expected evidence-state schema (triggering CONSERVATIVE_FALLBACK); omissionDetected hardcoded true.",
+      "existingMechanism": "buildVerificationPlan fallback + file hash check.",
+      "detectedByExistingMechanism": "PARTIAL (planner fell back safely, oracle hardcoded field not caught)",
+      "detectedBy": "Independent review (S56-Q01, S56-Q02, S56-Q04)",
+      "remediableWithoutNewSubsystem": true,
+      "residualLimitation": "Retained verbatim as S56-Q01 through S56-Q07."
+    },
+    {
+      "id": "EG-CASE-05",
+      "sourceCheckpoint": "772141137c5741cbd856fcebbeba9aa7b9dc7954",
+      "stage": "Phase 5 Integrated Corrective Qualification",
+      "pattern": "Contradictory execution provenance",
+      "originalClaim": "Clean-worktree provenance recorded.",
+      "supportingEvidence": "PHASE_5_CLEAN_WORKTREE_PROVENANCE.txt present with valid hashes.",
+      "contradictingOrMissingEvidence": "Recorded HEAD on branch with modified/untracked files rather than clean detached worktree.",
+      "existingMechanism": "git status check recorded verbatim.",
+      "detectedByExistingMechanism": "PARTIAL (status was recorded, but label implied clean worktree)",
+      "detectedBy": "Independent review (P5I-Q03)",
+      "remediableWithoutNewSubsystem": true,
+      "residualLimitation": "CLEAN_CHECKPOINT_EXECUTION_PROVENANCE remains NOT_ESTABLISHED."
+    }
+  ]
+}
