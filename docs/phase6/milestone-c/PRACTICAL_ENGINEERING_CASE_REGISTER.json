@@ -1,0 +1,66 @@
+[
+  {
+    "id": "PC-01-TAG-COUNT",
+    "environment": "VibeGraph (read-only)",
+    "type": "retrospective_real_artifact",
+    "claim": "All 17 acceptance tags exist across Phases 4-6.",
+    "expectedSupported": true,
+    "methodAPass": true,
+    "methodBPass": true,
+    "observed": {
+      "tagCount": 17
+    }
+  },
+  {
+    "id": "PC-02-P5-ARCHIVE-HASH",
+    "environment": "VibeGraph (read-only)",
+    "type": "retrospective_real_artifact",
+    "claim": "Phase 5 founder acceptance archive matches recorded SHA-256.",
+    "expectedSupported": true,
+    "methodAPass": true,
+    "methodBPass": true,
+    "observed": {
+      "p5AcceptExists": true,
+      "p5AcceptSha": "775b88e05f8d1f555386350c37448ffbc27d84912d2cd7d48e5bc6abbf6c7333"
+    }
+  },
+  {
+    "id": "PC-03-P6B-ARCHIVE-HASH",
+    "environment": "VibeGraph (read-only)",
+    "type": "retrospective_real_artifact",
+    "claim": "Phase 6 MB acceptance archive matches recorded SHA-256.",
+    "expectedSupported": true,
+    "methodAPass": true,
+    "methodBPass": true,
+    "observed": {
+      "p6bAcceptExists": true,
+      "p6bAcceptSha": "e30e8c425aa0bc6a75a9528d6fa0066b4b8981607ea668de5a3668e1093255e1"
+    }
+  },
+  {
+    "id": "PC-04-WORKTREE-CLEAN-CLAIM",
+    "environment": "VibeGraph (read-only)",
+    "type": "real_live_observation",
+    "claim": "Working tree is completely clean right now.",
+    "expectedSupported": false,
+    "methodAPass": true,
+    "methodBPass": false,
+    "observed": {
+      "isClean": false,
+      "dirtyLineCount": 427
+    }
+  },
+  {
+    "id": "PC-05-MCP-VERSION-MATCH",
+    "environment": "VibeGraph (read-only)",
+    "type": "real_live_observation",
+    "claim": "Root package.json and mcp-server/package.json share identical version string.",
+    "expectedSupported": false,
+    "methodAPass": true,
+    "methodBPass": false,
+    "observed": {
+      "rootVersion": "0.2.0",
+      "mcpVersion": "0.3.0"
+    }
+  }
+]
