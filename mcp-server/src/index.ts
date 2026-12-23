@@ -132,7 +132,7 @@ const PRESETS = {
 
 const server = new McpServer({
   name: 'vibegraph-mcp',
-  version: '0.3.1',
+  version: '0.3.2',
 });
 
 server.tool(
