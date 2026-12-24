@@ -1,0 +1,28 @@
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=(), camera=()
+  Content-Security-Policy: upgrade-insecure-requests; default-src 'self' https: data: blob: 'unsafe-inline'; script-src 'self' https: data: blob: 'unsafe-inline'; style-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' https://pub-836f02162e11491e8dc860b0e4f2bf6c.r2.dev https:; font-src 'self' https: data:; frame-src 'self' https:; connect-src 'self' https: wss:;
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.json
+  Cache-Control: public, max-age=3600
+
+/llms.txt
+  Cache-Control: public, max-age=3600
+
+/llms-full.txt
+  Cache-Control: public, max-age=3600
+
+/robots.txt
+  Cache-Control: public, max-age=3600
+
+/sitemap.xml
+  Cache-Control: public, max-age=3600
+
+/.well-known/security.txt
+  Cache-Control: public, max-age=3600

@@ -1,0 +1,22 @@
+/* TEAM */
+Founder & Principal Engineer: Mohammad Rehan
+Institution: Rehan Quant Lab (RQL)
+Location: Patna, Bihar, India
+Registration: UDYAM-BR-26-0258772 (NIC 72100)
+Contact: support@rehanquantlab.com
+Website: https://rehanquantlab.com/
+
+/* PROJECT */
+Name: VibeGraph — Generation I Final Public Edition
+Tagline: The Blueprint Before the Prompt.
+MCP Package: vibegraph-mcp@0.3.2 (59 tools)
+Plugin: 1.2.0
+Intent Studio: 0.2.0
+License: AGPL-3.0-or-later
+Repository: https://github.com/mohammadrehan1621/vibegraph
+Release Tag: v0.3.2-published (80cc6eb78526f434610c8a4fc8fc9bdd27170dc9)
+Updated: 2026-12-24
+
+/* STANDARDS */
+Standards: React 19, TypeScript, Vite, Tailwind CSS, Cloudflare Workers Static Assets, MCP (stdio)
+Security Disclosure: https://vibegraph.rehanquantlab.com/.well-known/security.txt

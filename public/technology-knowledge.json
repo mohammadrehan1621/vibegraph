@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "1.0.0",
+  "updatedAt": "2026-12-24",
+  "entityId": "https://vibegraph.rehanquantlab.com/#software",
+  "name": "VibeGraph",
+  "designation": "VibeGraph — Generation I Final Public Edition",
+  "slogan": "The Blueprint Before the Prompt.",
+  "supportingStatement": "Structured intent. Governed execution. Evidence-backed completion.",
+  "owner": {
+    "name": "Rehan Quant Lab",
+    "alternateName": "RQL",
+    "founder": "Mohammad Rehan",
+    "identifier": "UDYAM-BR-26-0258772",
+    "location": "Patna, Bihar, India",
+    "url": "https://rehanquantlab.com/"
+  },
+  "release": {
+    "mcpPackage": "vibegraph-mcp@0.3.2",
+    "antigravityPlugin": "1.2.0",
+    "intentStudio": "0.2.0",
+    "toolCount": 59,
+    "canonicalBaselineTools": 28,
+    "phase4GovernanceTools": 31,
+    "license": "AGPL-3.0-or-later",
+    "dualLicenseNote": "Optional separate commercial license available from Rehan Quant Lab.",
+    "publicTag": "v0.3.2-published",
+    "tagUrl": "https://github.com/mohammadrehan1621/vibegraph/tree/v0.3.2-published",
+    "sourceCommit": "80cc6eb78526f434610c8a4fc8fc9bdd27170dc9",
+    "repositoryUrl": "https://github.com/mohammadrehan1621/vibegraph",
+    "npmUrl": "https://www.npmjs.com/package/vibegraph-mcp"
+  },
+  "installation": {
+    "npx": "npx -y vibegraph-mcp@0.3.2",
+    "globalNpm": "npm install -g vibegraph-mcp@0.3.2",
+    "supportedClients": ["Antigravity", "Cursor", "Claude Code", "Windsurf", "GitHub Copilot"]
+  },
+  "studios": {
+    "intentStudio": "https://vibegraph.rehanquantlab.com/studio",
+    "pipelinePresets": [
+      "Hexagon Engine (16 Nodes)",
+      "RQL Atelier (26 Nodes)",
+      "Agentic RAG (12 Nodes)",
+      "Mobile & PWA (12 Nodes)",
+      "Security & DPDP Gate (12 Nodes)"
+    ]
+  },
+  "maintenanceStatus": "Generation I foundational engineering concluded within accepted boundaries; remains available under responsible maintenance (not abandoned or discontinued).",
+  "documentedLimitations": [
+    "Native lifecycle hooks default to OBSERVATION mode.",
+    "Local receipts operate within the same OS-user trust boundary.",
+    "GitHub Release object is not separately published; v0.3.2-published is published as an annotated Git tag.",
+    "No fabricated empirical superiority or benchmark claims are made."
+  ],
+  "securityDisclosure": "https://vibegraph.rehanquantlab.com/.well-known/security.txt",
+  "empiricalResearchBoundaries": {
+    "categories": [
+      "Accepted Generation I engineering evidence",
+      "Future practical application records",
+      "Controlled experimental evidence",
+      "Scientific hypotheses",
+      "Independently established findings"
+    ]
+  }
+}

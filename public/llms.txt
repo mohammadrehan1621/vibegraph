@@ -18,9 +18,11 @@ Generation I foundational engineering has concluded within its accepted boundari
 
 ## Authoritative Machine-Readable Resources
 - [Release Manifest JSON](https://vibegraph.rehanquantlab.com/release-manifest.json)
+- [Technology Knowledge Registry JSON](https://vibegraph.rehanquantlab.com/technology-knowledge.json)
+- [MCP Tools Inventory JSON (59 tools)](https://vibegraph.rehanquantlab.com/mcp-tools-inventory.json)
 - [Schema.org JSON-LD Graph](https://vibegraph.rehanquantlab.com/schema-graph.json)
 - [FAQ JSON (AEO/VSO)](https://vibegraph.rehanquantlab.com/faq.json)
-- [Institutional Identity JSON](https://vibegraph.rehanquantlab.com/institutional-identity.json)
+- [Humans Attribution](https://vibegraph.rehanquantlab.com/humans.txt)
 - [Security Disclosure](https://vibegraph.rehanquantlab.com/.well-known/security.txt)
 - [Full Technical Context Ledger](https://vibegraph.rehanquantlab.com/llms-full.txt)
 
