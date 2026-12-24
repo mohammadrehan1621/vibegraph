@@ -6,3 +6,7 @@ mcp-server/dist/
 public/*.mp4
 *.log
 .env
+
+# Generated npm release tarballs
+*.tgz
+
