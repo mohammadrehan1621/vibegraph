@@ -46,6 +46,7 @@ import { EvidencePage } from './pages/EvidencePage';
 import { StudioPage } from './pages/StudioPage';
 import { GovernancePage } from './pages/GovernancePage';
 import { LegalPage, type LegalTab } from './pages/LegalPage';
+import { ContactPage } from './pages/ContactPage';
 
 type PageView =
   | 'home'
@@ -60,7 +61,8 @@ type PageView =
   | 'evidence'
   | 'studio'
   | 'governance'
-  | 'legal';
+  | 'legal'
+  | 'contact';
 
 const PIPELINE_STUDIO_PAGES: ReadonlySet<PageView> = new Set([
   'website-studio',
@@ -89,6 +91,7 @@ const VALID_PAGES: ReadonlySet<string> = new Set<PageView>([
   'studio',
   'governance',
   'legal',
+  'contact',
 ]);
 
 function resolvePageFromLocation(): PageView {
@@ -98,6 +101,7 @@ function resolvePageFromLocation(): PageView {
   if (pathname === '/docs') return 'docs';
   if (pathname === '/why') return 'why';
   if (pathname === '/evidence') return 'evidence';
+  if (pathname === '/contact') return 'contact';
   const params = new URLSearchParams(window.location.search);
   const qp = params.get('page');
   if (qp && VALID_PAGES.has(qp)) {
@@ -128,7 +132,7 @@ const MCP_CONFIG_SNIPPET = `{
   "mcpServers": {
     "vibegraph": {
       "command": "npx",
-      "args": ["-y", "vibegraph-mcp@0.2.1"]
+      "args": ["-y", "vibegraph-mcp@0.3.2"]
     }
   }
 }`;
@@ -153,7 +157,9 @@ export function App() {
       const targetUrl =
         nextPage === 'studio'
           ? '/studio'
-          : nextPage === 'home'
+          : nextPage === 'contact'
+            ? '/contact'
+            : nextPage === 'home'
             ? '/'
             : `/?page=${nextPage}`;
       if (window.location.pathname + window.location.search !== targetUrl) {
@@ -345,7 +351,7 @@ export function App() {
         !isPipelineStudio
           ? isIntentStudio
             ? 'min-h-screen bg-[#dbeafe] text-[#0F172A]'
-            : 'min-h-screen bg-[#0a0a0f] text-zinc-100'
+            : 'min-h-screen bg-[#F5F2EE] text-[#050507]'
           : 'h-screen overflow-hidden bg-[#0a0a0f] text-zinc-100'
       }`}
     >
@@ -360,13 +366,13 @@ export function App() {
         </>
       )}
       {/* Top Bar */}
-      <header className={`${isIntentStudio ? 'relative' : 'sticky top-0'} z-50 shrink-0 bg-transparent`}>
+      <header className={`${isIntentStudio ? 'relative bg-transparent' : isPipelineStudio ? 'sticky top-0 bg-transparent' : 'sticky top-0 border-b border-[#E5E0D8] bg-[#F5F2EE]/95 backdrop-blur-md'} z-50 shrink-0`}>
         <div className="flex h-14 items-center justify-between px-4 sm:px-6 lg:justify-center">
           <span
             className={`text-[11px] font-semibold tracking-[0.22em] uppercase lg:hidden ${
               isIntentStudio
                 ? 'text-white drop-shadow-[0_1px_6px_rgba(12,45,92,0.75)]'
-                : 'text-amber-400'
+                : isPipelineStudio ? 'text-amber-400' : 'text-[#A64400]'
             }`}
           >
             {page === 'studio'
@@ -384,7 +390,7 @@ export function App() {
             className={`inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border px-2.5 text-xs font-medium lg:hidden ${
               isIntentStudio
                 ? 'border-white/50 bg-[#0F172A]/25 text-white backdrop-blur-sm'
-                : 'border-white/15 bg-white/5 text-zinc-200'
+                : isPipelineStudio ? 'border-white/15 bg-white/5 text-zinc-200' : 'border-[#D6CFC5] bg-[#FAF8F5] text-[#050507]'
             }`}
           >
             {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -397,7 +403,7 @@ export function App() {
                 ? `fixed top-14 right-0 left-0 z-50 flex flex-col gap-1 border-b p-4 shadow-xl lg:static lg:flex-row lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none ${
                     isIntentStudio
                       ? 'border-white/80 bg-white/95 backdrop-blur-xl'
-                      : 'border-white/10 bg-[#0e0e15]/95 backdrop-blur-xl'
+                      : isPipelineStudio ? 'border-white/10 bg-[#0e0e15]/95 backdrop-blur-xl' : 'border-[#E5E0D8] bg-[#FAF8F5] backdrop-blur-xl'
                   }`
                 : 'hidden lg:flex'
             } min-w-0 items-stretch gap-1 lg:items-center lg:gap-5`}
@@ -415,6 +421,7 @@ export function App() {
                 { id: 'why', label: 'WHY VIBEGRAPH' },
                 { id: 'evidence', label: 'EVIDENCE' },
                 { id: 'studio', label: 'INTENT STUDIO' },
+                { id: 'contact', label: 'CONTACT' },
               ] as const
             ).map((item) => {
               const isActive = page === item.id;
@@ -452,9 +459,13 @@ export function App() {
                         : isActive
                           ? 'font-semibold text-white underline decoration-white/90 decoration-2 underline-offset-8 drop-shadow-[0_1px_6px_rgba(12,45,92,0.75)] focus-visible:outline-white'
                           : 'text-white/90 hover:text-white drop-shadow-[0_1px_6px_rgba(12,45,92,0.75)] focus-visible:outline-white'
-                      : isActive
-                        ? 'text-amber-400 focus-visible:outline-amber-400'
-                        : 'text-zinc-300 hover:text-white focus-visible:outline-white'
+                      : isPipelineStudio
+                        ? isActive
+                          ? 'text-amber-400 focus-visible:outline-amber-400'
+                          : 'text-zinc-300 hover:text-white focus-visible:outline-white'
+                        : isActive
+                          ? 'font-semibold text-[#A64400] underline decoration-[#CC5500] decoration-2 underline-offset-8 focus-visible:outline-[#CC5500]'
+                          : 'text-[#524B44] hover:text-[#050507] focus-visible:outline-[#CC5500]'
                   }`}
                 >
                   {item.label}
@@ -539,6 +550,7 @@ export function App() {
                 }
               }}
               onOpenDocs={() => navigateTo('docs')}
+              onOpenContact={() => navigateTo('contact')}
               onOpenLegal={(tab) => {
                 setLegalTab(tab);
                 navigateTo('legal');
@@ -549,73 +561,69 @@ export function App() {
           {page === 'evidence' && <EvidencePage />}
           {page === 'governance' && <GovernancePage />}
           {page === 'why' && (
-            <div
-              className="relative min-h-[calc(100vh-3.5rem)] bg-cover bg-center bg-fixed px-6 py-20 text-[#F5F5F4]"
-              style={{
-                backgroundImage:
-                  "linear-gradient(rgba(11,11,12,0.82), rgba(11,11,12,0.92)), url('/studio-software.jpg')",
-              }}
-            >
+            <div className="min-h-[calc(100vh-3.5rem)] bg-[#F5F2EE] px-6 py-16 text-[#050507]">
               <div className="mx-auto max-w-5xl">
-                <p className="font-mono text-xs tracking-[0.25em] text-[#F59E0B] uppercase">
-                  VibeGraph Â· Architecture &amp; Evidence
+                <p className="font-mono text-xs font-medium tracking-[0.22em] text-[#A64400] uppercase">
+                  VibeGraph · Architecture &amp; Evidence
                 </p>
                 <h1 className="mt-3 font-serif text-4xl font-semibold sm:text-5xl">
                   Why VibeGraph Exists
                 </h1>
-                <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#F5F5F4]/75">
-                  The blueprint before the prompt. Built to structure AI-assisted development around
-                  explicit CW/ACW requirements, verifiable gate checks, and recorded execution evidence.
+                <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#524B44]">
+                  The blueprint before the prompt. Structured intent. Governed execution. Evidence-backed
+                  completion—built around explicit CW/ACW requirements, verifiable gate checks, and recorded
+                  execution receipts.
                 </p>
                 <div className="mt-12 grid gap-6 sm:grid-cols-2">
-                  <div className="border border-white/10 bg-black/40 p-6 backdrop-blur-md">
-                    <p className="font-mono text-[11px] tracking-[0.2em] text-[#F59E0B] uppercase">
-                      01 Â· Problem Scope
+                  <div className="rounded-2xl border border-[#D6CFC5] bg-[#FAF8F5] p-6">
+                    <p className="font-mono text-[11px] font-semibold tracking-[0.2em] text-[#A64400] uppercase">
+                      01 · Problem Scope
                     </p>
-                    <h2 className="mt-2 font-serif text-2xl">Replacing Unverified Self-Reports</h2>
-                    <p className="mt-2 text-sm leading-relaxed text-[#F5F5F4]/75">
+                    <h2 className="mt-2 font-serif text-2xl font-semibold text-[#050507]">Replacing Unverified Self-Reports</h2>
+                    <p className="mt-2 text-sm leading-relaxed text-[#524B44]">
                       AI coding agents frequently claim tasks are finished without running clean builds
                       or checking contracts. VibeGraph records command exit codes, working-tree digests,
                       and task receipts.
                     </p>
                   </div>
-                  <div className="border border-white/10 bg-black/40 p-6 backdrop-blur-md">
-                    <p className="font-mono text-[11px] tracking-[0.2em] text-[#F59E0B] uppercase">
-                      02 Â· Verified Footprint
+                  <div className="rounded-2xl border border-[#D6CFC5] bg-[#FAF8F5] p-6">
+                    <p className="font-mono text-[11px] font-semibold tracking-[0.2em] text-[#A64400] uppercase">
+                      02 · Verified Footprint
                     </p>
-                    <h2 className="mt-2 font-serif text-2xl">5 Pipelines Â· 78 Nodes Â· 28 MCP Tools</h2>
-                    <p className="mt-2 text-sm leading-relaxed text-[#F5F5F4]/75">
-                      Compiles AGENTS.md, CLAUDE.md, .cursorrules, and SKILL.md, and exposes 28
-                      canonical MCP tools in <code className="text-amber-300">vibegraph-mcp@0.2.1</code>{' '}
-                      including <code className="text-zinc-200">run_gate_check</code>,{' '}
-                      <code className="text-zinc-200">register_task_contract</code>, and{' '}
-                      <code className="text-zinc-200">validate_task_completion</code>.
+                    <h2 className="mt-2 font-serif text-2xl font-semibold text-[#050507]">5 Pipelines · 78 Nodes · 59 MCP Tools</h2>
+                    <p className="mt-2 text-sm leading-relaxed text-[#524B44]">
+                      Compiles AGENTS.md, CLAUDE.md, .cursorrules, and SKILL.md, and exposes 59 MCP tools in{' '}
+                      <code className="rounded bg-[#E5E0D8] px-1 text-[#050507]">vibegraph-mcp@0.3.2</code>{' '}
+                      (28 canonical CW/ACW baseline + 31 Phase 4 governance tools) including{' '}
+                      <code className="text-[#050507]">run_gate_check</code>,{' '}
+                      <code className="text-[#050507]">register_task_contract</code>, and{' '}
+                      <code className="text-[#050507]">validate_task_completion</code>.
                     </p>
                   </div>
-                  <div className="border border-white/10 bg-black/40 p-6 backdrop-blur-md">
-                    <p className="font-mono text-[11px] tracking-[0.2em] text-[#F59E0B] uppercase">
-                      03 Â· Verification Mechanism
+                  <div className="rounded-2xl border border-[#D6CFC5] bg-[#FAF8F5] p-6">
+                    <p className="font-mono text-[11px] font-semibold tracking-[0.2em] text-[#A64400] uppercase">
+                      03 · Verification Mechanism
                     </p>
-                    <h2 className="mt-2 font-serif text-2xl">Real Disk &amp; Build Gates</h2>
-                    <p className="mt-2 text-sm leading-relaxed text-[#F5F5F4]/75">
+                    <h2 className="mt-2 font-serif text-2xl font-semibold text-[#050507]">Real Disk &amp; Build Gates</h2>
+                    <p className="mt-2 text-sm leading-relaxed text-[#524B44]">
                       Instead of relying solely on ungrounded model summaries, VibeGraph executes configured
                       build/test commands, checks Git source state, and flags stale receipts on workspace drift.
                     </p>
                   </div>
-                  <div className="border border-white/10 bg-black/40 p-6 backdrop-blur-md">
-                    <p className="font-mono text-[11px] tracking-[0.2em] text-[#F59E0B] uppercase">
-                      04 Â· Scope &amp; Limitations
+                  <div className="rounded-2xl border border-[#D6CFC5] bg-[#FAF8F5] p-6">
+                    <p className="font-mono text-[11px] font-semibold tracking-[0.2em] text-[#A64400] uppercase">
+                      04 · Scope &amp; Limitations
                     </p>
-                    <h2 className="mt-2 font-serif text-2xl">Documented Engineering Boundaries</h2>
-                    <p className="mt-2 text-sm leading-relaxed text-[#F5F5F4]/75">
-                      Native lifecycle hooks default to <code className="text-zinc-200">OBSERVATION</code>{' '}
+                    <h2 className="mt-2 font-serif text-2xl font-semibold text-[#050507]">Documented Engineering Boundaries</h2>
+                    <p className="mt-2 text-sm leading-relaxed text-[#524B44]">
+                      Native lifecycle hooks default to <code className="rounded bg-[#E5E0D8] px-1 text-[#050507]">OBSERVATION</code>{' '}
                       mode and local receipts operate within the same OS-user trust boundary. You remain
                       responsible for reviewing generated outputs and security posture.
                     </p>
                   </div>
                 </div>
-                <div className="mt-12 border-t border-white/10 pt-8">
-                  <p className="font-mono text-xs tracking-[0.2em] text-[#F59E0B] uppercase">
+                <div className="mt-12 border-t border-[#E5E0D8] pt-8">
+                  <p className="font-mono text-xs font-semibold tracking-[0.2em] text-[#A64400] uppercase">
                     Connected Ecosystem
                   </p>
                   <div className="mt-4 flex flex-wrap gap-3">
@@ -623,17 +631,25 @@ export function App() {
                       href="https://press.rehanquantlab.com"
                       target="_blank"
                       rel="noreferrer"
-                      className="border border-white/15 bg-black/40 px-4 py-2 font-mono text-xs text-[#F5F5F4] hover:border-[#F59E0B] hover:text-[#F59E0B]"
+                      className="rounded-lg border border-[#D6CFC5] bg-[#FAF8F5] px-4 py-2 font-mono text-xs font-medium text-[#050507] hover:border-[#CC5500] hover:text-[#A64400]"
                     >
-                      RQL Press (press.rehanquantlab.com) â†—
+                      RQL Press (press.rehanquantlab.com) ↗
                     </a>
                     <a
                       href="https://rehanquantlab.com"
                       target="_blank"
                       rel="noreferrer"
-                      className="border border-white/15 bg-black/40 px-4 py-2 font-mono text-xs text-[#F5F5F4] hover:border-[#F59E0B] hover:text-[#F59E0B]"
+                      className="rounded-lg border border-[#D6CFC5] bg-[#FAF8F5] px-4 py-2 font-mono text-xs font-medium text-[#050507] hover:border-[#CC5500] hover:text-[#A64400]"
                     >
-                      Rehan Quant Lab (rehanquantlab.com) â†—
+                      Rehan Quant Lab (rehanquantlab.com) ↗
+                    </a>
+                    <a
+                      href="https://studio.rehanquantlab.com"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-lg border border-[#D6CFC5] bg-[#FAF8F5] px-4 py-2 font-mono text-xs font-medium text-[#050507] hover:border-[#CC5500] hover:text-[#A64400]"
+                    >
+                      RQL Studio (studio.rehanquantlab.com) ↗
                     </a>
                   </div>
                 </div>
@@ -650,6 +666,7 @@ export function App() {
             />
           )}
           {page === 'legal' && <LegalPage tab={legalTab} onChangeTab={setLegalTab} />}
+          {page === 'contact' && <ContactPage onOpenPrivacy={() => { setLegalTab('privacy'); navigateTo('legal'); }} />}
         </div>
       )}
 

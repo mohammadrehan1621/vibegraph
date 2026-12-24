@@ -148,45 +148,43 @@ export function EvidencePage() {
   const allItems = [...customItems, ...DEFAULT_EVIDENCE];
 
   return (
-    <div className="min-h-screen bg-[#09090B] pt-28 pb-24 text-[#FAFAFA]">
-      <div className="mx-auto max-w-7xl px-6">
+    <div className="min-h-screen bg-[#F5F2EE] pt-14 pb-24 text-[#050507]">
+      <div className="mx-auto max-w-6xl px-6">
         {/* VibeGraph Identity Header */}
-        <div className="border border-[#A6824A]/30 bg-zinc-950/70 p-8 text-center sm:p-12">
-          <p className="font-mono text-[11px] tracking-[0.25em] text-[#A6824A] uppercase">
+        <div className="rounded-2xl border border-[#D6CFC5] bg-[#FAF8F5] p-8 text-center sm:p-12">
+          <p className="font-mono text-[11px] font-semibold tracking-[0.25em] text-[#A64400] uppercase">
             REHAN QUANT LAB
           </p>
-          <h1 className="mt-3 font-serif text-4xl font-normal tracking-tight text-[#E6E2DA] sm:text-5xl">
-            VibeGraph
+          <h1 className="mt-3 font-serif text-4xl font-semibold tracking-tight text-[#050507] sm:text-5xl">
+            VibeGraph Evidence Vault
           </h1>
-          <p className="mt-3 font-mono text-sm tracking-wide text-[#F59E0B]">
+          <p className="mt-3 font-mono text-xs font-medium tracking-wide text-[#A64400] uppercase">
             Executable Engineering Infrastructure for AI Coding Agents
           </p>
 
-          <div className="mx-auto my-6 h-px max-w-md bg-white/10" />
+          <div className="mx-auto my-6 h-px max-w-md bg-[#E5E0D8]" />
 
-          <p className="text-sm text-[#A1A1AA]">
-            Beyond prompts. Beyond instructions. Beyond declarations.
-          </p>
-          <p className="mt-3 font-mono text-base font-medium tracking-wide text-[#E6E2DA] sm:text-lg">
+          <p className="font-mono text-sm font-semibold tracking-wide text-[#050507] sm:text-base">
             Execute. Verify. Record. Recalibrate.
           </p>
-          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#A1A1AA]">
-            Connect AI reasoning to actual engineering operations, deterministic verification and persistent evidence.
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#524B44]">
+            Historical Generation I execution screenshots and sample run histories. Maintained strictly within
+            accepted evidence boundaries—no fabricated superiority claims or unverified metrics.
           </p>
-          <p className="mt-6 font-serif text-sm italic text-[#E6E2DA]/90">
+          <p className="mt-5 font-serif text-sm italic text-[#050507]">
             In God We Trust. All Others Must Bring Data.
           </p>
         </div>
 
         {/* Upload / Controls Bar */}
-        <div className="mt-10 flex flex-col items-start justify-between gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-center">
+        <div className="mt-10 flex flex-col items-start justify-between gap-4 border-b border-[#E5E0D8] pb-6 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">
-            <ShieldCheck className="h-5 w-5 text-[#F59E0B]" />
+            <ShieldCheck className="h-5 w-5 text-[#CC5500]" aria-hidden="true" />
             <div>
-              <h2 className="font-mono text-xs tracking-[0.18em] text-[#E6E2DA] uppercase">
+              <h2 className="font-mono text-xs font-semibold tracking-[0.18em] text-[#050507] uppercase">
                 Persistent Evidence Vault ({allItems.length} Artifacts)
               </h2>
-              <p className="mt-1 text-xs text-[#A1A1AA]">
+              <p className="mt-1 text-xs text-[#524B44]">
                 Unedited execution screenshots, gate-check logs, and reproducible build proofs.
               </p>
             </div>
@@ -196,9 +194,9 @@ export function EvidencePage() {
             <a
               href="/evidence/sample-run-history.json"
               download="vibegraph-run-history.json"
-              className="inline-flex items-center gap-2 border border-white/15 bg-zinc-950 px-4 py-2 font-mono text-[11px] tracking-wider text-[#E6E2DA] uppercase transition-colors hover:border-[#F59E0B] hover:text-[#F59E0B]"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#D6CFC5] bg-[#FAF8F5] px-4 py-2 font-mono text-[11px] font-medium tracking-wider text-[#050507] uppercase transition-colors hover:border-[#CC5500] hover:text-[#A64400]"
             >
-              <FileJson className="h-3.5 w-3.5 text-[#F59E0B]" />
+              <FileJson className="h-3.5 w-3.5 text-[#CC5500]" aria-hidden="true" />
               Download run-history.json
             </a>
             <input
@@ -212,10 +210,10 @@ export function EvidencePage() {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-2 border border-[#A6824A]/50 bg-[#4A0E1C]/40 px-4 py-2 font-mono text-[11px] tracking-wider text-[#E6E2DA] uppercase transition-colors hover:border-[#F59E0B] hover:bg-[#5D1E21]/60 hover:text-[#F59E0B]"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#050507] px-4 py-2 font-mono text-[11px] font-semibold tracking-wider text-[#F5F2EE] uppercase transition-colors hover:bg-[#CC5500]"
             >
-              <Upload className="h-3.5 w-3.5" />
-              Upload Proof Image
+              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+              Upload Local Proof
             </button>
           </div>
         </div>
@@ -225,11 +223,11 @@ export function EvidencePage() {
           {allItems.map((item) => (
             <div
               key={item.id}
-              className="group flex flex-col border border-white/10 bg-zinc-950/60 transition-colors hover:border-[#A6824A]/50"
+              className="group flex flex-col overflow-hidden rounded-xl border border-[#D6CFC5] bg-[#FAF8F5] transition-colors hover:border-[#CC5500]"
             >
               <div
                 onClick={() => setLightbox(item)}
-                className="relative aspect-video w-full cursor-pointer overflow-hidden bg-black"
+                className="relative aspect-video w-full cursor-pointer overflow-hidden bg-[#050507]"
               >
                 <img
                   src={item.src}
@@ -237,9 +235,9 @@ export function EvidencePage() {
                   loading="lazy"
                   className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
                 />
-                <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
-                  <span className="inline-flex items-center gap-1.5 border border-white/20 bg-black/80 px-3 py-1.5 font-mono text-[10px] tracking-wider text-[#E6E2DA] uppercase">
-                    <ZoomIn className="h-3.5 w-3.5 text-[#F59E0B]" />
+                <div className="absolute inset-0 flex items-center justify-center bg-[#050507]/55 opacity-0 transition-opacity group-hover:opacity-100">
+                  <span className="inline-flex items-center gap-1.5 rounded bg-[#FAF8F5] px-3 py-1.5 font-mono text-[10px] font-semibold tracking-wider text-[#050507] uppercase">
+                    <ZoomIn className="h-3.5 w-3.5 text-[#CC5500]" aria-hidden="true" />
                     Inspect
                   </span>
                 </div>
@@ -247,26 +245,26 @@ export function EvidencePage() {
 
               <div className="flex flex-1 flex-col justify-between p-4">
                 <div>
-                  <p className="font-mono text-xs font-medium text-[#E6E2DA]">{item.title}</p>
-                  <p className="mt-1 font-mono text-[10px] text-[#A1A1AA]">{item.timestamp}</p>
+                  <p className="font-mono text-xs font-semibold text-[#050507]">{item.title}</p>
+                  <p className="mt-1 font-mono text-[10px] text-[#524B44]">{item.timestamp}</p>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
+                <div className="mt-4 flex items-center justify-between border-t border-[#E5E0D8] pt-3">
                   <button
                     type="button"
                     onClick={() => handleDownload(item)}
-                    className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-wider text-[#F59E0B] uppercase transition-colors hover:text-[#E6E2DA]"
+                    className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-wider text-[#A64400] uppercase hover:text-[#050507]"
                   >
-                    <Download className="h-3.5 w-3.5" />
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
                     Download
                   </button>
                   {item.isCustom && (
                     <button
                       type="button"
                       onClick={() => handleDeleteCustom(item.id)}
-                      className="inline-flex items-center gap-1 font-mono text-[10px] tracking-wider text-red-400/80 uppercase hover:text-red-300"
+                      className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold tracking-wider text-[#991B1B] uppercase hover:underline"
                     >
-                      <Trash2 className="h-3 w-3" />
+                      <Trash2 className="h-3 w-3" aria-hidden="true" />
                       Remove
                     </button>
                   )}
@@ -281,31 +279,32 @@ export function EvidencePage() {
       {lightbox && (
         <div
           data-lenis-prevent
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#050507]/85 p-4 backdrop-blur-sm"
           onClick={() => setLightbox(null)}
         >
           <div
-            className="relative max-h-[90vh] max-w-6xl overflow-hidden border border-[#A6824A]/40 bg-[#09090B]"
+            className="relative max-h-[90vh] max-w-6xl overflow-hidden rounded-xl border border-[#D6CFC5] bg-[#FAF8F5]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+            <div className="flex items-center justify-between border-b border-[#E5E0D8] px-4 py-3">
               <div>
-                <p className="font-mono text-xs text-[#E6E2DA]">{lightbox.title}</p>
-                <p className="font-mono text-[10px] text-[#A1A1AA]">{lightbox.timestamp}</p>
+                <p className="font-mono text-xs font-semibold text-[#050507]">{lightbox.title}</p>
+                <p className="font-mono text-[10px] text-[#524B44]">{lightbox.timestamp}</p>
               </div>
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => handleDownload(lightbox)}
-                  className="inline-flex items-center gap-1.5 border border-[#A6824A]/50 px-3 py-1.5 font-mono text-[10px] tracking-wider text-[#F59E0B] uppercase hover:bg-[#4A0E1C]/40"
+                  className="inline-flex items-center gap-1.5 rounded border border-[#D6CFC5] px-3 py-1.5 font-mono text-[10px] font-semibold tracking-wider text-[#A64400] uppercase hover:border-[#CC5500]"
                 >
-                  <Download className="h-3.5 w-3.5" />
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   Download
                 </button>
                 <button
                   type="button"
                   onClick={() => setLightbox(null)}
-                  className="p-1 text-[#A1A1AA] hover:text-[#E6E2DA]"
+                  aria-label="Close lightbox"
+                  className="p-1 text-[#524B44] hover:text-[#050507]"
                 >
                   <X className="h-5 w-5" />
                 </button>

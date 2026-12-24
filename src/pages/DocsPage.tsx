@@ -1,6 +1,5 @@
 import { Check, Copy, Shield, Terminal } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { pickRandomBgVideo } from '../utils/bgVideo';
+import { useState } from 'react';
 
 const MCP_JSON = `{
   "mcpServers": {
@@ -55,7 +54,6 @@ interface DocsPageProps {
 export function DocsPage({ onOpenLegal }: DocsPageProps) {
   const [copied, setCopied] = useState(false);
   const [ide, setIde] = useState<'Antigravity' | 'Cursor' | 'Claude Code'>('Antigravity');
-  const bgVideo = useMemo(() => pickRandomBgVideo(), []);
 
   const copyConfig = async () => {
     await navigator.clipboard.writeText(MCP_JSON);
@@ -64,36 +62,36 @@ export function DocsPage({ onOpenLegal }: DocsPageProps) {
   };
 
   return (
-    <div className="relative w-full text-zinc-100">
-      <video
-        autoPlay
-        loop
-        muted
-        playsInline
-        src={bgVideo}
-        className="pointer-events-none fixed inset-0 h-full w-full object-cover"
-      />
-      <div className="pointer-events-none fixed inset-0 bg-[#0a0a0f]/35" />
-      <div className="relative z-10 mx-auto max-w-4xl px-6 py-12 space-y-10">
-        <div>
-          <p className="font-mono text-xs tracking-wider text-violet-300 uppercase">
+    <div className="w-full bg-[#F5F2EE] text-[#050507]">
+      <div className="mx-auto max-w-4xl space-y-10 px-6 py-14">
+        <div className="border-b border-[#E5E0D8] pb-8">
+          <p className="font-mono text-xs font-medium tracking-wider text-[#A64400] uppercase">
             Generation I Final Public Edition · vibegraph-mcp@0.3.2 · Plugin 1.2.0 · Intent Studio 0.2.0
           </p>
-          <h1 className="mt-1 text-3xl font-bold text-white">Docs &amp; MCP Server</h1>
-          <p className="mt-2 text-sm text-zinc-300">
-            Connect <code className="text-zinc-100">vibegraph-mcp@0.3.2</code> to Antigravity, Cursor, or
-            Claude Code to expose 59 MCP tools (28 canonical CW/ACW baseline + 31 Phase 4 governance tools).
-            Release tag: <code className="text-zinc-100">v0.3.2-published</code> (commit{' '}
-            <code className="text-zinc-100">80cc6eb78526f434610c8a4fc8fc9bdd27170dc9</code>).
+          <h1 className="mt-2 font-serif text-4xl font-semibold text-[#050507]">Docs &amp; MCP Server</h1>
+          <p className="mt-3 text-sm leading-relaxed text-[#524B44]">
+            Connect <code className="rounded bg-[#E5E0D8] px-1.5 py-0.5 text-[#050507]">vibegraph-mcp@0.3.2</code> to
+            Antigravity, Cursor, or Claude Code to expose 59 MCP tools (28 canonical CW/ACW baseline + 31 Phase 4
+            governance tools). Published Git tag:{' '}
+            <a
+              href="https://github.com/mohammadrehan1621/vibegraph/tree/v0.3.2-published"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono text-[#A64400] underline underline-offset-2 hover:text-[#CC5500]"
+            >
+              v0.3.2-published
+            </a>{' '}
+            (commit <code className="rounded bg-[#E5E0D8] px-1 py-0.5 text-[11px] text-[#050507]">80cc6eb78526f434610c8a4fc8fc9bdd27170dc9</code>).
           </p>
-          <p className="mt-2 text-xs text-zinc-400">
-            Generation I foundational engineering has concluded within its accepted boundaries. VibeGraph
-            remains actively available under responsible maintenance—it is not abandoned or discontinued.{' '}
+          <p className="mt-2 text-xs leading-relaxed text-[#524B44]">
+            Note: The annotated Git tag is published on GitHub; no separate GitHub Release object is currently attached.
+            Generation I foundational engineering has concluded within its accepted boundaries and remains responsibly
+            maintained.{' '}
             <a
               href="https://github.com/mohammadrehan1621/vibegraph"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-amber-400 underline underline-offset-2 hover:text-amber-300"
+              className="font-semibold text-[#A64400] underline underline-offset-2 hover:text-[#CC5500]"
             >
               GitHub Repository
             </a>{' '}
@@ -102,7 +100,7 @@ export function DocsPage({ onOpenLegal }: DocsPageProps) {
               href="https://www.npmjs.com/package/vibegraph-mcp"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-amber-400 underline underline-offset-2 hover:text-amber-300"
+              className="font-semibold text-[#A64400] underline underline-offset-2 hover:text-[#CC5500]"
             >
               npm Package
             </a>
@@ -110,18 +108,18 @@ export function DocsPage({ onOpenLegal }: DocsPageProps) {
         </div>
 
         {/* MCP Config */}
-        <section className="rounded-2xl border border-white/10 bg-[#0a0a0f]/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] p-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-sm font-semibold text-white">
-              <Terminal className="h-4 w-4 text-violet-400" />
+        <section className="rounded-2xl border border-[#D6CFC5] bg-[#FAF8F5] p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-serif text-lg font-semibold text-[#050507]">
+              <Terminal className="h-4 w-4 text-[#CC5500]" aria-hidden="true" />
               1. Add Portable Config to your MCP Client
             </div>
             <button
               type="button"
               onClick={copyConfig}
-              className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-[#0a0a0f]/25 px-2.5 py-1 text-xs text-zinc-300 hover:bg-white/5"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#D6CFC5] bg-[#F5F2EE] px-3 py-1.5 text-xs font-medium text-[#050507] hover:border-[#CC5500]"
             >
-              {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? <Check className="h-3.5 w-3.5 text-[#047857]" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? 'Copied' : 'Copy JSON'}
             </button>
           </div>
@@ -132,34 +130,34 @@ export function DocsPage({ onOpenLegal }: DocsPageProps) {
                   key={tab}
                   type="button"
                   onClick={() => setIde(tab)}
-                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                     ide === tab
-                      ? 'bg-violet-600 text-white'
-                      : 'border border-white/10 bg-[#0a0a0f]/25 text-zinc-400 hover:text-zinc-200'
+                      ? 'bg-[#050507] text-[#F5F2EE]'
+                      : 'border border-[#D6CFC5] bg-[#F5F2EE] text-[#524B44] hover:text-[#050507]'
                   }`}
                 >
                   {tab}
                 </button>
               ))}
             </div>
-            <code className="text-[11px] text-zinc-400">{IDE_PATHS[ide]}</code>
+            <code className="text-[11px] text-[#524B44]">{IDE_PATHS[ide]}</code>
           </div>
-          <pre className="mt-3 overflow-x-auto rounded-lg border border-white/10 bg-[#0a0a0f]/45 p-4 font-mono text-xs text-zinc-200">
+          <pre className="mt-3 overflow-x-auto rounded-lg border border-[#E5E0D8] bg-[#050507] p-4 font-mono text-xs text-[#F5F2EE]">
             {MCP_JSON}
           </pre>
-          <p className="mt-3 text-xs text-zinc-300">
+          <p className="mt-3 text-xs text-[#524B44]">
             Optional global installation:{' '}
-            <code className="rounded bg-black/40 px-1.5 py-0.5 text-zinc-100">
+            <code className="rounded bg-[#E5E0D8] px-1.5 py-0.5 text-[#050507]">
               npm install -g vibegraph-mcp@0.3.2
             </code>{' '}
-            (then invoke <code className="text-zinc-100">vibegraph-mcp</code> directly).
+            (then invoke <code className="text-[#050507]">vibegraph-mcp</code> directly).
           </p>
-          <p className="mt-3 text-[11px] leading-relaxed text-zinc-400">
-            By copying or running <code className="text-zinc-200">vibegraph-mcp</code>, you agree to the{' '}
+          <p className="mt-3 text-[11px] leading-relaxed text-[#524B44]">
+            By copying or running <code className="text-[#050507]">vibegraph-mcp</code>, you agree to the{' '}
             <button
               type="button"
               onClick={() => onOpenLegal('license')}
-              className="font-semibold text-amber-400 underline underline-offset-2 hover:text-amber-300"
+              className="font-semibold text-[#A64400] underline underline-offset-2 hover:text-[#CC5500]"
             >
               AGPL-3.0-or-later / Commercial License
             </button>{' '}
@@ -167,41 +165,42 @@ export function DocsPage({ onOpenLegal }: DocsPageProps) {
             <button
               type="button"
               onClick={() => onOpenLegal('terms')}
-              className="font-semibold text-amber-400 underline underline-offset-2 hover:text-amber-300"
+              className="font-semibold text-[#A64400] underline underline-offset-2 hover:text-[#CC5500]"
             >
               Terms &amp; Conditions
             </button>{' '}
-            (local stdio execution; <code className="text-zinc-200">OBSERVATION</code> mode default;{' '}
-            <code className="text-zinc-200">ADVANCED_GOVERNANCE_DEFERRED</code>; you remain responsible for reviewing all AI-generated outputs).
+            (local stdio execution; <code className="text-[#050507]">OBSERVATION</code> mode default;{' '}
+            <code className="text-[#050507]">ADVANCED_GOVERNANCE_DEFERRED</code>; you remain responsible for reviewing
+            all AI-generated outputs).
           </p>
         </section>
 
         {/* Available Tools */}
-        <section className="rounded-2xl border border-white/10 bg-[#0a0a0f]/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] p-6">
-          <h2 className="text-sm font-semibold text-white">
+        <section className="rounded-2xl border border-[#D6CFC5] bg-[#FAF8F5] p-6">
+          <h2 className="font-serif text-lg font-semibold text-[#050507]">
             2. Canonical Exposed MCP Tools ({CANONICAL_MCP_TOOLS.length})
           </h2>
-          <p className="mt-1 text-xs text-zinc-400">
+          <p className="mt-1 text-xs text-[#524B44]">
             Verified canonical baseline inventory ({CANONICAL_MCP_TOOLS.length}) + 31 Phase 4 governance tools for{' '}
-            <code className="text-zinc-200">vibegraph-mcp@0.3.2</code>.
+            <code className="text-[#050507]">vibegraph-mcp@0.3.2</code>.
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {CANONICAL_MCP_TOOLS.map((t) => (
-              <div key={t.name} className="rounded-xl border border-white/10 bg-[#0a0a0f]/35 p-3.5">
-                <code className="text-xs font-semibold text-violet-300">{t.name}</code>
-                <p className="mt-1 text-xs text-zinc-300">{t.desc}</p>
+              <div key={t.name} className="rounded-xl border border-[#E5E0D8] bg-[#F5F2EE] p-3.5">
+                <code className="text-xs font-semibold text-[#A64400]">{t.name}</code>
+                <p className="mt-1 text-xs leading-relaxed text-[#524B44]">{t.desc}</p>
               </div>
             ))}
           </div>
         </section>
 
         {/* License */}
-        <section className="rounded-2xl border border-white/10 bg-[#0a0a0f]/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] p-6">
-          <div className="flex items-center gap-2 text-sm font-semibold text-white">
-            <Shield className="h-4 w-4 text-emerald-400" />
+        <section className="rounded-2xl border border-[#D6CFC5] bg-[#FAF8F5] p-6">
+          <div className="flex items-center gap-2 font-serif text-lg font-semibold text-[#050507]">
+            <Shield className="h-4 w-4 text-[#047857]" aria-hidden="true" />
             License: AGPL-3.0-or-later + Commercial Dual-License
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-zinc-300">
+          <p className="mt-2 text-sm leading-relaxed text-[#524B44]">
             Free for personal, research, educational, and open-source use under GNU AGPL v3.0 or later.
             A separate Commercial License is required to embed or distribute VibeGraph inside a
             closed-source proprietary product.

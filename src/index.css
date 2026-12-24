@@ -1,90 +1,51 @@
 @import "tailwindcss";
 @import "@xyflow/react/dist/style.css";
 
+:root {
+  --rql-ivory: #F5F2EE;
+  --rql-ink: #050507;
+  --rql-accent: #CC5500;
+  --rql-accent-dark: #A64400;
+  --rql-stone: #E5E0D8;
+  --rql-surface: #FAF8F5;
+  --rql-muted: #524B44;
+  --font-editorial: Georgia, "Times New Roman", Cambria, serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+html,
+body {
+  background-color: var(--rql-ivory);
+  color: var(--rql-ink);
+  font-family: var(--font-sans);
+}
+
+.font-serif {
+  font-family: var(--font-editorial);
+}
+
 .react-flow__node {
   border-radius: 12px;
 }
 
 .react-flow__controls button {
-  background-color: #14141c !important;
-  color: #e4e4e7 !important;
-  border-color: #27273a !important;
+  background-color: #FAF8F5 !important;
+  color: #050507 !important;
+  border-color: #D6CFC5 !important;
 }
 
 .react-flow__controls button:hover {
-  background-color: #1e1e2a !important;
+  background-color: #EDE8E0 !important;
 }
 
 .react-flow__minimap {
-  background-color: #111118 !important;
-  border: 1px solid #27273a !important;
+  background-color: #FAF8F5 !important;
+  border: 1px solid #D6CFC5 !important;
   border-radius: 8px;
 }
 
-/* Clean high-contrast Light Mode overrides */
-[data-theme='light'] header,
-[data-theme='light'] aside {
-  background-color: #ffffff !important;
-  border-color: #e2e8f0 !important;
-  color: #0f172a !important;
-}
-
-[data-theme='light'] main,
-[data-theme='light'] section {
-  background-color: #f8fafc !important;
-  color: #0f172a !important;
-}
-
-[data-theme='light'] pre {
-  background-color: #f1f5f9 !important;
-  color: #0f172a !important;
-}
-
-[data-theme='light'] .react-flow__node > div {
-  background-color: #ffffff !important;
-  border-color: #cbd5e1 !important;
-  color: #0f172a !important;
-}
-
-[data-theme='light'] .text-zinc-100,
-[data-theme='light'] .text-zinc-200,
-[data-theme='light'] .text-zinc-300,
-[data-theme='light'] .text-white {
-  color: #0f172a !important;
-}
-
-[data-theme='light'] .text-zinc-400,
-[data-theme='light'] .text-zinc-500 {
-  color: #475569 !important;
-}
-
-[data-theme='light'] .text-sky-300 {
-  color: #0369a1 !important;
-}
-
-[data-theme='light'] .text-pink-300 {
-  color: #be185d !important;
-}
-
-[data-theme='light'] .text-violet-300,
-[data-theme='light'] .text-violet-400 {
-  color: #6d28d9 !important;
-}
-
-[data-theme='light'] .text-emerald-300,
-[data-theme='light'] .text-emerald-400 {
-  color: #047857 !important;
-}
-
-[data-theme='light'] .bg-\[\#14141e\],
-[data-theme='light'] .bg-\[\#111119\],
-[data-theme='light'] .bg-\[\#0e0e15\],
-[data-theme='light'] .bg-\[\#0a0a0f\] {
-  background-color: #f1f5f9 !important;
-  border-color: #cbd5e1 !important;
-}
-
-/* Hide scrollbars while keeping full scroll */
+/* Preserve full scroll while keeping UI minimal */
 html,
 body,
 * {
@@ -115,4 +76,13 @@ html.lenis body {
 .react-flow {
   --xy-background-color-default: transparent !important;
   background-color: transparent !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

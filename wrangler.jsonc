@@ -1,16 +1,31 @@
 {
   "name": "vibegraph",
+  "main": "src/worker.ts",
   "compatibility_date": "2026-12-08",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
   },
+  "d1_databases": [
+    {
+      "binding": "VIBEGRAPH_DB",
+      "database_name": "rql-vibegraph-prod-db",
+      "database_id": "4c1d69b0-a16c-4fbc-96d5-bab5b1c9265e"
+    }
+  ],
   "routes": [
     {
       "pattern": "vibegraph.rehanquantlab.com",
       "custom_domain": true
     }
   ],
+  "vars": {
+    "ENVIRONMENT": "production",
+    "EMAIL_PROVIDER": "none",
+    "ALLOWED_ORIGINS": "https://vibegraph.rehanquantlab.com,https://www.vibegraph.rehanquantlab.com"
+  },
   "preview_urls": true,
   "previews": {}
 }

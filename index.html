@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,7 +7,7 @@
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='serif' font-size='18' fill='%23f59e0b'%3EV%3C/text%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050507'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' fill='%23CC5500'%3EV%3C/text%3E%3C/svg%3E"
     />
     <meta
       name="description"
@@ -17,6 +17,7 @@
     <link rel="alternate" type="text/plain" href="https://vibegraph.rehanquantlab.com/llms.txt" title="LLM Context Manifest" />
     <link rel="alternate" type="text/plain" href="https://vibegraph.rehanquantlab.com/llms-full.txt" title="Comprehensive Technical Ledger" />
     <link rel="alternate" type="application/json" href="https://vibegraph.rehanquantlab.com/release-manifest.json" title="VibeGraph Generation I Release Manifest" />
+    <link rel="alternate" type="application/json" href="https://vibegraph.rehanquantlab.com/faq.json" title="VibeGraph FAQ JSON" />
     <meta property="og:title" content="VibeGraph — Generation I Final Public Edition | Rehan Quant Lab" />
     <meta
       property="og:description"
@@ -42,6 +43,13 @@
             "name": "Rehan Quant Lab",
             "alternateName": "RQL",
             "url": "https://rehanquantlab.com/",
+            "identifier": "UDYAM-BR-26-0258772",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Patna",
+              "addressRegion": "Bihar",
+              "addressCountry": "IN"
+            },
             "founder": {
               "@type": "Person",
               "@id": "https://rehanquantlab.com/#mohammad-rehan",
@@ -64,18 +72,30 @@
             "applicationCategory": "DeveloperApplication",
             "operatingSystem": "Cross-platform (Node.js MCP Client / CLI)",
             "softwareVersion": "0.3.2",
+            "datePublished": "2026-12-24",
             "license": "https://www.gnu.org/licenses/agpl-3.0.html",
             "url": "https://vibegraph.rehanquantlab.com/",
             "downloadUrl": "https://www.npmjs.com/package/vibegraph-mcp",
-            "releaseNotes": "https://github.com/mohammadrehan1621/vibegraph/releases/tag/v0.3.2-published",
+            "codeRepository": "https://github.com/mohammadrehan1621/vibegraph",
+            "releaseNotes": "https://github.com/mohammadrehan1621/vibegraph/tree/v0.3.2-published",
             "author": { "@id": "https://rehanquantlab.com/#organization" }
           }
         ]
       }
     </script>
   </head>
-  <body class="bg-[#0a0a0f] text-zinc-100 antialiased selection:bg-violet-500/30">
-    <div id="root"></div>
+  <body class="bg-[#F5F2EE] text-[#050507] antialiased selection:bg-[#CC5500]/20 selection:text-[#050507]">
+    <div id="root">
+      <noscript>
+        <div style="max-width:720px;margin:48px auto;padding:24px;font-family:Georgia,serif;color:#050507;background:#F5F2EE;">
+          <h1>VibeGraph — Generation I Final Public Edition</h1>
+          <p>The Blueprint Before the Prompt. Structured intent. Governed execution. Evidence-backed completion.</p>
+          <p>MCP Server: <code>vibegraph-mcp@0.3.2</code> (59 tools) · Antigravity Plugin <code>1.2.0</code> · Intent Studio <code>0.2.0</code> · License: <code>AGPL-3.0-or-later</code>.</p>
+          <p>Public Release Tag: <a href="https://github.com/mohammadrehan1621/vibegraph/tree/v0.3.2-published">v0.3.2-published</a> (commit <code>80cc6eb78526f434610c8a4fc8fc9bdd27170dc9</code>).</p>
+          <p>Machine-readable resources: <a href="/llms.txt">llms.txt</a> · <a href="/release-manifest.json">release-manifest.json</a> · <a href="/faq.json">faq.json</a> · <a href="/.well-known/security.txt">security.txt</a></p>
+        </div>
+      </noscript>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

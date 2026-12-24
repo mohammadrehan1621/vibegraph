@@ -46,7 +46,7 @@
       "url": "https://vibegraph.rehanquantlab.com/",
       "downloadUrl": "https://www.npmjs.com/package/vibegraph-mcp",
       "codeRepository": "https://github.com/mohammadrehan1621/vibegraph",
-      "releaseNotes": "https://github.com/mohammadrehan1621/vibegraph/releases/tag/v0.3.2-published",
+      "releaseNotes": "https://github.com/mohammadrehan1621/vibegraph/tree/v0.3.2-published",
       "description": "Executable engineering verification layer and 59-tool MCP server (vibegraph-mcp@0.3.2) with Antigravity Plugin 1.2.0 and Intent Studio 0.2.0.",
       "author": {
         "@id": "https://rehanquantlab.com/#organization"
