@@ -128,7 +128,7 @@ const MCP_CONFIG_SNIPPET = `{
   "mcpServers": {
     "vibegraph": {
       "command": "npx",
-      "args": ["-y", "vibegraph-mcp@0.2.1"]
+      "args": ["-y", "vibegraph-mcp@0.3.2"]
     }
   }
 }`;
@@ -583,10 +583,10 @@ export function App() {
                     <p className="font-mono text-[11px] tracking-[0.2em] text-[#F59E0B] uppercase">
                       02 Â· Verified Footprint
                     </p>
-                    <h2 className="mt-2 font-serif text-2xl">5 Pipelines Â· 78 Nodes Â· 28 MCP Tools</h2>
+                    <h2 className="mt-2 font-serif text-2xl">5 Pipelines · 78 Nodes · 59 MCP Tools</h2>
                     <p className="mt-2 text-sm leading-relaxed text-[#F5F5F4]/75">
-                      Compiles AGENTS.md, CLAUDE.md, .cursorrules, and SKILL.md, and exposes 28
-                      canonical MCP tools in <code className="text-amber-300">vibegraph-mcp@0.2.1</code>{' '}
+                      Compiles AGENTS.md, CLAUDE.md, .cursorrules, and SKILL.md, and exposes 59
+                      MCP tools (28 canonical + 31 Phase 4 governance) in <code className="text-amber-300">vibegraph-mcp@0.3.2</code>{' '}
                       including <code className="text-zinc-200">run_gate_check</code>,{' '}
                       <code className="text-zinc-200">register_task_contract</code>, and{' '}
                       <code className="text-zinc-200">validate_task_completion</code>.
