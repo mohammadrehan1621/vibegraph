@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { fileURLToPath } from 'node:url';
 import { exec } from 'node:child_process';
 import { access, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -132,7 +133,7 @@ const PRESETS = {
 
 const server = new McpServer({
   name: 'vibegraph-mcp',
-  version: '0.3.2',
+  version: '0.3.3',
 });
 
 server.tool(
@@ -1231,7 +1232,7 @@ let _govServicePromise: Promise<any> | null = null;
 async function getGovService() {
   if (!_govServicePromise) {
     _govServicePromise = (async () => {
-      const govPath = path.resolve(process.cwd(), 'src/governance/operational-service.mjs');
+      const govPath = fileURLToPath(new URL('../governance/operational-service.mjs', import.meta.url));
       const { OperationalGovernanceService } = await import(
         process.platform === 'win32' ? `file:///${govPath.replace(/\\/g, '/')}` : govPath
       );
