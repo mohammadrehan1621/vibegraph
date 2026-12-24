@@ -12,6 +12,20 @@ Repository: https://github.com/mohammadrehan1621/vibegraph
 
 ---
 
+## Generation I — Final Public Edition
+
+Released on 23 December 2026, `vibegraph-mcp@0.3.2` is the final public edition of VibeGraph Generation I, developed by Rehan Quant Lab. Active foundational development has concluded within documented qualifications; essential security and reliability maintenance remains possible.
+
+- Public runtime: 59 MCP tools (28 baseline and 31 governance).
+- Qualification scope: representative Windows packaged-runtime checks and Linux clean-tarball/npx checks; macOS remains untested.
+- Publication: npm trusted publishing through GitHub Actions, with founder approval.
+- Release source: [`v0.3.2-published`](https://github.com/mohammadrehan1621/vibegraph/tree/v0.3.2-published), commit `80cc6eb78526f434610c8a4fc8fc9bdd27170dc9`.
+- [npm package](https://www.npmjs.com/package/vibegraph-mcp/v/0.3.2) · [Publication workflow](https://github.com/mohammadrehan1621/vibegraph/actions/runs/51326341436) · [Official website](https://vibegraph.rehanquantlab.com).
+
+This public edition does not include every institutional research or experimental capability. Qualification is bounded and does not imply universal correctness or unrestricted security.
+
+---
+
 ## Portable Installation (npm)
 
 Install globally or run directly with `npx`:

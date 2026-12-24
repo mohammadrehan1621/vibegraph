@@ -92,6 +92,11 @@ jobs:
           VIBEGRAPH_TARBALL_PATH="${{ steps.pack.outputs.tarball_path }}" \
           node scripts/test_distribution_parity_59.mjs 2>&1 | tee tarball-parity.log
 
+      - name: Mandatory governance distribution & runtime parity safeguards
+        run: |
+          set -euo pipefail
+          node scripts/test_governance_distribution_safeguards.mjs 2>&1 | tee governance-safeguards.log
+
       - name: Mandatory documentation & packaged README consistency check
         run: |
           set -euo pipefail
@@ -107,6 +112,7 @@ jobs:
           path: |
             regression-test.log
             tarball-parity.log
+            governance-safeguards.log
             docs-consistency.log
             tarball-sha256.txt
             tarball-sha1.txt
