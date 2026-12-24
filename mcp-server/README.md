@@ -6,7 +6,7 @@ Repository: https://github.com/mohammadrehan1621/vibegraph
 
 `vibegraph-mcp` is the Model Context Protocol (MCP) server for **VibeGraph**. It exposes **59 MCP tools**: **28 canonical CW/ACW baseline tools** for pipeline definitions, task contracts, gate checks, project audits, and evidence reporting, plus **31 Phase 4 governance tools** (`vg_gov_*`) for semantic correspondence, verification coverage, authenticated state, trusted recovery, independent authority, and prospective recursive governance.
 
-- **NPM Package:** `vibegraph-mcp@0.3.2`
+- **NPM Package:** `vibegraph-mcp@0.3.3`
 - **Antigravity Plugin:** `1.2.0` (28 skills, 8 subagents, 1 rule, 6 lifecycle hooks)
 - **Web App / Intent Studio:** `0.2.0`
 
@@ -17,7 +17,7 @@ Repository: https://github.com/mohammadrehan1621/vibegraph
 Install globally or run directly with `npx`:
 
 ```bash
-npm install -g vibegraph-mcp@0.3.2
+npm install -g vibegraph-mcp@0.3.3
 ```
 
 Add `vibegraph` to your AI coding client (`~/.gemini/antigravity/mcp_config.json`, `~/.cursor/mcp.json`, or `~/.claude/claude_desktop_config.json`) using a version-pinned `npx` configuration:
@@ -27,7 +27,7 @@ Add `vibegraph` to your AI coding client (`~/.gemini/antigravity/mcp_config.json
   "mcpServers": {
     "vibegraph": {
       "command": "npx",
-      "args": ["-y", "vibegraph-mcp@0.3.2"]
+      "args": ["-y", "vibegraph-mcp@0.3.3"]
     }
   }
 }

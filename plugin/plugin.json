@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "vibegraph",
   "displayName": "VibeGraph",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Executable Engineering Infrastructure for AI Coding Agents — Task Contracts, CW/ACW Gates, Lifecycle Hooks, and Persistent Evidence.",
   "logo": "icon.png",
   "suggestedPrompts": [
