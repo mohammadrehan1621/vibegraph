@@ -33,13 +33,16 @@ export function HomePage({ onOpenStudio, onOpenDocs, onOpenLegal }: HomePageProp
         <div className="text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-violet-400/50 bg-violet-600/25 px-3 py-1 text-xs font-medium text-violet-200">
             <Workflow className="h-3.5 w-3.5" />
-            Open Source (AGPLv3) • Visual Node Engine &amp; MCP
+            VibeGraph — Generation I Final Public Edition • AGPL-3.0-or-later
           </div>
           <h1 className="mt-6 font-serif text-6xl font-semibold tracking-tight text-white sm:text-8xl">
             VibeGraph
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-sm tracking-wide text-zinc-300 sm:text-base">
+          <p className="mx-auto mt-4 max-w-xl text-sm tracking-wide text-zinc-200 sm:text-base">
             The Blueprint Before the Prompt.
+          </p>
+          <p className="mx-auto mt-2 max-w-xl font-mono text-[11px] tracking-wider text-zinc-300 uppercase">
+            Structured intent. Governed execution. Evidence-backed completion.
           </p>
         </div>
 
@@ -72,12 +75,15 @@ export function HomePage({ onOpenStudio, onOpenDocs, onOpenLegal }: HomePageProp
 
           <div className="w-full max-w-xs rounded-xl border border-white/15 bg-[#0a0a0f]/25 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]">
             <div className="flex items-center justify-between font-mono text-[11px] text-amber-400">
-              <span>5 PIPELINES</span>
-              <span>78 NODES</span>
+              <span>59 MCP TOOLS</span>
+              <span>v0.3.2</span>
             </div>
-            <p className="mt-3 text-lg font-semibold text-white">Real Disk &amp; Build Gates</p>
+            <p className="mt-3 text-lg font-semibold text-white">Generation I Final Public Edition</p>
             <p className="mt-1 text-xs leading-relaxed text-zinc-300">
-              Software, Website, AI Agent, Mobile PWA &amp; Security pipelines compiled for every AI coding agent.
+              MCP <code className="text-zinc-100">0.3.2</code> · Plugin{' '}
+              <code className="text-zinc-100">1.2.0</code> · Intent Studio{' '}
+              <code className="text-zinc-100">0.2.0</code>. Foundational engineering concluded within
+              accepted boundaries; maintained responsibly.
             </p>
           </div>
         </div>
@@ -272,8 +278,24 @@ export function HomePage({ onOpenStudio, onOpenDocs, onOpenLegal }: HomePageProp
       {/* Footer */}
       <footer className="relative z-10 border-t border-white/10 bg-[#0a0a0f]/25 px-6 py-8">
         <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 text-xs text-zinc-400 sm:flex-row">
-          <p>VibeGraph · Open Source (AGPLv3 + Commercial Dual-License)</p>
-          <div className="flex items-center gap-5">
+          <p>VibeGraph — Generation I Final Public Edition (v0.3.2 · AGPL-3.0-or-later)</p>
+          <div className="flex flex-wrap items-center gap-5">
+            <a
+              href="https://github.com/mohammadrehan1621/vibegraph"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-white"
+            >
+              GitHub
+            </a>
+            <a
+              href="https://www.npmjs.com/package/vibegraph-mcp"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-white"
+            >
+              npm
+            </a>
             <button type="button" onClick={() => onOpenStudio('atelier')} className="hover:text-white">
               Website Studio
             </button>

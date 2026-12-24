@@ -6,7 +6,7 @@ const MCP_JSON = `{
   "mcpServers": {
     "vibegraph": {
       "command": "npx",
-      "args": ["-y", "vibegraph-mcp@0.3.0"]
+      "args": ["-y", "vibegraph-mcp@0.3.2"]
     }
   }
 }`;
@@ -77,12 +77,35 @@ export function DocsPage({ onOpenLegal }: DocsPageProps) {
       <div className="relative z-10 mx-auto max-w-4xl px-6 py-12 space-y-10">
         <div>
           <p className="font-mono text-xs tracking-wider text-violet-300 uppercase">
-            Release Candidate · vibegraph-mcp@0.3.0 · Plugin 1.2.0
+            Generation I Final Public Edition · vibegraph-mcp@0.3.2 · Plugin 1.2.0 · Intent Studio 0.2.0
           </p>
           <h1 className="mt-1 text-3xl font-bold text-white">Docs &amp; MCP Server</h1>
           <p className="mt-2 text-sm text-zinc-300">
-            Connect <code className="text-zinc-100">vibegraph-mcp@0.3.0</code> to Antigravity, Cursor, or
+            Connect <code className="text-zinc-100">vibegraph-mcp@0.3.2</code> to Antigravity, Cursor, or
             Claude Code to expose 59 MCP tools (28 canonical CW/ACW baseline + 31 Phase 4 governance tools).
+            Release tag: <code className="text-zinc-100">v0.3.2-published</code> (commit{' '}
+            <code className="text-zinc-100">80cc6eb78526f434610c8a4fc8fc9bdd27170dc9</code>).
+          </p>
+          <p className="mt-2 text-xs text-zinc-400">
+            Generation I foundational engineering has concluded within its accepted boundaries. VibeGraph
+            remains actively available under responsible maintenance—it is not abandoned or discontinued.{' '}
+            <a
+              href="https://github.com/mohammadrehan1621/vibegraph"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-amber-400 underline underline-offset-2 hover:text-amber-300"
+            >
+              GitHub Repository
+            </a>{' '}
+            ·{' '}
+            <a
+              href="https://www.npmjs.com/package/vibegraph-mcp"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-amber-400 underline underline-offset-2 hover:text-amber-300"
+            >
+              npm Package
+            </a>
           </p>
         </div>
 
@@ -127,7 +150,7 @@ export function DocsPage({ onOpenLegal }: DocsPageProps) {
           <p className="mt-3 text-xs text-zinc-300">
             Optional global installation:{' '}
             <code className="rounded bg-black/40 px-1.5 py-0.5 text-zinc-100">
-              npm install -g vibegraph-mcp@0.3.0
+              npm install -g vibegraph-mcp@0.3.2
             </code>{' '}
             (then invoke <code className="text-zinc-100">vibegraph-mcp</code> directly).
           </p>
@@ -160,7 +183,7 @@ export function DocsPage({ onOpenLegal }: DocsPageProps) {
           </h2>
           <p className="mt-1 text-xs text-zinc-400">
             Verified canonical baseline inventory ({CANONICAL_MCP_TOOLS.length}) + 31 Phase 4 governance tools for{' '}
-            <code className="text-zinc-200">vibegraph-mcp@0.3.0</code>.
+            <code className="text-zinc-200">vibegraph-mcp@0.3.2</code>.
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {CANONICAL_MCP_TOOLS.map((t) => (

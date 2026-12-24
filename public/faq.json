@@ -1,0 +1,26 @@
+{
+  "version": "1.0.0",
+  "updatedAt": "2026-12-24",
+  "faqs": [
+    {
+      "question": "What is VibeGraph — Generation I Final Public Edition?",
+      "answer": "VibeGraph is an executable engineering verification layer and 59-tool MCP server (vibegraph-mcp@0.3.2) paired with Antigravity Plugin 1.2.0 and Intent Studio 0.2.0, developed by Rehan Quant Lab."
+    },
+    {
+      "question": "How do I install vibegraph-mcp?",
+      "answer": "Run `npx -y vibegraph-mcp@0.3.2` inside your MCP client configuration (Antigravity, Cursor, or Claude Code) or install globally via `npm install -g vibegraph-mcp@0.3.2`."
+    },
+    {
+      "question": "What license does VibeGraph use?",
+      "answer": "VibeGraph is published under GNU AGPL-3.0-or-later with an optional separate commercial dual-license."
+    },
+    {
+      "question": "What is the maintenance status of Generation I?",
+      "answer": "Generation I foundational engineering has concluded within its accepted boundaries. VibeGraph remains available under responsible maintenance and is not abandoned or discontinued."
+    },
+    {
+      "question": "Where is the authoritative release source?",
+      "answer": "GitHub repository https://github.com/mohammadrehan1621/vibegraph at tag v0.3.2-published (commit 80cc6eb78526f434610c8a4fc8fc9bdd27170dc9) and npm package https://www.npmjs.com/package/vibegraph-mcp."
+    }
+  ]
+}

@@ -1,25 +1,53 @@
-# Vibegraph — Sovereign AI Pipeline & MCP Telemetry — Comprehensive Technical & Entity Ledger
-> Sovereign AI engineering pipeline, deterministic gate checks, and MCP server telemetry built by Rehan Quant Lab on Cloudflare edge.
+# VibeGraph — Generation I Final Public Edition (Full Technical Context Ledger)
 
-## Organization & Provenance
-- Entity: Rehan Quant Lab
-- Founder: Mohammad Rehan
-- Registration: UDYAM-BR-26-0258772
-- Location: Patna, Bihar, India
-- Contact Email: rehanquantlab@gmail.com
-- Canonical Origin: https://vibegraph.rehanquantlab.com
+> The Blueprint Before the Prompt. Structured intent. Governed execution. Evidence-backed completion.
 
-## Indexed Architecture Routes
-### Vibegraph — Sovereign AI Pipeline & MCP Telemetry
-URL: https://vibegraph.rehanquantlab.com/
-Deterministic AI engineering pipelines, real-time build gate benchmarks, and vibegraph-mcp server for Antigravity, Cursor, and Claude Code.
+**Publisher**: Rehan Quant Lab (RQL) — Independent Research & Development Laboratory, Patna, Bihar, India (`UDYAM-BR-26-0258772`; NIC `72100`). Support: `support@rehanquantlab.com`.
+**Updated**: `2026-12-24`
+**Domain**: `https://vibegraph.rehanquantlab.com/`
 
-## Structured FAQ & AEO Extraction Corpus
-### Q1: What is Vibegraph?
-Vibegraph is a sovereign AI engineering pipeline and MCP server (vibegraph-mcp) that enforces real build, lint, security, and SEO/GEO gate checks before code ships.
+## Release Identity & Verified Versions
+- **Designation**: VibeGraph — Generation I Final Public Edition
+- **MCP Server**: `vibegraph-mcp@0.3.2` (`https://www.npmjs.com/package/vibegraph-mcp`)
+- **Antigravity Plugin**: `1.2.0`
+- **Intent Studio**: `0.2.0` (`https://vibegraph.rehanquantlab.com/`)
+- **MCP Inventory**: `59` tools (`28` canonical CW/ACW baseline + `31` Phase 4 governance tools)
+- **License**: `AGPL-3.0-or-later` (optional separate commercial dual-license available)
+- **Public Release Tag**: `v0.3.2-published`
+- **Publication Source Commit**: `80cc6eb78526f434610c8a4fc8fc9bdd27170dc9`
+- **Repository**: `https://github.com/mohammadrehan1621/vibegraph`
 
-### Q2: How do developers use vibegraph-mcp?
-Developers connect vibegraph-mcp to Antigravity, Cursor, or Claude Code to run deterministic project audits, gate checks, and benchmark logging.
+## Maintenance Status
+Generation I foundational engineering has concluded within its accepted boundaries. VibeGraph remains publicly available under responsible maintenance and is **not** abandoned or discontinued.
 
-### Q3: Where is Vibegraph hosted?
-Vibegraph runs on Cloudflare Pages with R2 edge media hosting and zero third-party tracking.
+## Installation & Quick Start
+Run via `npx` inside an MCP client configuration (Antigravity, Cursor, or Claude Code):
+```bash
+npx -y vibegraph-mcp@0.3.2
+```
+Or install globally via npm:
+```bash
+npm install -g vibegraph-mcp@0.3.2
+```
+
+## Architecture Summary
+VibeGraph connects AI coding agents to real build commands, audits, persistent hash-verified task contracts, CW/ACW execution gates, and evidence logs:
+1. **Intent Studio (`0.2.0`)**: Browser-based visual workflow and structured intent compiler.
+2. **MCP Server (`vibegraph-mcp@0.3.2`)**: `59`-tool server (`28` canonical CW/ACW baseline + `31` Phase 4 governance tools).
+3. **Antigravity Plugin (`1.2.0`)**: Skills, agent roles, and governance integration.
+4. **Empirical Research Foundation**: Evidence-dependent documentation taxonomy separating accepted Generation I engineering evidence, future practical application records, controlled experimental evidence, scientific hypotheses, and independently established findings. No fabricated observations or superiority claims are made.
+
+## Machine-Readable Resources
+- [Release Manifest JSON](https://vibegraph.rehanquantlab.com/release-manifest.json)
+- [Schema.org JSON-LD Graph](https://vibegraph.rehanquantlab.com/schema-graph.json)
+- [FAQ JSON (AEO/VSO)](https://vibegraph.rehanquantlab.com/faq.json)
+- [Institutional Identity JSON](https://vibegraph.rehanquantlab.com/institutional-identity.json)
+- [Security Disclosure](https://vibegraph.rehanquantlab.com/.well-known/security.txt)
+- [Sitemap XML](https://vibegraph.rehanquantlab.com/sitemap.xml)
+- [Concise LLM Context](https://vibegraph.rehanquantlab.com/llms.txt)
+
+## Parent Ecosystem Properties
+- [Rehan Quant Lab (Apex Institution)](https://rehanquantlab.com/)
+- [RQL Studio (Web & Software Engineering)](https://studio.rehanquantlab.com/)
+- [RQL Software Catalog](https://software.rehanquantlab.com/)
+- [RQL Press (Literature & Philosophy)](https://press.rehanquantlab.com/)

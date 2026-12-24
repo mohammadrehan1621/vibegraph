@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0.0",
+  "updatedAt": "2026-12-24",
+  "designation": "VibeGraph — Generation I Final Public Edition",
+  "slogan": "The Blueprint Before the Prompt.",
+  "supportingStatement": "Structured intent. Governed execution. Evidence-backed completion.",
+  "maintenanceStatus": "Generation I foundational engineering concluded within accepted boundaries; remains available under responsible maintenance (not abandoned or discontinued).",
+  "components": {
+    "mcpServer": {
+      "package": "vibegraph-mcp",
+      "version": "0.3.2",
+      "toolCount": 59,
+      "canonicalBaselineTools": 28,
+      "phase4GovernanceTools": 31,
+      "npmUrl": "https://www.npmjs.com/package/vibegraph-mcp",
+      "installCommand": "npx -y vibegraph-mcp@0.3.2"
+    },
+    "antigravityPlugin": {
+      "name": "vibegraph",
+      "version": "1.2.0"
+    },
+    "intentStudio": {
+      "name": "vibegraph",
+      "version": "0.2.0",
+      "url": "https://vibegraph.rehanquantlab.com/"
+    }
+  },
+  "release": {
+    "tag": "v0.3.2-published",
+    "sourceCommit": "80cc6eb78526f434610c8a4fc8fc9bdd27170dc9",
+    "repositoryUrl": "https://github.com/mohammadrehan1621/vibegraph",
+    "license": "AGPL-3.0-or-later"
+  },
+  "empiricalResearchFoundation": {
+    "status": "Evidence-dependent documentation foundation established; no fabricated observations or superiority claims.",
+    "categories": [
+      "Accepted Generation I engineering evidence",
+      "Future practical application records",
+      "Controlled experimental evidence",
+      "Scientific hypotheses",
+      "Independently established findings"
+    ]
+  }
+}
