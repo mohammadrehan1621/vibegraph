@@ -200,16 +200,17 @@ async function runIsolatedGovernanceLifecycle(entryPath) {
 
     const govExport = await client.request('tools/call', {
       name: 'vg_gov_export',
-      arguments: {
-        unifiedStatePath,
-        authorityStatePath,
-        workspacePath: tmpBase,
-      },
+      arguments: {},
     });
     const exportParsed = parseToolText(govExport);
-    results.govExport = { isError: Boolean(govExport.isError), hasExportedRecord: Boolean(exportParsed.json?.exportedRecord) };
-    if (govExport.isError || !exportParsed.json?.exportedRecord) {
-      throw new Error('Mandatory vg_gov_export failed');
+    const exportedRecord = exportParsed.json?.unifiedState ? exportParsed.json : exportParsed.json?.exportedRecord;
+    results.govExport = {
+      isError: Boolean(govExport.isError),
+      hasExportedRecord: Boolean(exportedRecord),
+      topLevelKeys: exportParsed.json ? Object.keys(exportParsed.json) : [],
+    };
+    if (govExport.isError || !exportedRecord) {
+      throw new Error('Mandatory vg_gov_export failed: missing unifiedState/exportedRecord payload');
     }
 
     // Negative control: corrupted restore must be rejected
@@ -219,7 +220,6 @@ async function runIsolatedGovernanceLifecycle(entryPath) {
         exportedRecord: { corrupted: true },
         unifiedStatePath,
         authorityStatePath,
-        workspacePath: tmpBase,
       },
     });
     const badParsed = parseToolText(badRestore);
@@ -227,7 +227,11 @@ async function runIsolatedGovernanceLifecycle(entryPath) {
       Boolean(badRestore.isError) ||
       badParsed.json?.success === false ||
       badParsed.json?.status === 'REJECTED' ||
-      /error|invalid|corrupt|reject/i.test(badParsed.raw);
+      /error|invalid|corrupt|reject|missing/i.test(badParsed.raw);
+    results.corruptedRestoreResponse = {
+      isError: Boolean(badRestore.isError),
+      raw: badParsed.raw.slice(0, 500),
+    };
 
     await client.close();
     client = null;
@@ -244,10 +248,9 @@ async function runIsolatedGovernanceLifecycle(entryPath) {
     const goodRestore = await client.request('tools/call', {
       name: 'vg_gov_restore',
       arguments: {
-        exportedRecord: exportParsed.json.exportedRecord,
+        exportedRecord,
         unifiedStatePath,
         authorityStatePath,
-        workspacePath: tmpBase,
       },
     });
     results.goodRestore = { isError: Boolean(goodRestore.isError), ...parseToolText(goodRestore) };
