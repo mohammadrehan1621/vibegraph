@@ -7,22 +7,25 @@ Repository: https://github.com/mohammadrehan1621/vibegraph
 `vibegraph-mcp` is the Model Context Protocol (MCP) server for **VibeGraph**. It exposes **59 MCP tools**: **28 canonical CW/ACW baseline tools** for pipeline definitions, task contracts, gate checks, project audits, and evidence reporting, plus **31 Phase 4 governance tools** (`vg_gov_*`) for semantic correspondence, verification coverage, authenticated state, trusted recovery, independent authority, and prospective recursive governance.
 
 - **NPM Package:** `vibegraph-mcp@0.3.3`
-- **Antigravity Plugin:** `1.2.0` (28 skills, 8 subagents, 1 rule, 6 lifecycle hooks)
+- **Antigravity Plugin candidate:** `1.2.1` (28 skills, 8 subagents, 1 rule, 6 lifecycle hooks)
 - **Web App / Intent Studio:** `0.2.0`
 
 ---
 
-## Generation I — Final Public Edition
+## Generation I — Corrective Maintenance Release
 
-Released on 23 December 2026, `vibegraph-mcp@0.3.2` is the final public edition of VibeGraph Generation I, developed by Rehan Quant Lab. Active foundational development has concluded within documented qualifications; essential security and reliability maintenance remains possible.
+Published on 24 December 2026, `vibegraph-mcp@0.3.3` supersedes v0.3.2 as the maintained public runtime of VibeGraph Generation I. Foundational development remains concluded within documented qualifications.
+
+This release corrects missing governance runtime dependencies and working-directory-dependent module resolution affecting earlier distributions. Users of v0.3.1 and v0.3.2 should upgrade. The corresponding portable plugin candidate is v1.2.1.
 
 - Public runtime: 59 MCP tools (28 baseline and 31 governance).
-- Qualification scope: representative Windows packaged-runtime checks and Linux clean-tarball/npx checks; macOS remains untested.
+- Windows candidate qualification recorded 42 positive, 14 fail-closed-only and 3 input-validation-only tool results; 12/12 historical regression suites and 27/27 runtime parity checks passed locally.
+- Linux publication workflow #15 completed successfully; macOS remains untested.
 - Publication: npm trusted publishing through GitHub Actions, with founder approval.
-- Release source: [`v0.3.2-published`](https://github.com/mohammadrehan1621/vibegraph/tree/v0.3.2-published), commit `80cc6eb78526f434610c8a4fc8fc9bdd27170dc9`.
-- [npm package](https://www.npmjs.com/package/vibegraph-mcp/v/0.3.2) · [Publication workflow](https://github.com/mohammadrehan1621/vibegraph/actions/runs/51326341436) · [Official website](https://vibegraph.rehanquantlab.com).
+- Release source: [commit 9b1741c](https://github.com/mohammadrehan1621/vibegraph/commit/9b1741cd174263c7a9a64ff3e3e0833c2da372ff).
+- [npm package](https://www.npmjs.com/package/vibegraph-mcp/v/0.3.3) · [Publication workflow](https://github.com/mohammadrehan1621/vibegraph/actions/workflows/publish-mcp.yml) · [Official website](https://vibegraph.rehanquantlab.com).
 
-This public edition does not include every institutional research or experimental capability. Qualification is bounded and does not imply universal correctness or unrestricted security.
+Qualification is bounded; independent runtime reproduction and unrestricted security are not established. This release does not expand foundational capabilities.
 
 ---
 
