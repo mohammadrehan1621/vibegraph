@@ -26,7 +26,7 @@ assert.equal(plugRuntimePkg.version, version, `plugin/runtime/package.json versi
 assert.equal(plugRuntimeLock.version, version, `plugin/runtime/package-lock.json version mismatch: ${plugRuntimeLock.version}`);
 assert.equal(plugRuntimeLock.packages?.['']?.version, version, `plugin/runtime/package-lock.json root pkg mismatch`);
 assert.equal(toolInventory.packageVersion, version, `mcp-server/tool-inventory.json packageVersion mismatch: ${toolInventory.packageVersion}`);
-assert.equal(pluginManifest.version, '1.2.0', `Expected plugin/plugin.json version 1.2.0, got ${pluginManifest.version}`);
+assert.equal(pluginManifest.version, '1.2.1', `Expected plugin/plugin.json version 1.2.1, got ${pluginManifest.version}`);
 
 // 2. Live registered MCP tool inventory over stdio
 const transport = new StdioClientTransport({ command: 'node', args: [path.resolve('mcp-server/dist/index.js')] });
