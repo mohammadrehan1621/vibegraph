@@ -47,6 +47,7 @@ import { StudioPage } from './pages/StudioPage';
 import { GovernancePage } from './pages/GovernancePage';
 import { LegalPage, type LegalTab } from './pages/LegalPage';
 import { ContactPage } from './pages/ContactPage';
+import { Preloader } from './components/Preloader';
 
 type PageView =
   | 'home'
@@ -147,6 +148,7 @@ export function App() {
   const [importNotice, setImportNotice] = useState<string | null>(null);
   const [theme] = useState<'dark' | 'light'>('dark');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [preloaderVisible, setPreloaderVisible] = useState<boolean>(() => resolvePageFromLocation() === 'home');
   const scrollWrapperRef = useRef<HTMLDivElement>(null);
 
   const navigateTo = useCallback((nextPage: PageView) => {
@@ -355,6 +357,7 @@ export function App() {
           : 'h-screen overflow-hidden bg-[#0a0a0f] text-zinc-100'
       }`}
     >
+      <Preloader visible={preloaderVisible} onDismiss={() => setPreloaderVisible(false)} />
       {STUDIO_BG_IMAGES[page] && (
         <>
           <img

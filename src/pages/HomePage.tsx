@@ -1,4 +1,6 @@
+import { useMemo } from 'react';
 import { ArrowRight, Bot, Cpu, Layers, Mail, ShieldAlert, ShieldCheck, Smartphone, Terminal, Workflow } from 'lucide-react';
+import { pickRandomBgVideo } from '../utils/bgVideo';
 
 interface HomePageProps {
   onOpenStudio: (preset: 'starter' | 'hexagon' | 'atelier' | 'agentic' | 'mobile' | 'security') => void;
@@ -8,10 +10,27 @@ interface HomePageProps {
 }
 
 export function HomePage({ onOpenStudio, onOpenDocs, onOpenContact, onOpenLegal }: HomePageProps) {
+  const bgVideo = useMemo(() => pickRandomBgVideo(), []);
+
   return (
     <div className="relative w-full bg-[#F5F2EE] text-[#050507]">
+      {/* Restored dynamic cinematic R2 background video with soft-ivory readability veil */}
+      <video
+        data-testid="vg-bg-video-home"
+        data-video-src={bgVideo}
+        autoPlay
+        loop
+        muted
+        playsInline
+        preload="metadata"
+        src={bgVideo}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 h-full w-full object-cover opacity-55"
+      />
+      <div className="pointer-events-none fixed inset-0 z-0 bg-[#F5F2EE]/70" />
+
       {/* Hero */}
-      <section className="mx-auto flex max-w-6xl flex-col justify-between px-6 pt-16 pb-16 sm:pt-24 sm:pb-20">
+      <section className="relative z-10 mx-auto flex max-w-6xl flex-col justify-between px-6 pt-16 pb-16 sm:pt-24 sm:pb-20">
         <div className="mx-auto max-w-3xl text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#CC5500]/30 bg-[#FAF8F5] px-4 py-1.5 font-mono text-[11px] font-medium text-[#A64400]">
             <Workflow className="h-3.5 w-3.5" aria-hidden="true" />
@@ -101,7 +120,7 @@ export function HomePage({ onOpenStudio, onOpenDocs, onOpenContact, onOpenLegal 
       </section>
 
       {/* Five Verified Pipelines */}
-      <section className="mx-auto max-w-6xl px-6 pb-16">
+      <section className="relative z-10 mx-auto max-w-6xl px-6 pb-16">
         <div className="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <div>
             <p className="font-mono text-[11px] font-semibold tracking-[0.2em] text-[#A64400] uppercase">
@@ -239,7 +258,7 @@ export function HomePage({ onOpenStudio, onOpenDocs, onOpenContact, onOpenLegal 
       </section>
 
       {/* Before vs After Strip */}
-      <section className="mx-auto grid max-w-6xl gap-4 px-6 pb-16 sm:grid-cols-2">
+      <section className="relative z-10 mx-auto grid max-w-6xl gap-4 px-6 pb-16 sm:grid-cols-2">
         <div className="rounded-xl border border-[#B91C1C]/20 bg-[#FEF2F2] p-6">
           <p className="font-mono text-xs font-semibold tracking-wider text-[#991B1B] uppercase">Without VibeGraph</p>
           <p className="mt-2 text-sm leading-relaxed text-[#050507]">
@@ -255,7 +274,7 @@ export function HomePage({ onOpenStudio, onOpenDocs, onOpenContact, onOpenLegal 
       </section>
 
       {/* 3-Step Workflow */}
-      <section className="mx-auto max-w-6xl px-6 pb-16">
+      <section className="relative z-10 mx-auto max-w-6xl px-6 pb-16">
         <div className="grid gap-6 rounded-2xl border border-[#D6CFC5] bg-[#FAF8F5] p-8 md:grid-cols-3">
           <div>
             <div className="font-mono text-xs font-semibold text-[#A64400]">01 / WIRE</div>
@@ -286,7 +305,7 @@ export function HomePage({ onOpenStudio, onOpenDocs, onOpenContact, onOpenLegal 
       </section>
 
       {/* Supported AI Agents */}
-      <section className="mx-auto max-w-6xl px-6 pb-20 text-center">
+      <section className="relative z-10 mx-auto max-w-6xl px-6 pb-20 text-center">
         <p className="font-mono text-[11px] font-semibold tracking-[0.2em] text-[#524B44] uppercase">
           Compatible MCP Clients
         </p>
@@ -303,7 +322,7 @@ export function HomePage({ onOpenStudio, onOpenDocs, onOpenContact, onOpenLegal 
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-[#E5E0D8] bg-[#FAF8F5] px-6 py-10">
+      <footer className="relative z-10 border-t border-[#E5E0D8] bg-[#FAF8F5]/92 px-6 py-10 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-xs text-[#524B44] sm:flex-row">
           <p>
             VibeGraph — Generation I Final Public Edition (<code className="text-[#050507]">v0.3.2</code> · AGPL-3.0-or-later) · Rehan Quant Lab

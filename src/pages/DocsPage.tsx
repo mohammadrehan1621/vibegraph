@@ -1,5 +1,6 @@
 import { Check, Copy, Shield, Terminal } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { pickRandomBgVideo } from '../utils/bgVideo';
 
 const MCP_JSON = `{
   "mcpServers": {
@@ -54,6 +55,7 @@ interface DocsPageProps {
 export function DocsPage({ onOpenLegal }: DocsPageProps) {
   const [copied, setCopied] = useState(false);
   const [ide, setIde] = useState<'Antigravity' | 'Cursor' | 'Claude Code'>('Antigravity');
+  const bgVideo = useMemo(() => pickRandomBgVideo(), []);
 
   const copyConfig = async () => {
     await navigator.clipboard.writeText(MCP_JSON);
@@ -62,8 +64,22 @@ export function DocsPage({ onOpenLegal }: DocsPageProps) {
   };
 
   return (
-    <div className="w-full bg-[#F5F2EE] text-[#050507]">
-      <div className="mx-auto max-w-4xl space-y-10 px-6 py-14">
+    <div className="relative w-full bg-[#F5F2EE] text-[#050507]">
+      {/* Restored dynamic cinematic R2 background video with soft-ivory readability veil */}
+      <video
+        data-testid="vg-bg-video-docs"
+        data-video-src={bgVideo}
+        autoPlay
+        loop
+        muted
+        playsInline
+        preload="metadata"
+        src={bgVideo}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 h-full w-full object-cover opacity-50"
+      />
+      <div className="pointer-events-none fixed inset-0 z-0 bg-[#F5F2EE]/76" />
+      <div className="relative z-10 mx-auto max-w-4xl space-y-10 px-6 py-14">
         <div className="border-b border-[#E5E0D8] pb-8">
           <p className="font-mono text-xs font-medium tracking-wider text-[#A64400] uppercase">
             Generation I Final Public Edition · vibegraph-mcp@0.3.2 · Plugin 1.2.0 · Intent Studio 0.2.0

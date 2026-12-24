@@ -1,4 +1,6 @@
+import { useMemo } from 'react';
 import { FileText, Scale, ShieldCheck } from 'lucide-react';
+import { pickRandomBgVideo } from '../utils/bgVideo';
 
 export type LegalTab = 'license' | 'privacy' | 'terms';
 
@@ -8,9 +10,23 @@ interface LegalPageProps {
 }
 
 export function LegalPage({ tab, onChangeTab }: LegalPageProps) {
+  const bgVideo = useMemo(() => pickRandomBgVideo(), []);
   return (
-    <div className="w-full bg-[#F5F2EE] text-[#050507]">
-      <div className="mx-auto max-w-4xl space-y-8 px-6 py-14">
+    <div className="relative w-full bg-[#F5F2EE] text-[#050507]">
+      <video
+        data-testid="vg-bg-video-legal"
+        data-video-src={bgVideo}
+        autoPlay
+        loop
+        muted
+        playsInline
+        preload="metadata"
+        src={bgVideo}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 h-full w-full object-cover opacity-40"
+      />
+      <div className="pointer-events-none fixed inset-0 z-0 bg-[#F5F2EE]/82" />
+      <div className="relative z-10 mx-auto max-w-4xl space-y-8 px-6 py-14">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E0D8] pb-6">
           <div>
             <p className="font-mono text-xs font-medium tracking-widest text-[#A64400] uppercase">
