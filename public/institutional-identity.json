@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": "1.1.0",
+  "lastUpdated": "2026-12-25",
+  "entityId": "https://rehanquantlab.com/#organization",
+  "name": "Rehan Quant Lab",
+  "shortName": "RQL",
+  "designation": "Independent Research & Development Laboratory",
+  "legalStatus": "Udyam Registered Enterprise (UDYAM-BR-26-0258772; NIC 72100 Scientific R&D, Computer Programming, Software Publishing). No government scientific accreditation or DSIR recognition claimed.",
+  "headquarters": {
+    "city": "Patna",
+    "region": "Bihar",
+    "country": "IN"
+  },
+  "founder": {
+    "entityId": "https://rehanquantlab.com/#founder",
+    "name": "Mohammad Rehan",
+    "role": "Founder & Principal Systems Architect",
+    "url": "https://rehanquantlab.com/about"
+  },
+  "principles": [
+    "In God We Trust. All Others Must Bring Data.",
+    "Its beginning is an identity, not a boundary.",
+    "Open Engineering. Verifiable Progress."
+  ],
+  "divisions": [
+    {
+      "id": "rql-research",
+      "number": 1,
+      "name": "RQL Research",
+      "scope": "Scientific investigation, experimental research, evidence and publications.",
+      "domainStatus": "planned",
+      "plannedDomain": "https://research.rehanquantlab.com"
+    },
+    {
+      "id": "rql-development",
+      "number": 2,
+      "name": "RQL Development",
+      "scope": "Engineering, technological development and product creation.",
+      "properties": [
+        "https://studio.rehanquantlab.com",
+        "https://vibegraph.rehanquantlab.com"
+      ]
+    },
+    {
+      "id": "rql-commercial",
+      "number": 3,
+      "name": "RQL Commercial",
+      "scope": "Software products, licensing, services and revenue generation.",
+      "properties": [
+        "https://software.rehanquantlab.com",
+        "https://rehanquantlab.gumroad.com"
+      ],
+      "plannedDomain": "https://store.rehanquantlab.com"
+    },
+    {
+      "id": "rql-press",
+      "number": 4,
+      "name": "RQL Press",
+      "scope": "Literature, philosophy and creative publishing.",
+      "properties": [
+        "https://press.rehanquantlab.com"
+      ]
+    }
+  ],
+  "properties": {
+    "apex": "https://rehanquantlab.com",
+    "wwwAlias": "https://www.rehanquantlab.com",
+    "subdomains": {
+      "studio": "https://studio.rehanquantlab.com",
+      "software": "https://software.rehanquantlab.com",
+      "vibegraph": "https://vibegraph.rehanquantlab.com",
+      "press": "https://press.rehanquantlab.com"
+    },
+    "planned": {
+      "research": "https://research.rehanquantlab.com",
+      "store": "https://store.rehanquantlab.com"
+    }
+  },
+  "contact": {
+    "supportEmail": "support@rehanquantlab.com",
+    "architectEmail": "architect@rehanquantlab.com",
+    "generalEmail": "rehanquantlab@gmail.com"
+  },
+  "legalResources": {
+    "legal": "https://rehanquantlab.com/legal",
+    "privacy": "https://rehanquantlab.com/privacy",
+    "terms": "https://rehanquantlab.com/terms",
+    "security": "https://rehanquantlab.com/security",
+    "returnPolicy": "https://rehanquantlab.com/return-policy"
+  },
+  "sameAs": [
+    "https://rehanquantlab.com",
+    "https://studio.rehanquantlab.com",
+    "https://software.rehanquantlab.com",
+    "https://vibegraph.rehanquantlab.com",
+    "https://press.rehanquantlab.com",
+    "https://github.com/mohammadrehan1621",
+    "https://rehanquantlab.gumroad.com"
+  ]
+}

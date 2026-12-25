@@ -320,6 +320,13 @@ export default {
       return handleContactPost(request, env);
     }
 
-    return env.ASSETS.fetch(request);
+    const assetRes = await env.ASSETS.fetch(request);
+    if (/\.(json|jsonld)$/i.test(path)) {
+      const ct = (assetRes.headers.get('content-type') || '').toLowerCase();
+      if (ct.includes('text/html')) {
+        return jsonResponse({ ok: false, error: 'Resource not found.' }, 404);
+      }
+    }
+    return assetRes;
   },
 };
